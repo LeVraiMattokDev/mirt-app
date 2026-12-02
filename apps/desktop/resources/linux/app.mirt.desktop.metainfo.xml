@@ -4,24 +4,23 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <name>Mirt</name>
-  <summary>Desktop GUI for coding agents</summary>
-  <developer id="com.t3tools">
-    <name>T3 Tools Inc.</name>
+  <summary>One workspace for all your AI coding agents</summary>
+  <developer id="app.mirt">
+    <name>Mirt contributors</name>
   </developer>
   <description>
     <p>
-      Mirt is an open-source desktop app for coding agents. Work with your
-      existing agent subscriptions, review code changes, and run commands in
-      your projects.
+      One workspace for all your AI coding agents. Switch between any model or
+      agent without losing memory, files or context.
     </p>
     <p>
       Connect from desktop, web, or mobile to continue working remotely.
     </p>
   </description>
-  <launchable type="desktop-id">t3code.desktop</launchable>
-  <icon type="stock">t3code</icon>
+  <launchable type="desktop-id">mirt.desktop</launchable>
+  <icon type="stock">mirt</icon>
   <provides>
-    <binary>t3code</binary>
+    <binary>mirt</binary>
   </provides>
   <categories>
     <category>Development</category>

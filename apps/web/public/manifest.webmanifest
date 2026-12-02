@@ -2,6 +2,7 @@
   "id": "/",
   "name": "Mirt",
   "short_name": "Mirt",
+  "description": "One workspace for all your AI coding agents. Switch between any model or agent without losing memory, files or context.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -242,6 +242,8 @@ const sharingPlugin: NonNullable<ExpoConfig["plugins"]>[number] = [
 const config: ExpoConfig = {
   name: variant.appName,
   slug: "mirt",
+  description:
+    "One workspace for all your AI coding agents. Switch between any model or agent without losing memory, files or context.",
   platforms: ["ios", "android"],
   scheme: variant.scheme,
   version: repoEnv.T3CODE_MOBILE_VERSION ?? "2.4.0",

@@ -12,7 +12,7 @@ vp run icons:check    # fail if a tracked icon no longer matches the renderer
 - `assets/{prod,nightly,dev}/`: iOS, macOS, Linux and Windows app icons plus the web favicon and manifest set. Each channel has its own palette so builds are distinguishable: production is cream, nightly is ink, development is vermilion.
 - `apps/web/public/`: a copy of the development web icons (the hosted web build swaps in the production or nightly set).
 - `apps/mobile/assets/`: Android adaptive foreground, monochrome, notification and splash artwork, plus the iOS widget mark.
-- `apps/marketing/`: favicons, touch icon, app icon and social card.
+- `apps/marketing/`: favicons, touch icon and social card.
 
 Do not edit the generated PNG, WebP or ICO files by hand.
 

@@ -3982,7 +3982,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     private: true,
     packageManager: rootPackageJson.packageManager,
     description:
-      "Mirt is an open-source desktop app for coding agents. Work with your existing agent subscriptions, review code changes, and run commands in your projects. Connect from desktop, web, or mobile to continue working remotely.",
+      "One workspace for all your AI coding agents. Switch between any model or agent without losing memory, files or context.",
     license: "MIT",
     homepage: "https://github.com/LeVraiMattokDev/mirt-app",
     author: "Mirt",

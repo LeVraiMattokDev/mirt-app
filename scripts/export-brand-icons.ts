@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 
+// @effect-diagnostics nodeBuiltinImport:off globalConsole:off - plain Node script that renders images with sharp.
 // Renders every tracked Mirt icon from the vector rebuild in lib/mirt-brand.ts
 // (traced from brand/mirt-logo-source.png). `--check` verifies the tracked files
 // still match without writing anything.
 
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
-import { fileURLToPath } from "node:url";
+import * as NodeURL from "node:url";
 import sharp from "sharp";
 
 import { BRAND_ASSET_PATHS, DEVELOPMENT_PUBLIC_ICON_OVERRIDES } from "./lib/brand-assets.ts";
@@ -21,7 +22,7 @@ import {
   type MarkPalette,
 } from "./lib/mirt-brand.ts";
 
-const repoRoot = NodePath.resolve(fileURLToPath(new URL("..", import.meta.url)));
+const repoRoot = NodePath.resolve(NodeURL.fileURLToPath(new URL("..", import.meta.url)));
 const FAVICON_ICO_SIZES = [16, 32, 48] as const;
 
 interface Variant {
@@ -49,7 +50,6 @@ const VARIANTS: ReadonlyArray<Variant> = [
 ];
 
 const png = (svg: string) => sharp(Buffer.from(svg)).png().toBuffer();
-const webp = (svg: string) => sharp(Buffer.from(svg)).webp({ lossless: true }).toBuffer();
 
 const tile = (variant: Variant, size: number, widthFraction: number, radiusFraction = 0) =>
   tileSvg(size, {
@@ -185,7 +185,6 @@ function widgetMarkSvg() {
 
 async function renderSites(outputs: Outputs) {
   const production = VARIANTS[0]!;
-  const nightly = VARIANTS[1]!;
   outputs.set("assets/prod/logo.svg", Buffer.from(logoSvg()));
   outputs.set("apps/mobile/assets/widget/MirtMark.svg", Buffer.from(widgetMarkSvg()));
   outputs.set("apps/marketing/public/apple-touch-icon.png", await png(tile(production, 180, 0.6)));
@@ -195,8 +194,6 @@ async function renderSites(outputs: Outputs) {
     "apps/marketing/public/favicon.ico",
     await icoFrom(FAVICON_ICO_SIZES, (size) => favicon(production, size)),
   );
-  outputs.set("apps/marketing/src/assets/icon.webp", await webp(tile(production, 1024, 0.6, 0.225)));
-  outputs.set("apps/marketing/src/assets/icon-nightly.webp", await webp(tile(nightly, 1024, 0.6, 0.225)));
   const card = await sharp({
     create: { width: 2400, height: 1260, channels: 3, background: MIRT_COLORS.cream },
   })
