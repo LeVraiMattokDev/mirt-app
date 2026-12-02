@@ -8,7 +8,7 @@
 #   T3CODE_CHANNEL           release train to follow: stable, nightly, or preview
 #                            (default: stable; preview is a maintainers' test train)
 #   T3CODE_VERSION           exact version to install (overrides T3CODE_CHANNEL)
-#   T3CODE_HOME              Mirt home directory (default: ~/.mirt)
+#   T3CODE_HOME              Mirt home directory (default: ~/.mirt-app)
 #   T3CODE_INSTALL_BIN_DIR   where the `mirt` command goes (default: ~/.local/bin)
 #   T3CODE_RELEASE_BASE_URL  mirror for releases/download (default: GitHub)
 #
@@ -19,7 +19,7 @@ set -eu
 
 repo="LeVraiMattokDev/mirt-app"
 base_url="${T3CODE_RELEASE_BASE_URL:-https://github.com/${repo}/releases/download}"
-t3_home="${T3CODE_HOME:-$HOME/.mirt}"
+t3_home="${T3CODE_HOME:-$HOME/.mirt-app}"
 case "$t3_home" in
   /*) ;;
   *)
@@ -53,13 +53,7 @@ step() {
   else printf '  %s\n' "$1" >&2; fi
 }
 if "$interactive"; then
-  printf '\n%s' "$bold" >&2
-  printf '  %s\n' '██████████ ████████ ' >&2
-  printf '  %s\n' '    ███       ▄██▀       Mirt' >&2
-  printf '  %s%s     %sCLI installer%s\n' '    ███       ████▄ ' "$reset" "$muted" "$reset$bold" >&2
-  printf '  %s\n' '    ███    ▄     ███' >&2
-  printf '  %s\n' '    ███    ███████▀ ' >&2
-  printf '%s\n' "$reset" >&2
+  printf '\n  %sMirt%s  %sCLI installer%s\n\n' "$bold" "$reset" "$muted" "$reset" >&2
 fi
 step "Finding your release..."
 
@@ -327,7 +321,7 @@ if [ -e "${bin_dir}/mirt" ] || [ -L "${bin_dir}/mirt" ]; then
   fi
   "$owned" || fail "another mirt is already at ${bin_dir}/mirt. Remove it and run this again, or run ${target_dir}/mirt directly."
 fi
-launcher_tmp="$(mktemp "${bin_dir}/.mirt.XXXXXX")"
+launcher_tmp="$(mktemp "${bin_dir}/.mirt-app.XXXXXX")"
 trap 'rm -f "$launcher_tmp"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM

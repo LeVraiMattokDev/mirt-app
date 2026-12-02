@@ -30,7 +30,7 @@ it.each([1])("blocks legacy launcher protocol %i with exact recovery steps", (la
   expect(reason).toContain("curl -fsSL https://raw.githubusercontent.com/LeVraiMattokDev/mirt-app/main/scripts/install.sh | T3CODE_VERSION=9.8.7 sh");
   expect(reason).toContain("~/.local/bin/mirt service install");
   expect(reason).toContain("mirt --version");
-  expect(reason).toContain("which -a t3");
+  expect(reason).toContain("which -a mirt");
 });
 
 // regression: #34502 every installed launcher was protocol 3, so protocol 4 blocked every remote update

@@ -1179,7 +1179,7 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
     }),
   );
 
-  it.effect("a git read in flight during a Mirt git action does not outlive it", () =>
+  it.effect("a git read in flight during a T3 git action does not outlive it", () =>
     Effect.gen(function* () {
       const repoDir = yield* makeTempDir("t3code-git-manager-");
       yield* initRepo(repoDir);
@@ -6760,7 +6760,7 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
         const result = yield* runStackedAction(manager, { cwd: worktreePath, action: "create_pr" });
         expect(result.pr.status).toBe("created");
 
-        // A branch created outside Mirt has only gh's legacy short base setting.
+        // A branch created outside T3 has only gh's legacy short base setting.
         yield* runGit(worktreePath, ["checkout", "-b", "feature/legacy-local-base"]);
         yield* runGit(worktreePath, [
           "config",
@@ -8933,7 +8933,7 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
       );
       yield* runGit(repoDir, ["worktree", "add", worktreePath, "feature/pr-switched"]);
       const gate = {
-        // The reused worktree's upstream read, after Mirt found which branch it holds.
+        // The reused worktree's upstream read, after T3 found which branch it holds.
         matches: (args: ReadonlyArray<string>) => args.join(" ").endsWith("@{upstream}^{commit}"),
         reached: yield* Deferred.make<void>(),
         release: yield* Deferred.make<void>(),

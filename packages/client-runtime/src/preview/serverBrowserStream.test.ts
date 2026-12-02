@@ -237,7 +237,7 @@ describe("preview stream host setup", () => {
       onConnectedChange: vi.fn(),
       onUnauthorized: vi.fn(),
     });
-    const command = "sudo /opt/t3code/bin/mirt browser setup --base-dir /srv/a-long-server-home/.t3";
+    const command = "sudo /opt/t3code/bin/t3 browser setup --base-dir /srv/a-long-server-home/.t3";
     FakeSocket.current.message(JSON.stringify({ type: "hostSetup", need: "libraries", command }));
     FakeSocket.current.dispatchEvent(
       Object.assign(new Event("close"), {

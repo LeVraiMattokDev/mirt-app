@@ -1000,7 +1000,7 @@ describe("AcpRegistrySupport", () => {
     );
   });
 
-  it.effect("gives Antigravity a Mirt-owned temp directory that is removed with the process", () => {
+  it.effect("gives Antigravity a T3-owned temp directory that is removed with the process", () => {
     const agent = {
       ...makeAgent({ binary: { "linux-x86_64": { archive: archiveUrl, cmd: "./agy" } } }),
       id: "antigravity-acp",

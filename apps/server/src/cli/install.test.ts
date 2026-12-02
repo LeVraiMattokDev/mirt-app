@@ -31,7 +31,7 @@ const setup = Effect.gen(function* () {
   const executable = path.join(runtimeDir, "versions", VERSION, "mirt");
   yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
   yield* fs.writeFileString(executable, "");
-  const npmPackage = path.join(root, ".npm/_npx/abc/node_modules/t3");
+  const npmPackage = path.join(root, ".npm/_npx/abc/node_modules/mirt");
   yield* fs.makeDirectory(path.join(npmPackage, "bin"), { recursive: true });
   yield* fs.writeFileString(
     path.join(npmPackage, "package.json"),
@@ -48,7 +48,7 @@ const setup = Effect.gen(function* () {
         PATH: "/usr/bin",
         SHELL: "/bin/zsh",
         T3CODE_INSTALL_BIN_DIR: binDir,
-        T3CODE_NPM_LAUNCHER_PATH: path.join(npmPackage, "bin/t3.mjs"),
+        T3CODE_NPM_LAUNCHER_PATH: path.join(npmPackage, "bin/mirt.mjs"),
         ...env,
       }),
     );
@@ -56,13 +56,13 @@ const setup = Effect.gen(function* () {
 });
 
 it.layer(NodeServices.layer)("mirt install", (it) => {
-  it.effect("installs the running runtime, records it, and never replaces another t3", () =>
+  it.effect("installs the running runtime, records it, and never replaces another mirt", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const { root, runtimeDir, executable, link, provide } = yield* setup;
 
-      const older = path.join(runtimeDir, "versions/0.0.1/t3");
+      const older = path.join(runtimeDir, "versions/0.0.1/mirt");
       yield* fs.makeDirectory(path.dirname(link), { recursive: true });
       yield* fs.symlink(older, link);
       const installed = yield* provide(installCli());
@@ -72,12 +72,12 @@ it.layer(NodeServices.layer)("mirt install", (it) => {
 
       // A link written through a symlinked Mirt home is still ours.
       const alias = path.join(root, "alias");
-      yield* fs.symlink(path.join(root, ".t3"), alias);
+      yield* fs.symlink(path.join(root, ".mirt"), alias);
       yield* fs.remove(link);
       yield* fs.symlink(path.join(alias, "runtime/versions", VERSION, "mirt"), link);
       const onPath = yield* provide(installCli(), { PATH: `/usr/bin:${path.join(root, "bin")}/` });
       assert.isTrue(onPath.onPath);
-      // Another t3 earlier on PATH still runs first, so `mirt` would not run this one.
+      // Another mirt earlier on PATH still runs first, so `mirt` would not run this one.
       const binDir = path.join(root, "bin");
       const otherBin = path.join(root, "other-bin");
       yield* fs.makeDirectory(otherBin);
@@ -116,22 +116,22 @@ it.layer(NodeServices.layer)("mirt install", (it) => {
       assert.isTrue(directory.onPath);
       assert.isUndefined(directory.shadowedBy);
       const recorded = yield* fs.readFileString(path.join(runtimeDir, "launchers"));
-      assert.equal(recorded, `\n${yield* fs.realPath(path.join(root, "bin"))}/t3\n`);
+      assert.equal(recorded, `\n${yield* fs.realPath(path.join(root, "bin"))}/mirt\n`);
 
       yield* fs.remove(link);
       yield* fs.writeFileString(link, "#!/bin/sh\n");
       const error = yield* provide(installCli()).pipe(Effect.flip);
-      assert.include(error.message, "Another t3 is already at");
+      assert.include(error.message, "Another mirt is already at");
       assert.equal(yield* fs.readFileString(link), "#!/bin/sh\n");
 
-      // Only `<version>/t3` is ours, not another program inside a version.
+      // Only `<version>/mirt` is ours, not another program inside a version.
       yield* fs.remove(link);
       yield* fs.symlink(path.join(runtimeDir, "versions/0.0.1/node"), link);
       const sibling = yield* provide(installCli()).pipe(Effect.flip);
-      assert.include(sibling.message, "Another t3 is already at");
+      assert.include(sibling.message, "Another mirt is already at");
       // This home's desktop launcher is replaced, as install.sh does.
       yield* fs.remove(link);
-      yield* fs.symlink(path.join(root, ".t3/bin/t3"), link);
+      yield* fs.symlink(path.join(root, ".t3/bin/mirt"), link);
       yield* provide(installCli());
       assert.equal(yield* fs.readFileString(link), posixLauncherScript(executable));
 
@@ -155,7 +155,7 @@ it.layer(NodeServices.layer)("mirt install", (it) => {
       assert.equal(yield* fs.readFileString(link), "#!/bin/sh\necho raced\n");
       yield* fs.remove(link);
 
-      // Windows writes a t3.cmd: only over its own, and only for paths cmd can run.
+      // Windows writes a mirt.cmd: only over its own, and only for paths cmd can run.
       const shim = path.join(root, "bin", "mirt.cmd");
       const windows = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
         provide(effect.pipe(Effect.provideService(HostProcess.Platform, "win32")));
@@ -163,10 +163,10 @@ it.layer(NodeServices.layer)("mirt install", (it) => {
         '@echo off\r\nrem Written by Mirt\r\n"C:\\Mirt\\Mirt.exe" "x" %*\r\n';
       yield* fs.writeFileString(shim, desktopShim);
       const foreignShim = yield* windows(installCli()).pipe(Effect.flip);
-      assert.include(foreignShim.message, "Another t3 is already at");
+      assert.include(foreignShim.message, "Another mirt is already at");
       assert.equal(yield* fs.readFileString(shim), desktopShim);
-      // A user's wrapper that also runs a managed t3.exe is still theirs.
-      const wrapper = `@echo off\r\nset FOO=1\r\n"${path.join(runtimeDir, "versions/0.0.1/t3.exe")}" %*`;
+      // A user's wrapper that also runs a managed mirt.exe is still theirs.
+      const wrapper = `@echo off\r\nset FOO=1\r\n"${path.join(runtimeDir, "versions/0.0.1/mirt.exe")}" %*`;
       yield* fs.writeFileString(shim, wrapper);
       yield* windows(installCli()).pipe(Effect.flip);
       assert.equal(yield* fs.readFileString(shim), wrapper);
@@ -179,7 +179,7 @@ it.layer(NodeServices.layer)("mirt install", (it) => {
       yield* fs.remove(shim);
       yield* fs.writeFileString(
         shim,
-        `@echo off\r\n"${path.join(runtimeDir, "versions/0.0.1/t3.exe")}" %*`,
+        `@echo off\r\n"${path.join(runtimeDir, "versions/0.0.1/mirt.exe")}" %*`,
       );
       const windowsInstalled = yield* windows(installCli());
       assert.equal(yield* fs.readFileString(shim), `@echo off\r\n"${executable}" %*`);
@@ -189,7 +189,7 @@ it.layer(NodeServices.layer)("mirt install", (it) => {
         installCli().pipe(
           Effect.provideService(
             HostProcess.ExecutablePath,
-            path.join(runtimeDir, "versions/100%/t3"),
+            path.join(runtimeDir, "versions/100%/mirt"),
           ),
         ),
       ).pipe(Effect.flip);
@@ -197,7 +197,7 @@ it.layer(NodeServices.layer)("mirt install", (it) => {
     }),
   );
 
-  it.effect("prints a shell-ready launcher command when another t3 runs first", () =>
+  it.effect("prints a shell-ready launcher command when another mirt runs first", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
@@ -222,7 +222,7 @@ it.layer(NodeServices.layer)("mirt install", (it) => {
     }),
   );
 
-  it.effect("asks npx users without a t3 command once per minor release and installs on yes", () =>
+  it.effect("asks npx users without a mirt command once per minor release and installs on yes", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
@@ -272,7 +272,7 @@ it.layer(NodeServices.layer)("mirt install", (it) => {
       assert.equal(asked, 0);
       assert.isFalse(yield* fs.exists(link));
 
-      // A directory or non-executable file named `mirt` on PATH is not an installed t3.
+      // A directory or non-executable file named `mirt` on PATH is not an installed mirt.
       const dirBin = path.join(root, "dir-bin");
       yield* fs.makeDirectory(path.join(dirBin, "mirt"), { recursive: true });
       const nonExecBin = path.join(root, "non-exec-bin");
@@ -284,7 +284,7 @@ it.layer(NodeServices.layer)("mirt install", (it) => {
       assert.equal(asked, 2);
       asked = 0;
 
-      // A runner's own .bin on PATH, even found through a bare launcher record, is not an installed t3.
+      // A runner's own .bin on PATH, even found through a bare launcher record, is not an installed mirt.
       const npxBin = path.join(npmPackage, "../.bin");
       const pnpmBin = path.join(root, ".cache/pnpm/dlx/abc/node_modules/.bin");
       for (const bin of [npxBin, pnpmBin]) {
@@ -292,7 +292,7 @@ it.layer(NodeServices.layer)("mirt install", (it) => {
         yield* fs.writeFileString(path.join(bin, "mirt"), "");
         yield* fs.chmod(path.join(bin, "mirt"), 0o755);
       }
-      yield* fs.writeFileString(path.join(runtimeDir, "launchers"), "t3\n");
+      yield* fs.writeFileString(path.join(runtimeDir, "launchers"), "mirt\n");
       assert.isFalse(yield* offer(undefined, { env: { PATH: `${npxBin}:${pnpmBin}` } }));
       assert.equal(asked, 1);
       assert.isFalse(yield* fs.exists(path.join(runtimeDir, "install-prompt-declined")));
@@ -347,7 +347,7 @@ it.layer(NodeServices.layer)("mirt install", (it) => {
     Effect.sync(() => {
       // The command name can hold spaces and parentheses.
       const stat = (pgrp: number, tpgid: number) =>
-        `4242 (t3 (serve) x) S 100 ${pgrp} 100 34816 ${tpgid} 4194560 0 0`;
+        `4242 (mirt (serve) x) S 100 ${pgrp} 100 34816 ${tpgid} 4194560 0 0`;
       assert.isTrue(isForegroundProcStat(stat(4242, 4242)));
       assert.isFalse(isForegroundProcStat(stat(4242, 4300)));
       assert.isFalse(isForegroundProcStat(stat(4242, -1)));

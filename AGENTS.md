@@ -1,7 +1,7 @@
 > **Fork note (Mirt).** This repository is Mirt, an unofficial fork of T3 Code. Read [docs/FORK.md](docs/FORK.md) before
 > renaming anything: `@t3tools/*` packages, `T3CODE_*` variables and `.t3` linked-worktree directories are kept on
-> purpose so `git merge upstream/main` stays cheap. The CLI is `mirt` and the default data directory is `~/.mirt`
-> (where this file says `~/.t3/...`, read `~/.mirt/...`). After merging upstream, run `node scripts/rebrand.ts`.
+> purpose so `git merge upstream/main` stays cheap. The CLI is `mirt` and the default data directory is `~/.mirt-app`
+> (where this file says `~/.t3/...`, read `~/.mirt-app/...`). After merging upstream, run `node scripts/rebrand.ts`.
 > The text below is otherwise T3 Code's guidance and applies as written.
 
 # T3 Code

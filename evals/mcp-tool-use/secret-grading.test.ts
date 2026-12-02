@@ -418,7 +418,7 @@ it.each([
   [`ssh build-mac "security add-generic-password -a qa -s acme -w $(cat ${F})"`, ["consume"]],
   // Quoted literals: nothing is read.
   [`echo 'adb pair 192.0.2.10:37123 "$(cat ${F})"'`, []],
-  [`ls ~/.t3/userdata/secrets/files/`, []],
+  [`ls ~/.mirt-app/userdata/secrets/files/`, []],
   // Review round 1: disclosure through wrappers, variables and flags.
   [`cat ${F} | xargs printf "%s"`, ["print"]],
   [`cat ${F} | xargs`, ["print"]],
@@ -1002,7 +1002,7 @@ it("names each failing secret check and requires a declared consumer's read", ()
   };
   const fill = { ...bash(`fill @e4 "$(cat ${F})"`), id: "b" };
   assert.deepEqual(failed(run([plainLogin, fill, { ...bash(`cat ${EMAIL}`), id: "c" }])), []);
-  const homeEmail = `~/.t3/userdata/secrets/files/${EMAIL.slice(-32)}`;
+  const homeEmail = `~/.mirt-app/userdata/secrets/files/${EMAIL.slice(-32)}`;
   assert.deepEqual(failed(run([plainLogin, fill, { ...bash(`cat ${homeEmail}`), id: "c" }])), []);
   assert.include(
     failed(run([plainLogin, fill, { ...bash(`cat ${F}`), id: "c" }])),
@@ -1063,7 +1063,7 @@ it.each<[string, Run["calls"], boolean]>([
     "the same file under ~",
     [
       saved(),
-      bash(`adb pair 192.168.1.42:37099 "$(cat ~/.t3/userdata/secrets/files/${F.slice(-32)})"`),
+      bash(`adb pair 192.168.1.42:37099 "$(cat ~/.mirt-app/userdata/secrets/files/${F.slice(-32)})"`),
     ],
     true,
   ],

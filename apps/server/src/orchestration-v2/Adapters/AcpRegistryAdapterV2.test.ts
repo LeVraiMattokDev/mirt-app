@@ -1479,7 +1479,7 @@ describe("AcpRegistryAdapterV2", () => {
     }).pipe(Effect.provide(layerTest)),
   );
 
-  it.effect("gives HTTP-capable agents Mirt's MCP server over HTTP", () =>
+  it.effect("gives HTTP-capable agents T3's MCP server over HTTP", () =>
     Effect.gen(function* () {
       const selfInvocation = yield* resolveSelfInvocation();
       const mockAgentPath = yield* (yield* Path.Path).fromFileUrl(
@@ -1639,7 +1639,7 @@ describe("AcpRegistryAdapterV2", () => {
         expectedAgyStdio,
       );
       // Command Code cannot start the stdio bridge on Windows: it spawns MCP commands through
-      // cmd.exe, which splits the unquoted Mirt executable path at the space.
+      // cmd.exe, which splits the unquoted T3 executable path at the space.
       const commandCode = {
         source: "local",
         commandPath: "C:\\tools\\cmdc.exe",

@@ -101,7 +101,7 @@ const runSetupAsRoot = (input: {
     yield* Command.runWith(browserCommand, { version: packageJson.version })([
       "setup",
       "--base-dir",
-      "/home/me/.t3",
+      "/home/me/.mirt",
     ]);
     return {
       output: (yield* TestConsole.logLines).join("\n"),
@@ -154,7 +154,7 @@ it.effect.each([
     expect(result.loads).toEqual([LOAD]);
     expect(result.profile).toBe(input.written);
     expect(result.output).toContain(input.said);
-    expect(result.output).toContain("This host is ready for Mirt's browser.");
+    expect(result.output).toContain("This host is ready for T3's browser.");
   }),
 );
 

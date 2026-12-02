@@ -41,7 +41,7 @@
   "4588cce93ea2fd8d": "Faller tillbaka på Windows-backend så att Mirt kan öppnas. Aktivera WSL-backend igen i Inställningar > Delning och åtkomst när WSL-distributionen är åtgärdad.",
   "aaa424b65a7bb01b": "En annan Mirt-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `mirt update`. Om den äldre startaren inte kan uppdatera kör du `mirt service uninstall` och installerar eventuellt om med `mirt service install` från ett aktuellt CLI. Använd `npx mirt@latest` om `mirt` saknas eller är inaktuellt, och skicka med `--base-dir` med tjänstens Mirt-hemkatalog till varje kommando. Öppna sedan Mirt igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs.",
   "d71700733d381567": [
-    "Mirt Codes bakgrundstjänst använder den här Mirt-hemkatalogen (PID ",
+    "Mirts bakgrundstjänst använder den här Mirt-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -50,7 +50,7 @@
     "). Stoppa den med `mirt service uninstall`, med `--base-dir` satt till den här Mirt-hemkatalogen, och öppna Mirt igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
   ],
   "125cc0d18f1a2e7e": [
-    "Mirt Codes bakgrundstjänst använder den här Mirt-hemkatalogen (PID ",
+    "Mirts bakgrundstjänst använder den här Mirt-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],

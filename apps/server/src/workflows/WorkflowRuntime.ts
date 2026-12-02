@@ -93,7 +93,7 @@ const isDefinition = (value: unknown): value is WorkflowDefinition =>
   (value as WorkflowDefinition).asks !== null;
 
 // The API is handed to a file as globals, which the whole process shares, so files load one at
-// a time. A load that was given up on still runs, so `Mirt.workflow` registers with the load whose
+// a time. A load that was given up on still runs, so `T3.workflow` registers with the load whose
 // code calls it, and with none once that load is over.
 const loading = Semaphore.makeUnsafe(1);
 // A file whose top-level code never settles would otherwise hold every later load. Real time,
@@ -158,7 +158,7 @@ const evaluate = async (url: string, evaluation: Evaluation): Promise<ReadonlyAr
     const current = evaluating.getStore();
     if (current === undefined || !current.open) {
       throw new Error(
-        "Mirt.workflow was called after its file finished loading. Call it at the top of the file.",
+        "T3.workflow was called after its file finished loading. Call it at the top of the file.",
       );
     }
     const definition = api.workflow(...input);
@@ -166,7 +166,7 @@ const evaluate = async (url: string, evaluation: Evaluation): Promise<ReadonlyAr
     return definition;
   }) as typeof api.workflow;
   Object.assign(globalThis, {
-    Mirt: { ...t3, workflow },
+    T3: { ...t3, workflow },
     Effect: effect,
     Schema: schema,
     Option: option,
@@ -199,14 +199,14 @@ const evaluate = async (url: string, evaluation: Evaluation): Promise<ReadonlyAr
           : undefined;
   if (listed === undefined) {
     throw new Error(
-      "The default export is not a workflow or a list of them. Call Mirt.workflow(…), or export what it returned.",
+      "The default export is not a workflow or a list of them. Call T3.workflow(…), or export what it returned.",
     );
   }
   return [...new Set([...evaluation.registered, ...listed])];
 };
 
 /**
- * The workflows a file defines: every `Mirt.workflow(…)` it calls, and any list it exports.
+ * The workflows a file defines: every `T3.workflow(…)` it calls, and any list it exports.
  * `load` tells one loading of a file from the next: Node keeps a module by its address, so the
  * same address would give back the file as it was the first time.
  */
@@ -239,7 +239,7 @@ export const loadDefinitions = Effect.fn("WorkflowRuntime.loadDefinitions")(func
   if (!definitions.every(isDefinition)) {
     return yield* new WorkflowDefinitionsLoadError({
       module,
-      cause: "Something it exports is not a workflow. Export only what `Mirt.workflow` returned.",
+      cause: "Something it exports is not a workflow. Export only what `T3.workflow` returned.",
     });
   }
   return definitions;

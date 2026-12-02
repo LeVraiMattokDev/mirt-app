@@ -37,8 +37,8 @@ Use **one** source per machine (having both a native policy and a policy file pr
 
 | OS          | Native policy                                                                     | Policy file (admin-writable only)                 |
 | ----------- | --------------------------------------------------------------------------------- | ------------------------------------------------- |
-| **macOS**   | Device configuration profile for `app.mirt.desktop`                             | `/Library/Application Support/T3Code/policy.json` |
-| **Windows** | GPO template or `Policy` (`REG_SZ`) under `HKLM\SOFTWARE\Policies\T3Tools\T3Code` | `C:\Program Files\T3Code\policy.json`             |
+| **macOS**   | Device configuration profile for `app.mirt.desktop`                             | `/Library/Application Support/Mirt/policy.json` |
+| **Windows** | GPO template or `Policy` (`REG_SZ`) under `HKLM\SOFTWARE\Policies\Mirt` | `C:\Program Files\Mirt\policy.json`             |
 | **Linux**   | —                                                                                 | `/etc/mirt/policy.json`                         |
 
 - **macOS profile**: Generate `macos/t3code.mobileconfig` with `mirt policy templates <dir> --policy policy.json` (or `plutil -convert xml1 -o app.mirt.desktop.plist policy.json`). Deploy as a single device profile (profiles cannot represent `null`; use a policy file if needed).

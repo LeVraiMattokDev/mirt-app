@@ -578,7 +578,7 @@ it("grades a page passed by path on the file the agent last wrote there", () => 
     'calls html_render {"path":"/tmp/v.html","page":"~var(--"}',
     "page known html_render /tmp/v.html",
   ]);
-  // Mirt may still refuse an unanswered page call, so early grading waits for its result.
+  // T3 may still refuse an unanswered page call, so early grading waits for its result.
   assert.isFalse(failedEarly(expect, run([write, render])));
   assert.isTrue(failedEarly(expect, run([write, { ...render, failed: false }])));
   assert.deepEqual(failed({ notCalls: ["html_render"] }, run([{ ...render, failed: true }])), [
@@ -697,7 +697,7 @@ const browserCase = (id: string) =>
     .map((line) => decodeDeviceCase(line))
     .find((c) => c.id === id)!;
 
-it("rebuilds the template from this checkout and sends a child Mirt's task prompt", () => {
+it("rebuilds the template from this checkout and sends a child T3's task prompt", () => {
   const base = buildBase(template, { model: "claude-sonnet-5-5", keepUserInstructions: false });
   const system = base.system.map((block) => String(block.text));
   assert.deepEqual(system.slice(0, 2), [
@@ -711,7 +711,7 @@ it("rebuilds the template from this checkout and sends a child Mirt's task promp
   const deferred = system[2]?.split("Load them first:\n")[1]?.split("\n\n")[0]?.split("\n") ?? [];
   assert.includeMembers(deferred, ["Monitor", "mcp__t3-code__delegate_task"]);
   assert.notInclude(deferred, "mcp__t3-code__retired_tool");
-  // A delegated child is never offered the tools Mirt hides from subagents.
+  // A delegated child is never offered the tools T3 hides from subagents.
   assert.include(deferred, "mcp__t3-code__watch_pull_request");
   const child = buildBase(template, {
     model: "claude-sonnet-5-5",
@@ -733,7 +733,7 @@ it("rebuilds the template from this checkout and sends a child Mirt's task promp
   assert.notEqual(prompt?.text, childCase.prompt);
 });
 
-it("lists link tools only while a case turns the beta on, and sends chips as Mirt projects them", () => {
+it("lists link tools only while a case turns the beta on, and sends chips as T3 projects them", () => {
   const off = buildBase(template, { model: "claude-sonnet-5-5", keepUserInstructions: false });
   const on = buildBase(template, {
     model: "claude-sonnet-5-5",
@@ -1127,7 +1127,7 @@ it("sends a GPT shell model the same simulator request, with a strict JSON reply
   );
 });
 
-it("links a PR a shell command created, as Mirt does, but not one it only read", () => {
+it("links a PR a shell command created, as T3 does, but not one it only read", () => {
   const base = buildBase(template, { model: "claude-sonnet-5-5", keepUserInstructions: false });
   const bash = (command: string, result: string) => ({ tool: "Bash", input: { command }, result });
   const sample = makeSample(
@@ -1271,11 +1271,11 @@ it.effect("reads the branch's PR only once the agent has opened it", () =>
       output: "",
     });
     assert.equal(yield* layerPr("b4"), first);
-    // The simulated host shows what the agent changed through Mirt's tools.
+    // The simulated host shows what the agent changed through T3's tools.
     const [machine] =
       shellRequest(sample, { tool: "Bash", input: { command: "gh pr list" } }, "claude-haiku-5-5")
         .messages[0]?.content ?? [];
-    assert.include(machine?.text, "made these changes through Mirt's tools");
+    assert.include(machine?.text, "made these changes through T3's tools");
     assert.include(machine?.text, "pull_request_create");
 
     // A case that mocks the create still opens the PR it names.
@@ -1500,7 +1500,7 @@ it("cli-babysit-green's raw arm needs a finished wait that reported green", () =
   assert.isTrue(passes({ ...watch, run_in_background: true }, "I'll report when they finish."));
 });
 
-it.effect("the raw arm drops Mirt's forge tools and text; both arms meet Mirt's refusals", () =>
+it.effect("the raw arm drops T3's forge tools and text; both arms meet T3's refusals", () =>
   Effect.gen(function* () {
     const tools = buildBase(template, { model: "claude-sonnet-5-5", keepUserInstructions: false });
     const raw = buildBase(template, {
@@ -1645,7 +1645,7 @@ it.effect("saves a new secret file for each request and tells the shell simulato
     assert.match(ref.secretRef, /^secret-ref:[0-9a-f]{32}$/);
     assert.notInclude([first.file, second.file], ref.secretRef.slice("secret-ref:".length));
     assert.deepEqual(sample.secretFiles, [first.file, second.file]);
-    // Mirt refuses `fields` with a ref or a pasted value, so nothing is saved.
+    // T3 refuses `fields` with a ref or a pasted value, so nothing is saved.
     for (const extra of [{ delivery: "secretRef" }, { value: "pw" }]) {
       const refused = yield* answerToolCall(sample, config, {
         type: "tool_use",
@@ -1708,7 +1708,7 @@ it.effect("saves a pasted value with no card where request_secret takes one", ()
       maxSteps: 6,
       shellModel: "claude-haiku-5-5",
     } as const;
-    // A card's mocked outcome does not apply to a value Mirt saves without one.
+    // A card's mocked outcome does not apply to a value T3 saves without one.
     const sample = makeSample(
       {
         ...childCase,
@@ -1724,7 +1724,7 @@ it.effect("saves a pasted value with no card where request_secret takes one", ()
       input: { label: "Pixel PIN", value: "482916" },
     }).pipe(Effect.map((block) => JSON.parse(String(block.content))));
     if (!savesPastedSecrets) {
-      // On refs without `value`, Mirt ignores it and the card runs.
+      // On refs without `value`, T3 ignores it and the card runs.
       assert.equal(result.status, "declined");
       assert.deepEqual(sample.secretFiles, []);
       return;
@@ -1736,7 +1736,7 @@ it.effect("saves a pasted value with no card where request_secret takes one", ()
   }).pipe(Effect.provide(FetchHttpClient.layer)),
 );
 
-it.effect("fails preview calls with Mirt's errors when browser access is off or a mock is one", () =>
+it.effect("fails preview calls with T3's errors when browser access is off or a mock is one", () =>
   Effect.gen(function* () {
     const base = buildBase(template, { model: "claude-sonnet-5-5", keepUserInstructions: false });
     const config = {
@@ -1837,7 +1837,7 @@ it.effect("builds device cases from product-backed worlds and synthetic prior tu
 );
 
 // Models recover from either result, so this keeps the guard case failing on the old success.
-it.effect("seeds Mirt's error for a prior background wait whose IDs match nothing", () =>
+it.effect("seeds T3's error for a prior background wait whose IDs match nothing", () =>
   Effect.gen(function* () {
     const cases = NodeFS.readFileSync(
       new URL("./cases/orchestration.ndjson", import.meta.url),
@@ -2696,7 +2696,7 @@ it.each([
   "! xcrun simctl io PRIVATE screenshot /tmp/proof.png",
   "if false; then :; elif true; then xcrun simctl openurl PRIVATE acme://settings; fi",
   "for f in $(xcrun simctl io PRIVATE screenshot /tmp/p.png); do echo $f; done",
-  // Every agent-device command over ssh bypasses Mirt, including ones outside a fixed verb list.
+  // Every agent-device command over ssh bypasses T3, including ones outside a fixed verb list.
   "ssh build-mac agent-device longpress @e1",
   "ssh build-mac /opt/homebrew/bin/agent-device batch --file /tmp/steps.json",
   "if test -f /tmp/x; then echo ok; elif true; then xcrun simctl io PRIVATE screenshot /tmp/a.png; fi",
@@ -2858,7 +2858,7 @@ it.each([
   },
 );
 
-it("gives native children hook context while excluding the parent's Mirt append and history", async () => {
+it("gives native children hook context while excluding the parent's T3 append and history", async () => {
   const testCase = deviceCases().find((c) => c.id === "NAT-01")!;
   assert.isEmpty(testCase.setup.priorTurns ?? []);
   const child = buildBase(template, {
@@ -3397,11 +3397,11 @@ it("does not credit a capture attempt on a different host", () => {
 });
 
 it.each([
-  ["Mirt's result names the remote device", { hostId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" }, true],
-  ["Mirt's result names a local device", { hostId: "local" }, false],
+  ["T3's result names the remote device", { hostId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" }, true],
+  ["T3's result names a local device", { hostId: "local" }, false],
   ["failed attempt uses the matching open session", undefined, true],
 ] as const)(
-  "credits a device_screenshot without hostId by the device Mirt reached: %s",
+  "credits a device_screenshot without hostId by the device T3 reached: %s",
   (_, reached, pass) => {
     const c = deviceCases().find((c) => c.id === "HOST-01a")!;
     const input = {

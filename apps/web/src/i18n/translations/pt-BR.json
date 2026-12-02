@@ -7577,7 +7577,7 @@
     ["serverLabel"],
     " e reinicie o t3 com as opções de sempre."
   ],
-  "966bdcf0e0beaf09": [
+  "e235ec3e6ff9a141": [
     "Pare o t3 em ",
     ["serverLabel"],
     " e reinicie com `",
@@ -8907,8 +8907,8 @@
   "1b97c33e42a717f1": "O ambiente do rascunho não está disponível para limpar a transcrição.",
   "1db011556ef33d67": "A transcrição original foi adicionada.",
   "6efe47ed9a984825": "Falha ao limpar a transcrição",
-  "148bdf408bc16284": "O comando t3 não está disponível.",
-  "1fd1fd941607f813": "Falha ao carregar o estado do comando t3.",
+  "72e2256f1aab4bfd": "O comando t3 não está disponível.",
+  "7df9171dcbd0f31b": "Falha ao carregar o estado do comando t3.",
   "9b0bc9933df21dd0": "O acesso à rede do desktop não está disponível.",
   "cd762e21e23327b2": "Falha ao carregar o estado de exposição do servidor do desktop.",
   "fdc822182cb2f080": "Falha ao carregar os endpoints anunciados do desktop.",
@@ -15840,8 +15840,8 @@
   ],
   "e2965944edd98775": "Não foi possível instalar o t3",
   "53d25c6a8148e181": "Não foi possível remover o t3",
-  "c5e4d388ae5d901d": "Não foi possível adicionar o t3 ao PATH",
-  "b3db8c3c248a4e14": [
+  "1998e2496b87efee": "Não foi possível adicionar o t3 ao PATH",
+  "2b890f410539cb33": [
     "Outro t3 em ",
     ["path"],
     " roda primeiro em um novo terminal. Remova-o para usar o do Mirt."
@@ -15861,8 +15861,8 @@
     ["path"],
     ", que ainda não está no seu PATH. Adicione a pasta dele ao PATH para executar `mirt`."
   ],
-  "9fcba6ab75be131d": "Remover",
-  "5a7141d30e272792": "Instalar",
+  "290e630f4e7aed87": "Remover",
+  "2608b5b6d706b588": "Instalar",
   "73076e4b1abe7154": "Modelo do OpenRouter",
   "3dd684fce2f7fd48": "Pesquisar modelos de transcrição",
   "d6a83a50104ff552": "Não foi possível salvar esta alteração. Verifique sua conexão e tente novamente.",
@@ -17355,10 +17355,7 @@
   "0be6b2546df12f66": "Parar",
   "7dbd7e8943e8931f": "Abrindo microfone…",
   "efa31f38b611e912": "Não foi possível reproduzir esta gravação. Tente gravar novamente.",
-  "5e863511e8af63b1": "iPhone e iPad",
-  "9c44d877725e13a7": "Conecte-se ao seu servidor pelo celular ou tablet.",
-  "a70037f5ab490816": ["Link da ", ["store"]],
-  "cdcdc54a444a3636": "Escaneie com a câmera do celular.",
+  "a3607e91943ef9cb": "Mobile builds are not published yet.",
   "503e0acae064d449": [
     "Não recomendamos gerenciar várias contas ",
     {
@@ -20686,7 +20683,7 @@
   "d503b7b5c884e329": "títulos gerados de threads prompt estilo personalizado nomenclatura renomear gerar novamente",
   "4a586e2689f2d497": "sobre verificar atualizações baixar instalar atualizar versão",
   "44d8a71d6a8af6ff": "canal de versões estável latest nightly pré-lançamento",
-  "57e546f4a6e5972e": "Comando t3",
+  "0d413a193630e086": "Comando t3",
   "53950e7deed2d40e": "cli terminal shell path instalar linha de comando",
   "91b2507cf21becbe": "App móvel",
   "9fd00997254ee3c0": "celular tablet iPhone iPad iOS Android App Store Google Play QR",

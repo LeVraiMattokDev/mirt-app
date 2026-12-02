@@ -717,12 +717,12 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
   );
 });
 
-it("isVersionExecutable accepts only <version>/t3, never another drive or program", () => {
+it("isVersionExecutable accepts only <version>/mirt, never another drive or program", () => {
   const win32 = NodePath.win32 as unknown as Path.Path;
-  assert.isTrue(isVersionExecutable(win32, "C:\\t3\\versions", "C:\\t3\\versions\\1.0.0\\t3.exe"));
-  assert.isFalse(isVersionExecutable(win32, "C:\\t3\\versions", "D:\\t3.exe"));
+  assert.isTrue(isVersionExecutable(win32, "C:\\mirt\\versions", "C:\\mirt\\versions\\1.0.0\\mirt.exe"));
+  assert.isFalse(isVersionExecutable(win32, "C:\\mirt\\versions", "D:\\mirt.exe"));
   assert.isFalse(
-    isVersionExecutable(win32, "C:\\t3\\versions", "C:\\t3\\versions\\1.0.0\\node.exe"),
+    isVersionExecutable(win32, "C:\\mirt\\versions", "C:\\mirt\\versions\\1.0.0\\node.exe"),
   );
 });
 
@@ -984,7 +984,7 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
     // An interrupted append cut this record short.
     { name: "an unterminated launcher record", recorded: "/opt/t", cut: "" },
     // Another process's append is cut short after prune reads the records.
-    { name: "a record cut short after the read", recorded: "/opt/t3\n", cut: "/opt/t" },
+    { name: "a record cut short after the read", recorded: "/opt/mirt\n", cut: "/opt/t" },
   ])("remembers a launcher found on PATH after $name", ({ recorded, cut }) =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
@@ -1142,7 +1142,7 @@ it.layer(NodeServices.layer)("launcher lookup on PATH", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-launcher-path-" });
-      const versionsDir = path.join(root, ".t3", "runtime", "versions");
+      const versionsDir = path.join(root, ".mirt", "runtime", "versions");
       const executable = path.join(versionsDir, "1.0.0", "mirt");
       yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
       yield* fs.writeFileString(executable, "", { mode: 0o755 });

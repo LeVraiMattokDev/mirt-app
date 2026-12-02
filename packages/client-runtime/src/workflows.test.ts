@@ -854,8 +854,8 @@ describe("workflowOneLine", () => {
 describe("workflowWithdrawal", () => {
   it("reads who withdrew a question, and why, off its result", () => {
     expect(
-      workflowWithdrawal({ withdrawn: { by: "t3 CLI", reason: "settled elsewhere" } }),
-    ).toEqual({ by: "t3 CLI", reason: "settled elsewhere" });
+      workflowWithdrawal({ withdrawn: { by: "mirt CLI", reason: "settled elsewhere" } }),
+    ).toEqual({ by: "mirt CLI", reason: "settled elsewhere" });
     expect(workflowWithdrawal({ withdrawn: { by: "run r1", reason: null } })).toEqual({
       by: "run r1",
       reason: null,

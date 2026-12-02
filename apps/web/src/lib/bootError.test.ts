@@ -24,7 +24,7 @@ describe("resolveTriageCommand", () => {
     await expect(resolveTriageCommand(desktopWith(async () => onPath))).resolves.toBe("mirt triage");
     await expect(
       resolveTriageCommand(desktopWith(async () => notOnPath("/home/me/.t3/bin/t3"))),
-    ).resolves.toBe("/home/me/.t3/bin/mirt triage");
+    ).resolves.toBe("/home/me/.t3/bin/t3 triage");
   });
 
   it("quotes launcher paths for the shell that runs them", async () => {

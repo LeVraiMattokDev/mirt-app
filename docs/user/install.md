@@ -46,22 +46,15 @@ node apps/server/dist/bin.mjs
 
 ## Desktop app
 
-Download from [GitHub Releases](https://github.com/LeVraiMattokDev/mirt-app/releases) or install via a package manager:
+No desktop builds or package-manager listings are published for Mirt yet, so build from source (see the repository README). Once releases exist, they will be on [GitHub Releases](https://github.com/LeVraiMattokDev/mirt-app/releases).
 
-| Platform                | Command                                                          |
-| ----------------------- | ---------------------------------------------------------------- |
-| macOS                   | `brew install --cask t3-code`                                    |
-| Windows                 | `winget install T3Tools.T3Code` or `scoop install extras/t3code` |
-| Debian / Ubuntu         | `sudo apt install ./Mirt-*.deb`                               |
-| Arch Linux              | `yay -S t3code-bin` (or `yay -S t3code-nightly-bin`)             |
-| Nix (flakes, Nix 2.30+) | `nix profile add github:NixOS/nixpkgs/nixos-unstable#t3code`     |
+Built artifacts follow these conventions:
 
-- **Linux AppImage**: `chmod +x ./Mirt-*.AppImage && ./Mirt-*.AppImage` (x86_64 and ARM64). `.deb` self-updates with a password prompt; update AUR packages via your AUR helper (`yay -Syu`).
-- **NixOS / Home Manager**: Add `pkgs.t3code` to `environment.systemPackages` or `home.packages` (`t3code-desktop` launches the app; `mirt` is included). Update via Nix rather than the in-app updater.
+- **Linux AppImage**: `chmod +x ./Mirt-*.AppImage && ./Mirt-*.AppImage` (x86_64 and ARM64). A `.deb` self-updates with a password prompt.
 
 ### The `mirt` command
 
-The desktop app bundles `mirt` and sets it up on first launch (manage anytime under **Settings → About → t3 command**). Use **Add to PATH** if needed, then open a new terminal.
+The desktop app bundles `mirt` and sets it up on first launch (manage anytime under **Settings → About → mirt command**). Use **Add to PATH** if needed, then open a new terminal.
 
 - **Open a folder in the running desktop app**: Run `mirt app` (or `mirt app ../my-project`) from a terminal, or drag folders from your file manager onto the desktop sidebar.
 
@@ -71,9 +64,8 @@ Select a WSL distro in **Settings → Sharing & access** to run agents and proje
 
 ## Mobile app
 
-Install from the [App Store](https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824) or [Google Play](https://play.google.com/store/apps/details?id=app.mirt.desktop) (QR codes are also in **Settings → About → Mobile app**). The mobile app connects to a server on another machine via [remote access](./remote-access.md).
+Mobile builds are not published yet. Once they are, they will work with both Stable and Nightly servers.
 
-- Store builds work with both Stable and Nightly servers. Optional Android beta APKs are under [Android beta releases](https://github.com/LeVraiMattokDev/mirt-app/releases?q=android-beta-).
 - If the mobile app crashes on launch, open **Settings → Diagnostics** on the next launch to copy recent startup crash reports.
 
 ## Providers

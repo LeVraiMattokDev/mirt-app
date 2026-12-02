@@ -953,7 +953,7 @@ describe("CursorAdapterV2", () => {
     ),
   );
 
-  it.effect("sends Mirt instructions to each Cursor conversation that lacks them", () =>
+  it.effect("sends T3 instructions to each Cursor conversation that lacks them", () =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
       const workspace = yield* fileSystem.makeTempDirectoryScoped({ prefix: "cursor-v2-device-" });
@@ -1296,7 +1296,7 @@ describe("CursorAdapterV2", () => {
         "the fresh agent after a rollback has been told nothing",
       );
 
-      // A team MCP policy blocks Mirt's server. A retry that fails for another reason leaves the
+      // A team MCP policy blocks T3's server. A retry that fails for another reason leaves the
       // block to be found, and told, on the next turn.
       teamBlocksT3 = true;
       outage = true;
@@ -1304,7 +1304,7 @@ describe("CursorAdapterV2", () => {
       assert.deepEqual(
         yield* send(false, false),
         told(false, false, true),
-        "a turn without Mirt's server leaves out its instructions",
+        "a turn without T3's server leaves out its instructions",
       );
       assert.isUndefined(sentServers.at(-1));
       assert.property(sentServers.at(-2), "t3-code");

@@ -206,7 +206,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
     },
     {
       label: "a route turns off with no service to run",
-      prints: ["Run `t3 --base-dir <baseDir>` to use Mirt here."],
+      prints: ["Run `mirt --base-dir <baseDir>` to use Mirt here."],
       installed: false,
       env: "T3CODE_LAN=true\n",
       args: ["--no-lan"],
@@ -261,7 +261,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
     {
       label: "a service for another home is refused without a restart",
       installed: true,
-      status: { current: false, otherBaseDir: "/srv/t3 home" },
+      status: { current: false, otherBaseDir: "/srv/mirt home" },
       fails: true,
       answer: "y",
       env: "T3CODE_LAN=false\n",
@@ -273,10 +273,10 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
     {
       label: "another home's service supplies no local network default",
       installed: true,
-      status: { current: false, otherBaseDir: "/srv/t3 home" },
+      status: { current: false, otherBaseDir: "/srv/mirt home" },
       reportStatus: true,
       json: {
-        service: { otherBaseDir: "/srv/t3 home" },
+        service: { otherBaseDir: "/srv/mirt home" },
         lan: { enabled: false, inheritedDefault: false },
       },
       env: "",
@@ -371,7 +371,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
                   : Effect.sync(() => {
                       installs++;
                       return {
-                        program: ["t3"],
+                        program: ["mirt"],
                         baseDir,
                         unitPath: status.unitPath,
                         logPath: status.logPath,

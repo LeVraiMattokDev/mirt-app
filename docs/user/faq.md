@@ -39,7 +39,7 @@ Your agents run wherever the Mirt server runs (desktop, server, or VPS). Run `mi
 
 ## How do I use Mirt on my phone?
 
-Install the [iOS](https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824) or [Android](https://play.google.com/store/apps/details?id=app.mirt.desktop) app and connect it to your computer with Mirt Connect or a pairing link. The phone is a remote control—your host computer runs the agents and must stay on. See [Mobile app](./install.md#mobile-app) and [Remote access](./remote-access.md).
+Mobile builds are not published yet. Once they are, install the app and connect it to your computer with Mirt Connect or a pairing link. The phone is a remote control—your host computer runs the agents and must stay on. See [Mobile app](./install.md#mobile-app) and [Remote access](./remote-access.md).
 
 ## Why does Mirt Connect keep disconnecting?
 

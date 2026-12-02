@@ -360,7 +360,7 @@ describe("buildProjectGroups", () => {
         repositoryIdentity: { ...repositoryIdentity, rootPath: root },
         ...overrides,
       });
-    const renamed = checkout("renamed", "/work/t3code", { title: "Mirt", hasCustomTitle: true });
+    const renamed = checkout("renamed", "/work/t3code", { title: "T3", hasCustomTitle: true });
     const joined = checkout("joined", "/remote/t3code", {
       environmentId: EnvironmentId.make("remote"),
     });
@@ -372,10 +372,10 @@ describe("buildProjectGroups", () => {
 
     const label = (projects: ReadonlyArray<EnvironmentProject>) =>
       buildProjectGroups({ projects, settings: settings("repository") })[0]?.label;
-    expect(label([renamed, joined])).toBe("Mirt");
+    expect(label([renamed, joined])).toBe("T3");
     expect(label([joined, renamedSubfolder])).toBe("Mirt");
     // An older server may not send the repository root; like grouping, read that as the root.
-    expect(label([{ ...renamed, repositoryIdentity }, joined])).toBe("Mirt");
+    expect(label([{ ...renamed, repositoryIdentity }, joined])).toBe("T3");
 
     const joinedSubfolder = makeProject("web", "/work/t3code/apps/web", {
       title: "web",

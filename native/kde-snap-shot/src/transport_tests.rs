@@ -126,7 +126,7 @@ impl LoadedScript {
         connection
             .call_method(
                 Some(destination.as_str()),
-                "/com/t3tools/KdeCapture",
+                "/app/mirt/KdeCapture",
                 Some("app.mirt.KdeCapture"),
                 "Reply",
                 &(value,),

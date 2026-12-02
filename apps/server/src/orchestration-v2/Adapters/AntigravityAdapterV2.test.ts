@@ -1278,7 +1278,7 @@ describe("AntigravityAdapterV2 html_render pages", () => {
   );
 
   it.effect(
-    "recovers Mirt MCP tool results across omitted outputs, replays, errors, and turn boundaries",
+    "recovers T3 MCP tool results across omitted outputs, replays, errors, and turn boundaries",
     () =>
       Effect.gen(function* () {
         const childProcessSpawner = yield* ChildProcessSpawner.ChildProcessSpawner;
@@ -4572,7 +4572,7 @@ describe("AntigravityAdapterV2 executed model", () => {
             type: "PLANNER_RESPONSE",
             status: "DONE",
             model: "gemini-test-high",
-            content: "Mirt READY",
+            content: "T3 READY",
           },
         ]
           .map((line) => JSON.stringify(line))
@@ -4624,7 +4624,7 @@ describe("AntigravityAdapterV2 executed model", () => {
             type: "PLANNER_RESPONSE",
             status: "DONE",
             model: "gemini-test-high",
-            content: "Mirt READY",
+            content: "T3 READY",
           },
         ]
           .map((line) => JSON.stringify(line))
@@ -4694,7 +4694,7 @@ describe("AntigravityAdapterV2 Stop-hook continuations", () => {
 });
 
 describe("AntigravityAdapterV2 subagent reads", () => {
-  it.effect("completes a read Mirt served when the agent later fails it with a step error", () =>
+  it.effect("completes a read T3 served when the agent later fails it with a step error", () =>
     Effect.gen(function* () {
       const childProcessSpawner = yield* ChildProcessSpawner.ChildProcessSpawner;
       const fileSystem = yield* FileSystem.FileSystem;
@@ -4759,7 +4759,7 @@ describe("AntigravityAdapterV2 subagent reads", () => {
                     send(
                       normalizeAntigravitySessionUpdate({ sessionId: "mock-session-1", update }),
                     );
-                  // The agent's own view_file never reaches Mirt, so it must not take a served read.
+                  // The agent's own view_file never reaches T3, so it must not take a served read.
                   const reads = [
                     ["call_native", served, "Running view_file"],
                     ["call_served", served, "Running client_view_file"],
@@ -4887,7 +4887,7 @@ describe("AntigravityAdapterV2 subagent reads", () => {
             event.turnItem.nativeItemRef?.nativeId === nativeId &&
             event.turnItem.status === status,
         );
-      // Mirt completes a served read itself instead of leaving it running until the flush.
+      // T3 completes a served read itself instead of leaving it running until the flush.
       assert.isAbove(firstEvent("call_served", "completed"), -1);
       assert.isBelow(firstEvent("call_served", "completed"), firstEvent("call_native", "failed"));
       const failed = { status: "failed" as const, output: stepError };

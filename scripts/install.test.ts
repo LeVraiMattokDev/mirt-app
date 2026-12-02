@@ -361,7 +361,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "win32")("install.ps1 mi
     const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "t3-install-ps1-"));
     try {
       // Windows PowerShell 5.1 reads files as ANSI by default and expands wildcards in paths.
-      const home = NodePath.join(root, "José", ".mirt");
+      const home = NodePath.join(root, "José", ".mirt-app");
       const binDir = NodePath.join(root, "bin[mirt]");
       const shim = NodePath.join(binDir, "mirt.cmd");
       await NodeFSP.mkdir(binDir, { recursive: true });

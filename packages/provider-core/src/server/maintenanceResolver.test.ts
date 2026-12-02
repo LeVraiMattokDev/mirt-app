@@ -592,7 +592,7 @@ it.layer(
   );
 
   it.effect.skipIf(windowsHost)(
-    "gives npm view Mirt's own lasting npm cache and drops its partial download on interrupt",
+    "gives npm view T3's own lasting npm cache and drops its partial download on interrupt",
     () =>
       Effect.gen(function* () {
         const tempDir = yield* makeTempDir("t3-npm-view-cache");

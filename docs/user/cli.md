@@ -22,7 +22,7 @@ See [Install Mirt](./install.md#command-line) for installation (`curl -fsSL http
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `mirt service`                  | Manage the background service (`install`, `status`, `restart`, `uninstall`, `protect [--undo]`). See [Background service](./background-service.md). |
 | `mirt update [version]`         | Update `mirt` and the service (`--channel nightly`, `--allow-downgrade`, `--yes`).                                                                    |
-| `mirt install` / `mirt uninstall` | Install or remove the `mirt` launcher and background service (keeps `~/.mirt/userdata`).                                                                |
+| `mirt install` / `mirt uninstall` | Install or remove the `mirt` launcher and background service (keeps `~/.mirt-app/userdata`).                                                                |
 
 ## Threads, projects, and workflows
 

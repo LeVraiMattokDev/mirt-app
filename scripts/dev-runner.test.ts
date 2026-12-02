@@ -619,9 +619,9 @@ it.layer(NodeServices.layer)("dev-runner", (it) => {
         assert.equal(yield* homeFor("~someone/t3-dev"), path.resolve("~someone/t3-dev"));
         assert.equal(yield* homeFor("relative/t3-dev"), path.resolve("relative/t3-dev"));
         assert.equal(yield* homeFor("/tmp/t3-dev"), path.resolve("/tmp/t3-dev"));
-        // An explicit ~/.mirt would put state in the live userdata; leaving it implicit selects ~/.mirt/dev.
-        assert.equal(yield* homeFor("~/.mirt"), undefined);
-        assert.equal(yield* homeFor("/home/dev/.mirt/"), undefined);
+        // An explicit ~/.mirt-app would put state in the live userdata; leaving it implicit selects ~/.mirt-app/dev.
+        assert.equal(yield* homeFor("~/.mirt-app"), undefined);
+        assert.equal(yield* homeFor("/home/dev/.mirt-app/"), undefined);
       }),
     );
 
@@ -871,7 +871,7 @@ it.layer(NodeServices.layer)("dev-runner", (it) => {
             Effect.provide(Layer.mergeAll(emptyConfigLayer, netServiceLayer, spawnerLayer)),
             Effect.provideService(HostProcess.Platform, "linux"),
             Effect.provideService(HostProcess.WorkingDirectory, input.cwd),
-            // No ~/.mirt here, so these runs never seed from this machine's install.
+            // No ~/.mirt-app here, so these runs never seed from this machine's install.
             Effect.provideService(HostProcess.HomeDirectory, NodePath.join(input.cwd, "home")),
             Effect.provideService(
               HostProcess.Environment,
@@ -921,13 +921,13 @@ it.layer(NodeServices.layer)("dev-runner", (it) => {
         }).pipe(Effect.scoped),
       );
 
-      it.effect("seeds a worktree database from ~/.mirt only when it has none", () =>
+      it.effect("seeds a worktree database from ~/.mirt-app only when it has none", () =>
         Effect.gen(function* () {
           const path = yield* Path.Path;
           const root = yield* makeWorktree;
           const home = path.join(root, "home");
-          NodeFS.mkdirSync(path.join(home, ".mirt", "userdata"), { recursive: true });
-          NodeFS.writeFileSync(path.join(home, ".mirt", "userdata", "statev2.sqlite"), "");
+          NodeFS.mkdirSync(path.join(home, ".mirt-app", "userdata"), { recursive: true });
+          NodeFS.writeFileSync(path.join(home, ".mirt-app", "userdata", "statev2.sqlite"), "");
 
           const spawnedArgs = (seed: boolean | undefined) =>
             Effect.gen(function* () {
@@ -982,7 +982,7 @@ it.layer(NodeServices.layer)("dev-runner", (it) => {
             const path = yield* Path.Path;
             const root = yield* makeWorktree;
             const home = path.join(root, "home");
-            const source = path.join(home, ".mirt", "userdata", "statev2.sqlite");
+            const source = path.join(home, ".mirt-app", "userdata", "statev2.sqlite");
             NodeFS.mkdirSync(path.dirname(source), { recursive: true });
             NodeFS.writeFileSync(source, "");
             const spawned: Array<ReadonlyArray<string>> = [];

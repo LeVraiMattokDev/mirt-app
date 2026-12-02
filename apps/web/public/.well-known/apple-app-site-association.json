@@ -2,12 +2,12 @@
   "applinks": {
     "details": [
       {
-        "appIDs": [
-          "ARK85ZXQ4Z.app.mirt.desktop",
-          "ARK85ZXQ4Z.app.mirt.desktop.preview",
-          "ARK85ZXQ4Z.app.mirt.desktop.dev"
-        ],
-        "components": [{ "/": "/threads/*" }]
+        "appIDs": [],
+        "components": [
+          {
+            "/": "/threads/*"
+          }
+        ]
       }
     ]
   }

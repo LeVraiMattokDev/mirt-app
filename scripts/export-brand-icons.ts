@@ -14,6 +14,7 @@ import { BRAND_ASSET_PATHS, DEVELOPMENT_PUBLIC_ICON_OVERRIDES } from "./lib/bran
 import { encodePngIco, WINDOWS_ICON_SIZES } from "./lib/icon-export.ts";
 import {
   logoSvg,
+  androidMarkDrawable,
   macTileSvg,
   MIRT_COLORS,
   silhouetteSvg,
@@ -187,6 +188,10 @@ async function renderSites(outputs: Outputs) {
   const production = VARIANTS[0]!;
   outputs.set("assets/prod/logo.svg", Buffer.from(logoSvg()));
   outputs.set("apps/mobile/assets/widget/MirtMark.svg", Buffer.from(widgetMarkSvg()));
+  outputs.set(
+    "apps/mobile/modules/t3-agent-notifications/android/src/main/res/drawable/agent_activity_mark.xml",
+    Buffer.from(androidMarkDrawable()),
+  );
   outputs.set("apps/marketing/public/apple-touch-icon.png", await png(tile(production, 180, 0.6)));
   outputs.set("apps/marketing/public/favicon-16x16.png", await favicon(production, 16));
   outputs.set("apps/marketing/public/favicon-32x32.png", await favicon(production, 32));
@@ -240,7 +245,7 @@ async function matchesTracked(relativePath: string, expected: Buffer) {
   const absolutePath = NodePath.join(repoRoot, relativePath);
   if (!NodeFS.existsSync(absolutePath)) return false;
   const actual = NodeFS.readFileSync(absolutePath);
-  if (relativePath.endsWith(".svg")) return actual.equals(expected);
+  if (relativePath.endsWith(".svg") || relativePath.endsWith(".xml")) return actual.equals(expected);
   if (relativePath.endsWith(".ico")) {
     const left = icoFrames(actual);
     const right = icoFrames(expected);

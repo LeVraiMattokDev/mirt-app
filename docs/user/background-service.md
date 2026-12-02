@@ -15,7 +15,7 @@ Install the `mirt` CLI first ([Command line](./install.md#command-line)), then r
 | Update to a newer release               | `mirt update`                                               |
 | Restart                                 | `mirt service restart`                                      |
 | Stop and remove from startup            | `mirt service uninstall`                                    |
-| Remove service, launcher, and downloads | `mirt uninstall` (keeps `~/.mirt/userdata` and `service.env`) |
+| Remove service, launcher, and downloads | `mirt uninstall` (keeps `~/.mirt-app/userdata` and `service.env`) |
 
 - Pairing codes are never written to logs; run `mirt pair` or `mirt up` on the host to connect a device.
 - `mirt update` asks before restarting (pass `--yes` in scripts). Pin a version with `mirt update 0.0.42`, switch tracks with `--channel nightly`, or downgrade with `--allow-downgrade`.
@@ -26,7 +26,7 @@ New services bind to localhost only. Run `mirt up --lan` (sets `T3CODE_LAN=true`
 
 ## Configure the service environment
 
-Add `KEY=VALUE` entries to `service.env` in your Mirt home directory (`~/.mirt/service.env` by default). Values are literal (quote spaces or `#`; no shell expansion) and survive installs and updates.
+Add `KEY=VALUE` entries to `service.env` in your Mirt home directory (`~/.mirt-app/service.env` by default). Values are literal (quote spaces or `#`; no shell expansion) and survive installs and updates.
 
 ```dotenv
 T3CODE_PORT=3773
@@ -34,7 +34,7 @@ T3CODE_HOST=127.0.0.1
 ```
 
 - `PATH`, `T3CODE_HOME`, `T3_BOOT_SERVICE_UNIT`, and `T3_SERVICE_LAUNCHER_CONTEXT` cannot be overridden here.
-- Run `mirt service restart` after editing (and `chmod 600 ~/.mirt/service.env` if it holds secrets).
+- Run `mirt service restart` after editing (and `chmod 600 ~/.mirt-app/service.env` if it holds secrets).
 
 ## Platform support
 

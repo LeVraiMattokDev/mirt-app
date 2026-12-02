@@ -19,7 +19,7 @@ Open the command palette (`Cmd/Ctrl+K`) and run **Use Mirt in another app (MCP)*
   ```
 - **Codex**:
   ```sh
-  codex mcp add t3 --url https://<environment-address>/mcp
+  codex mcp add mirt --url https://<environment-address>/mcp
   codex mcp login t3    # add --no-browser on headless hosts
   ```
 - **ChatGPT / other OAuth MCP clients**: Add a custom remote MCP server pointing to `https://<environment-address>/mcp` with **OAuth** authentication (no client ID or secret needed).

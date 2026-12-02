@@ -129,8 +129,8 @@ export const FEEDBACK_CLI_CLIENT_LABEL = "mirt feedback cli";
 
 /** Listed `mirt` command paths a report may name. A CLI test keeps this in step with binCli. */
 export const T3_CLI_COMMANDS: ReadonlyArray<string> = [
-  "t3",
-  "t3 help",
+  "mirt",
+  "mirt help",
   "mirt serve",
   "mirt app",
   "mirt pair",
@@ -215,11 +215,11 @@ export type FeedbackInput = typeof FeedbackInput.Type;
 export type FeedbackReport = typeof FeedbackReport.Type;
 
 export const FEEDBACK_SUBJECT_MESSAGE =
-  "Set subject to the exact Mirt tool name, the t3 command, or `general`.";
+  "Set subject to the exact Mirt tool name, the mirt command, or `general`.";
 
 // The shared resolver knows the presented tools; the prefix covers the rest, such as these.
 // Codex also registers `t3-code-direct` for Mirt tools it keeps out of Code Mode.
-const T3_PREFIX = /^(?:mcp__t3[-_]?code(?:[-_]direct)?__|t3[-_]?code(?:[-_]direct)?[.:/])/iu;
+const T3_PREFIX = /^(?:mcp__t3[-_]?code(?:[-_]direct)?__|mirt[-_]?code(?:[-_]direct)?[.:/])/iu;
 
 /** The bare name of a registered Mirt tool however a provider prefixed it, else undefined. */
 export const resolveT3ToolName = (name: string, toolNames: ReadonlyArray<string>) => {

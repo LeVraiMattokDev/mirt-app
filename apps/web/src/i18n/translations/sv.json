@@ -7515,7 +7515,7 @@
     ["serverLabel"],
     " och starta sedan om t3 med dina vanliga alternativ."
   ],
-  "966bdcf0e0beaf09": [
+  "e235ec3e6ff9a141": [
     "Stoppa t3 på ",
     ["serverLabel"],
     " och starta sedan om med `",
@@ -8823,8 +8823,8 @@
   "1b97c33e42a717f1": "Utkastets miljö är inte tillgänglig för att städa transkriptionen.",
   "1db011556ef33d67": "Den ursprungliga transkriptionen lades till.",
   "6efe47ed9a984825": "Det gick inte att städa transkriptionen",
-  "148bdf408bc16284": "Kommandot t3 är inte tillgängligt.",
-  "1fd1fd941607f813": "Det gick inte att läsa in statusen för kommandot t3.",
+  "72e2256f1aab4bfd": "Kommandot t3 är inte tillgängligt.",
+  "7df9171dcbd0f31b": "Det gick inte att läsa in statusen för kommandot t3.",
   "9b0bc9933df21dd0": "Skrivbordsappens nätverksåtkomst är inte tillgänglig.",
   "cd762e21e23327b2": "Det gick inte att läsa in skrivbordsserverns exponeringsstatus.",
   "fdc822182cb2f080": "Det gick inte att läsa in skrivbordsappens annonserade slutpunkter.",
@@ -10762,7 +10762,7 @@
   "75cdbffdefbbae3a": "Ultrasnabbt läge på",
   "79c3a186139f8c86": "Snabbläge på",
   "a772b49a38a3db40": "Vad gick fel?",
-  "fe42bfca324209fd": "Agenten läser Mirt Codes loggar och källkod här och frågar innan den tillämpar en åtgärd eller publicerar något.",
+  "fe42bfca324209fd": "Agenten läser Mirts loggar och källkod här och frågar innan den tillämpar en åtgärd eller publicerar något.",
   "b29e1856c4aab31f": "Den här datorn",
   "275a97b4af3c6482": "Kopiera kommando, för en terminal",
   "e7588632064e0364": "Kopierat",
@@ -15745,13 +15745,13 @@
   ],
   "e2965944edd98775": "Kunde inte installera t3",
   "53d25c6a8148e181": "Kunde inte ta bort t3",
-  "c5e4d388ae5d901d": "Kunde inte lägga till t3 i PATH",
-  "b3db8c3c248a4e14": [
+  "1998e2496b87efee": "Kunde inte lägga till t3 i PATH",
+  "2b890f410539cb33": [
     "En annan t3 i ",
     ["path"],
-    " körs först i en ny terminal. Ta bort den för att använda Mirt Codes."
+    " körs först i en ny terminal. Ta bort den för att använda Mirts."
   ],
-  "fb98702dfe08249f": "Kör Mirt Codes CLI som `mirt` från valfri terminal.",
+  "fb98702dfe08249f": "Kör Mirts CLI som `mirt` från valfri terminal.",
   "497204e7b2dfae2d": ["Installerad i ", ["path"], ". Öppna en ny terminal för att använda den."],
   "08a21c563e58a6e1": [
     "Installerad i ",
@@ -15766,8 +15766,8 @@
     ["path"],
     ", som inte finns i din PATH än. Lägg till mappen i din PATH för att köra `mirt`."
   ],
-  "9fcba6ab75be131d": "Ta bort",
-  "5a7141d30e272792": "Installera",
+  "290e630f4e7aed87": "Ta bort",
+  "2608b5b6d706b588": "Installera",
   "73076e4b1abe7154": "OpenRouter-modell",
   "3dd684fce2f7fd48": "Sök transkriberingsmodeller",
   "d6a83a50104ff552": "Kunde inte spara ändringen. Kontrollera anslutningen och försök igen.",
@@ -17245,10 +17245,7 @@
   "0be6b2546df12f66": "Stoppa",
   "7dbd7e8943e8931f": "Öppnar mikrofonen…",
   "efa31f38b611e912": "Kunde inte spela upp inspelningen. Försök spela in igen.",
-  "5e863511e8af63b1": "iPhone och iPad",
-  "9c44d877725e13a7": "Anslut till din server från din telefon eller surfplatta.",
-  "a70037f5ab490816": ["Länk till ", ["store"]],
-  "cdcdc54a444a3636": "Skanna med telefonens kamera.",
+  "a3607e91943ef9cb": "Mobile builds are not published yet.",
   "503e0acae064d449": [
     "Vi rekommenderar inte att du hanterar flera ",
     {
@@ -19083,7 +19080,7 @@
   "0cc7fef8947a1735": "Försök installera om fångsthjälpen och kontrollera sedan igen.",
   "09b4a36d585552d2": "Uppdatera fångsthjälpen",
   "b360e6afc4560223": "Tillåt ögonblicksbilder",
-  "80f46c2017c01487": "Med Mirt Codes fångsthjälp kan du fånga andra appar och återgå till ditt utkast. Den ingår i Mirt.",
+  "80f46c2017c01487": "Med Mirts fångsthjälp kan du fånga andra appar och återgå till ditt utkast. Den ingår i Mirt.",
   "1c17416799e52ded": "Välj ett fönster varje gång",
   "83c414f0c86928ae": "Ditt skrivbord stöder inte automatisk fångst. Du väljer i stället vilket fönster som ska fångas.",
   "f23678ed61f02362": "Ditt skrivbord kan be om behörighet första gången du fångar.",
@@ -20576,7 +20573,7 @@
   "d503b7b5c884e329": "genererade trådtitlar prompt anpassad stil namngivning byt namn generera om",
   "4a586e2689f2d497": "om sök efter uppdateringar ladda ner installera uppgradera version",
   "44d8a71d6a8af6ff": "versionskanal stabil latest nightly förhandsversion",
-  "57e546f4a6e5972e": "Kommandot t3",
+  "0d413a193630e086": "Kommandot t3",
   "53950e7deed2d40e": "cli terminal skal sökväg installera kommandorad",
   "91b2507cf21becbe": "Mobilapp",
   "9fd00997254ee3c0": "telefon surfplatta iPhone iPad iOS Android App Store Google Play QR",

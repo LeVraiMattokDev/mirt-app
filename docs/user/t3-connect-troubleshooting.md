@@ -82,4 +82,4 @@ Open an issue on [GitHub](https://github.com/LeVraiMattokDev/mirt-app/issues) wi
 - **Copy diagnostics** from the environment's **Details**
 - Output of `mirt connect status` on the host
 - Trace ID (if shown)
-- `~/.mirt/userdata/logs/relay-client.ndjson` (tunnel tokens are already stripped)
+- `~/.mirt-app/userdata/logs/relay-client.ndjson` (tunnel tokens are already stripped)

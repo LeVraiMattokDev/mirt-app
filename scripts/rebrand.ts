@@ -25,7 +25,10 @@ interface Rule {
   readonly except?: RegExp;
 }
 
-const MOBILE_PATHS = /^(apps\/mobile\/|infra\/relay\/|scripts\/(mobile|e2e\.config|scenarios\/))/;
+const MOBILE_PATHS =
+  /^(apps\/mobile\/|apps\/web\/public\/\.well-known\/|infra\/relay\/|scripts\/(mobile|e2e\.config|scenarios\/))/;
+
+const TEST_FILES = /\.(test|testkit|browser\.test)\.(ts|tsx|mts|cjs|py)$/;
 
 const REPOSITORY_URL = "https://github.com/LeVraiMattokDev/mirt-app";
 const REPOSITORY_RAW_URL = "https://raw.githubusercontent.com/LeVraiMattokDev/mirt-app/main";
@@ -47,8 +50,12 @@ const CLI_SUBCOMMANDS = [
 const CLI_BINARY_PATHS =
   /^apps\/(server\/src\/(cli\/(install|invocation|update)|binCli|serviceLauncher|cloud\/(pinnedRuntime|serviceLauncherClient))|desktop\/src\/app\/DesktopCli(Command|Shim))(\.test)?\.ts$/;
 
+// Files that resolve, install, update or describe the installed executable.
+const CLI_COMMAND_PATHS =
+  /^apps\/(server\/src\/(cli\/|cloud\/|persistence\/Database|feedback\/FeedbackReport)|desktop\/src\/(app\/(DesktopApp|DesktopCli|DesktopLinux)|backend\/DesktopBackendConfiguration|wsl\/))/;
+
 const HOME_DIRECTORY_PATHS =
-  /^(apps\/(server\/(src\/(os-jank|cli\/browser|device\/(sshDeviceScript|SshDeviceHost))|scripts\/(migrate-dev-db|t3-sqlite-state))|desktop\/src\/(app\/DesktopStatePaths|wsl\/DesktopWslEnvironment))|packages\/ssh\/src\/tunnel|scripts\/(dev-runner|install\.ps1|npm-launcher\/t3\.mjs|seed-issue-21397\.py))/;
+  /^(apps\/(server\/(src\/(os-jank|cli\/browser|device\/(sshDeviceScript|SshDeviceHost))|scripts\/(migrate-dev-db|t3-sqlite-state))|desktop\/src\/(app\/DesktopStatePaths|wsl\/DesktopWslEnvironment))|packages\/ssh\/src\/(tunnel|launcherTestHarness)|scripts\/(dev-runner|install\.ps1|npm-launcher\/mirt\.mjs|seed-issue-21397\.py))/;
 
 const SHORTENED_MESSAGE_SEARCH = "watches it live in a browser";
 const SHORTENED_MESSAGE_REPLACEMENT = "watches live in a browser";
@@ -62,6 +69,7 @@ const RULES: ReadonlyArray<Rule> = [
   { pattern: /com\.t3tools\.(?=SnapShot|KdeCapture)/g, replacement: "app.mirt." },
   { pattern: /\bT3Code(Dev|Nightly|Beta)?(?=\.(?:app|AppImage|xcworkspace)\b)/g, replacement: "Mirt$1" },
   { pattern: /\bT3-Code\b/g, replacement: "Mirt" },
+  { pattern: /<strong>T3<\/strong> Code\b/g, replacement: "<strong>Mirt</strong>" },
   { pattern: /\bT3 Code\b/g, replacement: "Mirt" },
   { pattern: /\bT3 Connect\b/g, replacement: "Mirt Connect" },
   { pattern: /\bT3 (thread|threads|home|session|sessions|team|server|Desktop|Account)\b/g, replacement: "Mirt $1" },
@@ -74,22 +82,36 @@ const RULES: ReadonlyArray<Rule> = [
   { pattern: /https:\/\/t3\.codes\/(?:download|mobile)\b/g, replacement: `${REPOSITORY_URL}/releases` },
   { pattern: /https:\/\/t3\.codes(?=[\s"'`)<\]]|$)/g, replacement: REPOSITORY_URL },
   { pattern: /\bpingdotgg\/t3code\b/g, replacement: "LeVraiMattokDev/mirt-app", except: KEEP_UPSTREAM_REFERENCES },
+  // Test fixtures name upstream repositories on purpose; the few tests that mirror a real constant are updated by hand.
   { pattern: /\bsnap-shot@t3\.codes\b/g, replacement: "snap-shot@mirt.invalid" },
   { pattern: /\b([A-Za-z0-9._-]+)@t3\.codes\b/g, replacement: "$1@mirt.invalid", except: /^(SECURITY\.md|TRADEMARK\.md)$/ },
   { pattern: /\bT3 CODE\b/g, replacement: "MIRT" },
-  // Bare "T3" is the product in prose and comments. "T3 Chat" and the T3-published forks are other
-  // products, and the device-stream generator derives native class names from it.
+  // Managed-policy locations: the macOS and Windows paths and the registry key follow the product name like the Linux one.
+  { pattern: /Application Support\/T3Code\b/g, replacement: "Application Support/Mirt" },
+  { pattern: /(Program Files\\{1,2})T3Code\b/g, replacement: "$1Mirt" },
+  { pattern: /(Policies\\{1,2})T3Tools\\{1,2}T3Code\b/g, replacement: "$1Mirt" },
+  // Bare "T3" is the product name in prose and in user-visible strings. It is left alone where it is a
+  // code token: a hyphenated wire name (`T3-Head-Moved-At`, `X-T3-Digest`), a member or namespace
+  // (`T3.workflow`, `-Namespace T3`), an object key, or an encoded name. Test files keep their fixtures.
   {
-    pattern: /(?<!\.)\bT3\b(?!\.CODES| Chat| Tools| Screens| Pierre)/g,
+    pattern: /(?<![.\w-])(?<!Namespace )T3(?![\w-]|\.\w| Chat| Tools| Screens| Pierre|:\s*\{|\+|%20)/g,
     replacement: "Mirt",
     only: /^(?!apps\/mobile\/scripts\/generate-device-stream\.mts$)/,
+    except: TEST_FILES,
   },
+  { pattern: /\bT3%20Code\b/g, replacement: "Mirt" },
   // The Effect language service derives service keys from the package name, which is now `mirt`
   // in apps/server (deterministicKeys diagnostic).
   {
-    pattern: /^(\s*(?:>\(\)\()?)"t3\/(?=[A-Za-z0-9-]+\/)/gm,
+    pattern: /(^\s*|\(|, )"t3\/(?=[A-Za-z0-9-]+\/[A-Za-z])/gm,
     replacement: '$1"mirt/',
     only: /^apps\/server\/src\//,
+    except: TEST_FILES,
+  },
+  {
+    pattern: /"t3\/(?=[A-Za-z0-9\/-]+\.test\/)/g,
+    replacement: '"mirt/',
+    only: /^apps\/server\/src\/.*\.test\.ts$/,
   },
   // "Mirt Connect" is two characters longer than "T3 Connect", which pushes this row past the 200-character limit.
   {
@@ -97,6 +119,7 @@ const RULES: ReadonlyArray<Rule> = [
     replacement: SHORTENED_MESSAGE_REPLACEMENT,
     only: /^apps\/web\/src\/components\/settings\/LabsSettingsPanel\.tsx$/,
   },
+  { pattern: /\.t3\b/g, replacement: ".mirt-app", only: /^scripts\/(install\.(sh|ps1)|npm-launcher\/mirt\.mjs)$/ },
   // Installers and the npm launcher name the executable and the home directory. Archive stems
   // (`t3-<version>-<platform>`) keep their name; see docs/FORK.md.
   {
@@ -114,8 +137,17 @@ const RULES: ReadonlyArray<Rule> = [
   { pattern: /\bnpx t3\b/g, replacement: "npx mirt" },
   { pattern: /\bt3@(?=latest|nightly|\$\{|\d)/g, replacement: "mirt@" },
   {
-    pattern: new RegExp(`\\bt3 (?=(?:${CLI_SUBCOMMANDS})\\b|--help|--version|\\./|<)`, "g"),
+    pattern: new RegExp(`(?<![/\\w.-])t3 (?=(?:${CLI_SUBCOMMANDS})\\b|--help|--version|\\./|<)`, "g"),
     replacement: "mirt ",
+  },
+  { pattern: /\bt3(?= (?:command|CLI|launcher)\b)/g, replacement: "mirt" },
+  { pattern: /(?<=\b(?:Another|add|bundled) )t3\b/g, replacement: "mirt" },
+  // These files resolve or describe the installed executable (`<version>/t3`, `bin.t3`, `t3.cmd`), so every bare
+  // `t3` word is the command. Hyphenated names such as the `t3-launcher` kind keep their spelling.
+  {
+    pattern: /(?<![\w-])t3(?![-\w/]|\.json|\.codes)/g,
+    replacement: "mirt",
+    only: CLI_COMMAND_PATHS,
   },
   { pattern: /`t3`/g, replacement: "`mirt`" },
   { pattern: /\\`t3\\`/g, replacement: "\\`mirt\\`" },
@@ -127,16 +159,20 @@ const RULES: ReadonlyArray<Rule> = [
   // Default data directory. Linked-worktree dev homes keep `.t3` (see packages/shared/src/devHome.ts).
   {
     pattern: /(homedir\(\)|HomeDirectory\)?|home|homeDirectory|\$HOME|~)(["',/ ]+)\.t3(?=["'/\s`)\]])/g,
-    replacement: "$1$2.mirt",
+    replacement: "$1$2.mirt-app",
     only: HOME_DIRECTORY_PATHS,
   },
-  { pattern: /~\/\.t3(?=[/\s`)\]"'.,;:]|$)/g, replacement: "~/.mirt", only: /^docs\// },
+  { pattern: /~\/\.t3(?=[/\s`)\]"'.,;:]|$)/g, replacement: "~/.mirt-app" },
+  // The remote home the SSH launcher and its tests use is the same directory.
+  { pattern: /\.t3(?![-\w.])/g, replacement: ".mirt-app", only: /^packages\/ssh\/src\// },
+  { pattern: /~\\\.t3(?=[\\\s`)\]"'.,;:]|$)/g, replacement: "~\\.mirt-app" },
   // Names that decide where state lives or which URL scheme the OS routes here must not collide
   // with an installed T3 Code. Telemetry namespaces and message attributions keep their values.
   { pattern: /(["'`])t3code(-dev|-v2|-preview)?(:?)\1/g, replacement: "$1mirt$2$3$1", only: INSTALL_IDENTITY_PATHS },
   { pattern: /(?<=\/(?:etc|share\/doc))\/t3code\b/g, replacement: "/mirt" },
   { pattern: /--t3code-dev-root/g, replacement: "--mirt-dev-root", only: /^apps\/desktop\/scripts\// },
   { pattern: /t3code\.service\b/g, replacement: "mirt.service", only: /^apps\/server\/src\/cli\/update/ },
+  { pattern: /\/com\/t3tools\//g, replacement: "/app/mirt/", only: /^(apps\/desktop\/src\/snapShot\/|native\/)/ },
   { pattern: /\bt3code:\/\//g, replacement: "mirt://" },
   { pattern: /\bt3code-dev:\/\//g, replacement: "mirt-dev://" },
   { pattern: /\bt3code-preview:\/\//g, replacement: "mirt-preview://" },
@@ -149,9 +185,9 @@ const RULES: ReadonlyArray<Rule> = [
   { pattern: /(?<![\w-])t3-thread(?=:\\\/|")/g, replacement: "mirt-thread" },
 ];
 
-const INCLUDED =
+export const INCLUDED =
   /^(apps|packages|scripts|docs|infra|evals|native|packaging|skills|oxlint-plugin-t3code|\.devcontainer|\.cursor|\.github\/(ISSUE_TEMPLATE|triage))\/|^\.env\.example$|^t3\.json$/;
-const EXCLUDED = [
+export const EXCLUDED = [
   /^docs\/FORK\.md$/,
   // Hand-written stub whose attribution must keep naming T3 Code.
   /^apps\/marketing\/src\/(pages\/index|layouts\/Layout)\.astro$/,
@@ -177,7 +213,10 @@ export function rebrandText(text: string, relativePath = "") {
 }
 
 // Translators often wrote a bare "T3" (for example "T3-Home") where the English said "T3 home".
-const rebrandTranslation = (text: string) => rebrandText(text).replace(/\bT3\b(?! Chat)/g, "Mirt");
+const rebrandTranslation = (text: string) =>
+  rebrandText(text)
+    .replace(/\b(?:T3|Mirt) Codes\b/g, "Mirts")
+    .replace(/\bT3\b(?! Chat)/g, "Mirt");
 
 const mapStrings = (value: unknown, map: (text: string) => string): unknown =>
   typeof value === "string"
@@ -276,15 +315,17 @@ function carryTranslations(app: string, before: Map<string, Catalog>) {
   return carried;
 }
 
-const before = new Map(CATALOG_APPS.map((app) => [app, readCatalogs(app)]));
-const changed = rewriteSources();
-console.log(`${check ? "Would rewrite" : "Rewrote"} ${changed.length} files.`);
-if (check) {
-  for (const file of changed) console.log(`  ${file}`);
-  process.exitCode = changed.length > 0 ? 1 : 0;
-} else {
-  for (const app of CATALOG_APPS) {
-    regenerateCatalog(app);
-    console.log(`${app}: carried ${carryTranslations(app, before.get(app)!)} translations to new keys.`);
+if (import.meta.main) {
+  const before = new Map(CATALOG_APPS.map((app) => [app, readCatalogs(app)]));
+  const changed = rewriteSources();
+  console.log(`${check ? "Would rewrite" : "Rewrote"} ${changed.length} files.`);
+  if (check) {
+    for (const file of changed) console.log(`  ${file}`);
+    process.exitCode = changed.length > 0 ? 1 : 0;
+  } else {
+    for (const app of CATALOG_APPS) {
+      regenerateCatalog(app);
+      console.log(`${app}: carried ${carryTranslations(app, before.get(app)!)} translations to new keys.`);
+    }
   }
 }

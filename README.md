@@ -31,7 +31,7 @@ cd mirt-app
 vp i                                  # install dependencies
 ```
 
-Develop (server and web with hot reload, state in `~/.mirt/dev`):
+Develop (server and web with hot reload, state in `~/.mirt-app/dev`):
 
 ```bash
 vp run dev                            # open the pairing URL it prints

@@ -142,7 +142,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
                 supported: true,
                 installed: true,
                 current: false,
-                otherBaseDir: "/srv/t3",
+                otherBaseDir: "/srv/mirt",
                 unitPath: "/home/me/.config/systemd/user/t3code.service",
                 logPath: "/home/me/.t3/userdata/logs/boot-service.log",
               }),
