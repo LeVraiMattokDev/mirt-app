@@ -90,9 +90,12 @@ interface ContextBundle {
 ```
 
 Limits (max memory entries, history tasks, files, characters per result, total
-characters) are explicit options. Once the rendered size goes over
-`maxTotalChars`, the builder drops the oldest history first, then the oldest
-unpinned memory. `renderContextBundle()` turns the bundle into a deterministic
+characters) are explicit options; a limit of 0 means none of that item. The
+`maxTotalChars` budget applies to the shared-context preamble only, never to
+the current task prompt, so a long prompt cannot crowd out the handoff. Over
+budget, the builder drops the oldest history first, then the oldest unpinned
+memory. Tasks cancelled before they started are left out of history and do not
+count as the "previous agent". `renderContextBundle()` turns the bundle into a deterministic
 Markdown preamble inside `<mirt-context version="1">…</mirt-context>`, followed
 by the current task. The preamble is agent-agnostic: every adapter receives both
 the structured bundle and the rendered text, and CLI adapters send the text as
@@ -110,9 +113,24 @@ interface AgentAdapter {
 }
 ```
 
-Cancellation is an `AbortSignal`: CLI adapters send `SIGTERM` to the child, then
-`SIGKILL` after a grace period. `detect()` looks for the binary on `PATH` (or at
-a configured path) and never throws.
+Cancellation is an `AbortSignal`. `detect()` looks for the binary on `PATH` (or
+at a configured path) and never throws.
+
+CLI process lifecycle (`src/agents/process.ts`):
+
+- Nothing is spawned for a task that is already aborted.
+- On POSIX each agent runs in its own process group, so stopping it also stops
+  the tool subprocesses it started: `SIGTERM` to the group, then `SIGKILL` after
+  `killGraceMs`.
+- After the final result, the agent gets `exitGraceMs` to exit on its own
+  before it is stopped.
+- Once the main process has exited, Mirt reads stdout for at most `drainMs`
+  more, so a leftover grandchild holding the pipe cannot hang the task.
+- When a task ends, any process still in its group is stopped. Agent processes
+  never outlive their task.
+- An adapter's iterator only completes once its process tree is gone.
+  `Dispatcher.cancel()`, the release of the session slot and `stop()` all wait
+  for that, so a session never has two agent processes alive at once.
 
 Normalized `AgentEvent` kinds are `message`, `tool_call`, `tool_result`,
 `file_change`, `status`, `error` and `done`. Adapters in this PR:
@@ -122,7 +140,9 @@ Normalized `AgentEvent` kinds are `message`, `tool_call`, `tool_result`,
 - `claude-code`: spawns `claude -p --output-format stream-json --verbose`, sends
   the prompt on stdin and parses the JSONL stream (`system/init`, `assistant`
   text and `tool_use`, `user` `tool_result`, `result`). It derives
-  `file_change` from Edit/Write/MultiEdit/NotebookEdit tool calls.
+  `file_change` from Edit/Write/MultiEdit/NotebookEdit tool calls, once their
+  `tool_result` has succeeded. Models are passed as `--model=<id>`, and the API
+  rejects ids that start with `-` or contain whitespace or control characters.
 - `codex`, `gemini-cli`, `cursor-agent`, `opencode`: stubs that detect their
   binary but report `implemented: false`.
 
@@ -132,9 +152,9 @@ Persisted envelope: `{ seq, id, taskId, sessionId, projectId, type, data, create
 Types: `task.status` plus `agent.message`, `agent.tool_call`,
 `agent.tool_result`, `agent.file_change`, `agent.status`, `agent.error` and
 `agent.done`. The bus also broadcasts non-persisted notifications
-(`project.created`, `session.created`, `memory.changed`) with no `seq`. The SSE
-endpoint replays persisted events after `?after=` or `Last-Event-ID`, then
-streams live events.
+(`project.*`, `session.*`, `memory.changed`) with no `seq`. The SSE endpoint
+replays persisted events after `Last-Event-ID` (which takes precedence) or
+`?after=`, then streams live events.
 
 ## Dispatch
 
@@ -154,8 +174,11 @@ streams live events.
   override the location with `MIRT_HOME` or the value with `MIRT_TOKEN`), and
   compared in constant time. SSE also accepts `?token=` because browser
   `EventSource` cannot set headers.
-- A **Host-header allowlist** (`127.0.0.1`, `localhost`, `[::1]`) blocks DNS
-  rebinding. No CORS headers are sent unless origins are configured.
+- A **Host-header allowlist** (`127.0.0.1`, `localhost`, `[::1]`; the whole
+  header is parsed strictly) blocks DNS rebinding. No CORS headers are sent
+  unless origins are configured.
+- Auth runs before routing or path decoding. Malformed paths get `400`, never
+  `500`.
 - Agents run with the privileges of the user who runs Mirt, in the project
   root. Mirt does not sandbox them. Permission modes are passed through per
   adapter (for example `MIRT_CLAUDE_PERMISSION_MODE`).
@@ -168,6 +191,8 @@ streams live events.
   native session resume when the same agent runs consecutively
   (`agent_session_id` is already recorded).
 - TODO: file snapshots and diffs per task, and git integration (worktrees).
+- TODO: persist agent process-group ids so a restarted Mirt can kill agents left
+  running by a crash. Today such tasks are only marked `failed (interrupted)`.
 - TODO: automatic memory extraction or summarization, and embeddings for
   semantic memory retrieval. Retrieval today is recency plus pinning.
 - TODO: tool-permission prompts relayed to the UI; per-project agent defaults;

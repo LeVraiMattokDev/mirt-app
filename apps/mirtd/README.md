@@ -93,6 +93,7 @@ test/         vitest suites + fixtures (fake claude CLI, stream-json samples)
 - [ ] Real adapters for Codex (`codex exec --json`), Cursor Agent and OpenCode
 - [ ] Native session resume when the same agent runs consecutive tasks (`agentSessionId` is already recorded)
 - [ ] Relay tool-permission prompts from agents to the UI
+- [ ] Kill agent process groups left running by a Mirt crash (persist their ids; today they are only marked as interrupted)
 - [ ] File snapshots and diffs per task, git/worktree integration
 - [ ] Automatic memory extraction and summarization at the end of a task; embeddings for semantic retrieval (today: pinning plus recency)
 - [ ] Per-project agent/model defaults, event retention and compaction

@@ -8,12 +8,16 @@ schemas in `src/api/schemas.ts`.
 
 - **Base URL:** `http://127.0.0.1:4317`. Set `MIRT_HOST` / `MIRT_PORT` or pass
   `mirt serve --port N` to change it.
-- **Auth:** every `/v1/*` request needs `Authorization: Bearer <token>`. The
+- **Auth:** every `/v1/*` request needs `Authorization: Bearer <token>`. Auth is
+  checked before the path is resolved or decoded, so unauthenticated requests
+  always get `401`, whatever the path. The
   token is generated on first run in `~/.mirt/token` (mode 0600). Print it with
   `mirt token`. Only `GET /v1/events` also accepts `?token=<token>`, because
   browser `EventSource` cannot set headers.
-- **Host guard:** the `Host` header must be `127.0.0.1`, `localhost` or `[::1]`,
-  or appear in `MIRT_ALLOWED_HOSTS`. Any other value gets `403 forbidden_host`.
+- **Host guard:** the whole `Host` header must parse strictly as `name[:port]` or
+  `[ipv6][:port]`, with port ≤ 65535. The name must be `127.0.0.1`, `localhost`
+  or `[::1]`, or appear in `MIRT_ALLOWED_HOSTS`. Anything else gets `403
+  forbidden_host`.
 - **CORS:** a request that carries an `Origin` header is refused (`403
   forbidden_origin`) unless the origin is listed in `MIRT_ALLOWED_ORIGINS`.
   Allowed origins get CORS headers and preflight responses.
@@ -25,7 +29,7 @@ schemas in `src/api/schemas.ts`.
 
 | status | code                                                                    |
 | ------ | ----------------------------------------------------------------------- |
-| 400    | `invalid_request` (zod issues in `details`), `invalid_json`, `invalid_root_path`, `dispatch_error` (unknown or unimplemented agent) |
+| 400    | `invalid_request` (zod issues in `details`, malformed percent-encoding or request target), `invalid_json`, `invalid_root_path`, `dispatch_error` (unknown or unimplemented agent) |
 | 401    | `unauthorized`                                                          |
 | 403    | `forbidden_host`, `forbidden_origin`                                    |
 | 404    | `not_found`                                                             |
@@ -73,9 +77,9 @@ explained in [architecture.md](./architecture.md#context-handoff).
 | PATCH | `/v1/sessions/:sessionId` | `{ title }` | `Session` |
 | DELETE | `/v1/sessions/:sessionId` | | `204` (`409` if tasks are active) |
 | GET | `/v1/sessions/:sessionId/tasks` | | `{ tasks: Task[] }` (creation order) |
-| POST | `/v1/sessions/:sessionId/tasks` | `{ prompt, agentId, model? }` | `202 Task` (queued, or already running) |
-| GET | `/v1/sessions/:sessionId/events` | `?after=<seq>&limit=<n≤10000>` | `{ events: Event[] }` (session transcript) |
-| GET | `/v1/sessions/:sessionId/context` | `?agentId=…&model=…&prompt=…` | `{ bundle, rendered }`: preview of what the next task would receive |
+| POST | `/v1/sessions/:sessionId/tasks` | `{ prompt, agentId, model? }` (`model` must not start with `-` or contain whitespace or control characters) | `202 Task` (queued, or already running) |
+| GET | `/v1/sessions/:sessionId/events` | `?after=<seq>&limit=<1..10000>` (non-negative integers; an empty value counts as absent) | `{ events: Event[] }` (session transcript) |
+| GET | `/v1/sessions/:sessionId/context` | `?agentId=…&model=…&prompt=…` | `{ bundle, rendered }`: preview of what the next task would receive (same limits as real runs) |
 | GET | `/v1/tasks/:taskId` | | `Task` |
 | POST | `/v1/tasks/:taskId/cancel` | | `Task` (`cancelled` once the agent has stopped) |
 | GET | `/v1/tasks/:taskId/context` | | `{ bundle, rendered }`: exactly what the agent received (`404` before start) |
@@ -123,23 +127,26 @@ Persisted, task-scoped types and their `data`:
 | `agent.message` | `{ role: 'assistant'\|'system', text }` |
 | `agent.tool_call` | `{ callId, name, input }` |
 | `agent.tool_result` | `{ callId, output, isError }` |
-| `agent.file_change` | `{ path, action }` (also written to the file index) |
+| `agent.file_change` | `{ path, action }` (also written to the file index). Claude Code emits it only after the edit's `tool_result` succeeded. |
 | `agent.error` | `{ message, fatal }` (fatal errors fail the task) |
 | `agent.done` | `{ result, isError?, costUsd?, usage? }` |
 
 Live-only notifications (`seq: null`): `project.created`, `project.updated`,
 `project.deleted` (`{ project }` or `{ projectId }`), `session.created`,
-`session.updated` (`{ session }`), and `memory.changed` (`{ action:
+`session.updated` (`{ session }`), `session.deleted` (`{ sessionId }`), and `memory.changed` (`{ action:
 'created'|'updated'|'deleted', entry }`).
 
 ### SSE stream: `GET /v1/events`
 
 - Filters: `projectId`, `sessionId`, `taskId`. All are optional and combine
   with AND.
-- Replay: pass `after=<seq>` (or the standard `Last-Event-ID` header) to receive
+- Replay: pass `after=<seq>` or the standard `Last-Event-ID` header to receive
   every persisted event with a larger `seq` first, then live events with no gap.
-  Pass `after=0` to get the full history. Without either, the stream is live
-  only.
+  If both are present, **`Last-Event-ID` wins**: an `EventSource` opened with
+  `?after=0` resumes from the last event it received on reconnect instead of
+  replaying everything again. Pass `after=0` to get the full history. With
+  neither (or an empty `after=`), the stream is live only. An invalid `after`
+  gets `400`.
 - Frames: `id: <seq>` (persisted events only), `event: <type>`,
   `data: <Event JSON>`. A `: ping` comment is sent every 15 s.
 
