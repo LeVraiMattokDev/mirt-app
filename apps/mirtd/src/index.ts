@@ -10,6 +10,7 @@ export * from './core/types.js';
 export {
   buildContextBundle,
   renderContextBundle,
+  renderContextPreamble,
   DEFAULT_CONTEXT_LIMITS,
   type ContextBundle,
   type ContextLimits,

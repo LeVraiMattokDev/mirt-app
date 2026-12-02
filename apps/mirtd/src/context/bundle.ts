@@ -61,7 +61,10 @@ export interface ContextLimits {
   maxPromptChars: number;
   maxResultChars: number;
   maxMemoryChars: number;
-  /** Upper bound on the rendered bundle size; oldest history, then oldest unpinned memory are dropped. */
+  /**
+   * Upper bound on the rendered shared-context preamble (`renderContextPreamble`), excluding the
+   * current task prompt. Oldest history, then oldest unpinned memory are dropped to fit.
+   */
   maxTotalChars: number;
 }
 
@@ -97,7 +100,10 @@ export function buildContextBundle(
   // History: finished tasks of this session created before this one (the current task excluded).
   const all = store.listTasks(session.id);
   const idx = all.findIndex((t) => t.id === task.id);
-  const prior = (idx === -1 ? all : all.slice(0, idx)).filter((t) => TERMINAL_TASK_STATUSES.includes(t.status));
+  // Tasks cancelled before they ever started have no outcome: they are not part of the history.
+  const prior = (idx === -1 ? all : all.slice(0, idx)).filter(
+    (t) => TERMINAL_TASK_STATUSES.includes(t.status) && !(t.status === 'cancelled' && t.startedAt === null),
+  );
   const last = prior.at(-1);
   const previousAgent =
     last && (last.agentId !== task.agentId || last.model !== task.model)
@@ -114,7 +120,7 @@ export function buildContextBundle(
     files: store.listFileSummaries({ projectId: project.id, taskId: t.id }).map((f) => displayPath(f.path, project.rootPath)),
     finishedAt: t.finishedAt,
   }));
-  let history = historyAll.slice(-L.maxHistory);
+  let history = L.maxHistory > 0 ? historyAll.slice(-L.maxHistory) : [];
 
   const memoryAll: BundleMemoryItem[] = store.listMemory(project.id).map((m) => ({
     id: m.id,
@@ -124,12 +130,12 @@ export function buildContextBundle(
     pinned: m.pinned,
     source: m.source,
   }));
-  let memory = memoryAll.slice(0, L.maxMemory);
+  let memory = memoryAll.slice(0, Math.max(0, L.maxMemory));
 
   const filesAll: BundleFileItem[] = store
     .listFileSummaries({ projectId: project.id, sessionId: session.id })
     .map((f) => ({ ...f, path: displayPath(f.path, project.rootPath) }));
-  const files = filesAll.slice(0, L.maxFiles);
+  const files = filesAll.slice(0, Math.max(0, L.maxFiles));
 
   const make = (): ContextBundle => ({
     version: 1,
@@ -148,8 +154,9 @@ export function buildContextBundle(
   });
 
   let bundle = make();
-  // Enforce the total budget: drop oldest history first, then the oldest unpinned memory.
-  while (renderContextBundle(bundle).length > L.maxTotalChars) {
+  // Enforce the budget on the shared-context preamble only (the task prompt is never trimmed and
+  // must not crowd out the handoff): drop oldest history first, then the oldest unpinned memory.
+  while (renderContextPreamble(bundle).length > L.maxTotalChars) {
     if (history.length > 0) {
       history = history.slice(1);
     } else {
@@ -177,6 +184,11 @@ function oneLine(text: string): string {
  * current task. This is the exact text CLI adapters send as the prompt.
  */
 export function renderContextBundle(b: ContextBundle): string {
+  return `${renderContextPreamble(b)}\n\n# Current task\n\n${b.task.prompt}`;
+}
+
+/** The `<mirt-context>…</mirt-context>` block alone (everything except the current task). */
+export function renderContextPreamble(b: ContextBundle): string {
   const out: string[] = [];
   out.push(`<mirt-context version="${b.version}">`);
   out.push('# Shared context (provided by Mirt)');
@@ -216,6 +228,6 @@ export function renderContextBundle(b: ContextBundle): string {
     if (b.truncated.files > 0) out.push(`- … ${b.truncated.files} more`);
   }
 
-  out.push('</mirt-context>', '', '# Current task', '', b.task.prompt);
+  out.push('</mirt-context>');
   return out.join('\n');
 }

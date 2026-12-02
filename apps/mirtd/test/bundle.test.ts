@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildContextBundle, renderContextBundle } from '../src/context/bundle.js';
+import { buildContextBundle, renderContextBundle, renderContextPreamble } from '../src/context/bundle.js';
 import { Store } from '../src/storage/store.js';
 
 function setup() {
@@ -135,5 +135,40 @@ describe('context bundle', () => {
 
     const tiny = buildContextBundle(store, t, { maxTotalChars: 10 });
     expect(tiny.memory.map((m) => m.pinned)).toEqual([true]); // pinned memory survives
+  });
+
+  it('measures the budget on the shared context only, so a huge prompt does not erase the handoff', () => {
+    const { store, project, session, finished } = setup();
+    store.addMemory({ projectId: project.id, kind: 'note', content: 'unpinned note' });
+    finished('earlier', 'claude-code', null, 'did the thing');
+    const huge = 'p'.repeat(30_000); // > default maxTotalChars (24k)
+    const t = store.createTask({ sessionId: session.id, prompt: huge, agentId: 'mock' });
+    const b = buildContextBundle(store, t);
+    expect(b.history.map((h) => h.result)).toEqual(['did the thing']);
+    expect(b.memory.map((m) => m.content)).toEqual(['unpinned note']);
+    expect(renderContextBundle(b)).toContain(huge);
+    expect(renderContextPreamble(b)).not.toContain(huge);
+    expect(renderContextBundle(b).startsWith(renderContextPreamble(b))).toBe(true);
+  });
+
+  it('maxHistory 0 means no history (not all of it)', () => {
+    const { store, session, finished } = setup();
+    finished('a', 'mock', null, 'ok');
+    finished('b', 'mock', null, 'ok');
+    const t = store.createTask({ sessionId: session.id, prompt: 'c', agentId: 'mock' });
+    const b = buildContextBundle(store, t, { maxHistory: 0, maxMemory: 0, maxFiles: 0 });
+    expect(b.history).toEqual([]);
+    expect(b.truncated.history).toBe(2);
+  });
+
+  it('ignores tasks cancelled before they started for history and previousAgent', () => {
+    const { store, session, finished } = setup();
+    finished('real work', 'claude-code', 'opus', 'done');
+    const never = store.createTask({ sessionId: session.id, prompt: 'never ran', agentId: 'codex' });
+    store.updateTask(never.id, { status: 'cancelled', error: 'cancelled before start' });
+    const started = store.createTask({ sessionId: session.id, prompt: 'x', agentId: 'mock' });
+    const b = buildContextBundle(store, started);
+    expect(b.previousAgent).toEqual({ agentId: 'claude-code', model: 'opus' });
+    expect(b.history.map((h) => h.prompt)).toEqual(['real work']);
   });
 });
