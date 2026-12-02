@@ -5,9 +5,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ClaudeCodeAdapter } from '../src/agents/claude-code.js';
 import { MockAdapter } from '../src/agents/mock.js';
 import { stubAdapters } from '../src/agents/stubs.js';
-import { createApiServer, listen, type RunningServer } from '../src/api/http.js';
+import { createApiServer, listen, parseHostHeader, type RunningServer } from '../src/api/http.js';
 import { MirtCore } from '../src/app.js';
-import type { ContextBundle } from '../src/context/bundle.js';
+import type { ContextBundle, ContextLimits } from '../src/context/bundle.js';
 import type { Project, Session, Task } from '../src/core/types.js';
 import type { MirtEvent } from '../src/events/types.js';
 import { FAKE_CLAUDE, tmpDir, waitFor } from './helpers.js';
@@ -31,7 +31,7 @@ afterEach(async () => {
   current = undefined;
 });
 
-async function start(): Promise<Harness> {
+async function start(opts: { contextLimits?: Partial<ContextLimits> } = {}): Promise<Harness> {
   const dir = tmpDir();
   const workspace = tmpDir('mirt-ws-');
   const record = join(dir, 'claude-record.json');
@@ -42,6 +42,7 @@ async function start(): Promise<Harness> {
       new ClaudeCodeAdapter({ binary: FAKE_CLAUDE, env: { ...process.env, FAKE_CLAUDE_RECORD: record } }),
       ...stubAdapters(),
     ],
+    contextLimits: opts.contextLimits,
   });
   const http = await listen(createApiServer(core, { token: TOKEN }), '127.0.0.1', 0);
   const api: Harness['api'] = async (method, path, body, headers = {}) => {
@@ -62,11 +63,11 @@ async function start(): Promise<Harness> {
 }
 
 /** Minimal SSE client over fetch: collects parsed events until aborted. */
-function subscribe(h: Harness, query: string) {
+function subscribe(h: Harness, query: string, headers: Record<string, string> = {}) {
   const events: MirtEvent[] = [];
   const ac = new AbortController();
   const ready = (async () => {
-    const res = await fetch(`${h.base}/v1/events?${query}`, { headers: { authorization: `Bearer ${TOKEN}` }, signal: ac.signal });
+    const res = await fetch(`${h.base}/v1/events?${query}`, { headers: { authorization: `Bearer ${TOKEN}`, ...headers }, signal: ac.signal });
     expect(res.headers.get('content-type')).toContain('text/event-stream');
     return res;
   })();
@@ -94,9 +95,9 @@ function subscribe(h: Harness, query: string) {
   return { events, ready, close: () => (ac.abort(), done) };
 }
 
-function rawRequest(h: Harness, headers: Record<string, string>): Promise<number> {
+function rawRequest(h: Harness, headers: Record<string, string>, path = '/v1/projects'): Promise<number> {
   return new Promise((resolve, reject) => {
-    const req = request(`${h.base}/v1/projects`, { headers }, (res) => {
+    const req = request(`${h.base}${path}`, { headers }, (res) => {
       res.resume();
       resolve(res.statusCode!);
     });
@@ -211,13 +212,13 @@ describe('HTTP API (integration)', () => {
     expect(rec.stdin).toContain('previously done by agent "mock" (model mock-small)');
     expect(rec.stdin).toContain('Outcome: mock done: Add login route');
     expect(rec.stdin).toContain('# Current task\n\nWrite tests for the login route');
-    expect(rec.args).toContain('sonnet');
+    expect(rec.args).toContain('--model=sonnet');
     expect(rec.cwd).toBe(h.workspace);
 
     // Files from both agents are indexed for the project.
     const files = (await h.api('GET', `/v1/projects/${project.id}/files?sessionId=${session.id}`)).body.files;
     expect(files.map((f: { path: string }) => f.path).sort()).toEqual(
-      ['/work/demo/NOTES.md', '/work/demo/src/config.ts', join(h.workspace, 'src/login.ts')].sort(),
+      ['/work/demo/src/config.ts', join(h.workspace, 'src/login.ts')].sort(), // denied Write not indexed
     );
 
     // Live stream delivered both tasks' lifecycle in order.
@@ -273,5 +274,86 @@ describe('HTTP API (integration)', () => {
     expect(renamed.body.name).toBe('Renamed');
     expect((await h.api('DELETE', `/v1/projects/${project.id}`)).status).toBe(204);
     expect((await h.api('GET', '/v1/projects')).body.projects).toEqual([]);
+  });
+
+  // ---------------------------------------------------------------- PR #1 review regressions
+
+  it('resumes SSE from Last-Event-ID even when the URL carries ?after=0 (EventSource reconnect)', async () => {
+    const h = await start();
+    const project = (await h.api<Project>('POST', '/v1/projects', { name: 'Demo', rootPath: h.workspace })).body;
+    const session = (await h.api<Session>('POST', `/v1/projects/${project.id}/sessions`, {})).body;
+    await h.api('POST', `/v1/sessions/${session.id}/tasks`, { prompt: 'hi', agentId: 'mock' });
+    await h.core.dispatcher.waitForIdle();
+    const all = (await h.api('GET', `/v1/sessions/${session.id}/events`)).body.events as MirtEvent[];
+    expect(all.length).toBeGreaterThan(4);
+    const lastSeen = all[3]!.seq!;
+
+    const resumed = subscribe(h, `sessionId=${session.id}&after=0`, { 'last-event-id': String(lastSeen) });
+    await waitFor(() => resumed.events.length === all.length - 4, 2_000, 'resumed replay');
+    await new Promise((r) => setTimeout(r, 50));
+    await resumed.close();
+    expect(resumed.events.map((e) => e.seq)).toEqual(all.slice(4).map((e) => e.seq)); // no duplicates
+
+    // An empty `after` is "absent" (live only), not 0 (full replay).
+    const live = subscribe(h, `sessionId=${session.id}&after=`);
+    await live.ready;
+    await new Promise((r) => setTimeout(r, 50));
+    await live.close();
+    expect(live.events).toEqual([]);
+
+    expect((await h.api('GET', `/v1/sessions/${session.id}/events?after=`)).body.events).toHaveLength(all.length);
+    expect((await h.api('GET', `/v1/sessions/${session.id}/events?after=abc`)).status).toBe(400);
+    expect((await h.api('GET', `/v1/sessions/${session.id}/events?after=-1`)).status).toBe(400);
+    expect((await h.api('GET', `/v1/sessions/${session.id}/events?limit=0`)).status).toBe(400);
+    expect((await fetch(`${h.base}/v1/events?after=1e3&token=${TOKEN}`)).status).toBe(400);
+  });
+
+  it('authenticates before decoding the path, and answers malformed paths with 400, not 500', async () => {
+    const h = await start();
+    expect(await rawRequest(h, {}, '/v1/projects/%ZZ')).toBe(401);
+    expect(await rawRequest(h, {}, '/v1/no-such-route')).toBe(401);
+    expect(await rawRequest(h, { authorization: `Bearer ${TOKEN}` }, '/v1/projects/%ZZ')).toBe(400);
+    expect(await rawRequest(h, { authorization: `Bearer ${TOKEN}` }, '/v1/projects/%E0%A4%A')).toBe(400);
+  });
+
+  it('validates the whole Host header', async () => {
+    const h = await start();
+    const auth = { authorization: `Bearer ${TOKEN}` };
+    for (const host of ['[::1]evil.com', 'localhost:evil', 'localhost:99999', 'localhost.evil.com', 'evil.com', '127.0.0.1:80:80']) {
+      expect(await rawRequest(h, { ...auth, host }), host).toBe(403);
+    }
+    for (const host of ['localhost', 'LOCALHOST:4317', `127.0.0.1:${h.http.port}`, '[::1]:8080']) {
+      expect(await rawRequest(h, { ...auth, host }), host).toBe(200);
+    }
+    expect(parseHostHeader('[::1]evil.com')).toBeNull();
+    expect(parseHostHeader('localhost:65536')).toBeNull();
+    expect(parseHostHeader('[::1]:65535')).toBe('[::1]');
+  });
+
+  it('rejects model ids that could be read as CLI flags', async () => {
+    const h = await start();
+    const project = (await h.api<Project>('POST', '/v1/projects', { name: 'Demo', rootPath: h.workspace })).body;
+    const session = (await h.api<Session>('POST', `/v1/projects/${project.id}/sessions`, {})).body;
+    for (const model of ['--dangerously-skip-permissions', '-x', 'a b', 'sonnet\n--x']) {
+      const res = await h.api('POST', `/v1/sessions/${session.id}/tasks`, { prompt: 'x', agentId: 'mock', model });
+      expect(res.status, model).toBe(400);
+    }
+    expect((await h.api('POST', `/v1/sessions/${session.id}/tasks`, { prompt: 'x', agentId: 'mock', model: 'claude-sonnet-4-5[1m]' })).status).toBe(202);
+  });
+
+  it('notifies session deletion and applies the configured context limits to previews', async () => {
+    const h = await start({ contextLimits: { maxHistory: 0 } });
+    const project = (await h.api<Project>('POST', '/v1/projects', { name: 'Demo', rootPath: h.workspace })).body;
+    const session = (await h.api<Session>('POST', `/v1/projects/${project.id}/sessions`, {})).body;
+    await h.api('POST', `/v1/sessions/${session.id}/tasks`, { prompt: 'hi', agentId: 'mock' });
+    await h.core.dispatcher.waitForIdle();
+    const preview = await h.api('GET', `/v1/sessions/${session.id}/context?agentId=mock`);
+    expect(preview.body.bundle.history).toEqual([]);
+    expect(preview.body.bundle.truncated.history).toBe(1);
+
+    const seen: MirtEvent[] = [];
+    h.core.bus.subscribe((e) => seen.push(e));
+    expect((await h.api('DELETE', `/v1/sessions/${session.id}`)).status).toBe(204);
+    expect(seen.map((e) => [e.type, e.sessionId])).toEqual([['session.deleted', session.id]]);
   });
 });

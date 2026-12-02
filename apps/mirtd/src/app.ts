@@ -25,8 +25,10 @@ export class MirtCore {
   readonly bus = new EventBus();
   readonly registry: AgentRegistry;
   readonly dispatcher: Dispatcher;
+  readonly contextLimits: Partial<ContextLimits> | undefined;
 
   constructor(opts: MirtCoreOptions) {
+    this.contextLimits = opts.contextLimits;
     this.store = new Store(opts.dbPath);
     this.registry = new AgentRegistry(opts.adapters);
     this.dispatcher = new Dispatcher(this.store, this.bus, this.registry, {

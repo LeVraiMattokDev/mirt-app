@@ -9,6 +9,33 @@ const absolutePath = z
   .max(4096)
   .refine((p) => isAbsolute(p), { message: 'must be an absolute path' });
 
+/**
+ * Model identifiers are forwarded to agent CLIs: refuse anything that could be read as a flag
+ * (leading `-`) or that contains whitespace/control characters.
+ */
+const modelId = z
+  .string()
+  .min(1)
+  .max(200)
+  .regex(/^[^-\s\p{Cc}][^\s\p{Cc}]*$/u, 'must not start with "-" or contain whitespace/control characters');
+
+/** Non-negative integer query parameter; an empty value counts as absent. */
+const uintParam = z.preprocess(
+  (v) => (v === '' ? undefined : v),
+  z
+    .string()
+    .regex(/^\d{1,15}$/, 'must be a non-negative integer')
+    .transform(Number)
+    .optional(),
+);
+
+/** Parse an SSE cursor (`after` / `Last-Event-ID`); undefined when absent or invalid. */
+export function parseCursor(v: unknown): number | undefined {
+  if (typeof v !== 'string' || !/^\d{1,15}$/.test(v)) return undefined;
+  const n = Number(v);
+  return Number.isSafeInteger(n) ? n : undefined;
+}
+
 export const CreateProjectBody = z.object({ name: nonEmpty(200), rootPath: absolutePath }).strict();
 export const UpdateProjectBody = z
   .object({ name: nonEmpty(200).optional(), rootPath: absolutePath.optional() })
@@ -21,7 +48,7 @@ export const CreateTaskBody = z
   .object({
     prompt: nonEmpty(100_000),
     agentId: nonEmpty(100),
-    model: nonEmpty(200).nullable().optional(),
+    model: modelId.nullable().optional(),
   })
   .strict();
 
@@ -48,13 +75,13 @@ export const UpdateMemoryBody = z
 export const ListMemoryQuery = z.object({ kind: z.enum(MEMORY_KINDS).optional(), q: z.string().max(500).optional() });
 
 export const EventsQuery = z.object({
-  after: z.coerce.number().int().min(0).optional(),
-  limit: z.coerce.number().int().min(1).max(10_000).optional(),
+  after: uintParam,
+  limit: uintParam.refine((n) => n === undefined || (n >= 1 && n <= 10_000), 'must be between 1 and 10000'),
 });
 
 export const ContextPreviewQuery = z.object({
   agentId: nonEmpty(100),
-  model: nonEmpty(200).optional(),
+  model: modelId.optional(),
   prompt: z.string().max(100_000).optional(),
 });
 
@@ -62,6 +89,6 @@ export const StreamQuery = z.object({
   projectId: z.string().optional(),
   sessionId: z.string().optional(),
   taskId: z.string().optional(),
-  after: z.coerce.number().int().min(0).optional(),
+  after: uintParam,
   token: z.string().optional(),
 });

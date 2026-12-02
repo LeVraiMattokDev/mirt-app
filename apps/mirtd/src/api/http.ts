@@ -29,12 +29,27 @@ export interface ApiServerOptions {
   maxBodyBytes?: number | undefined;
 }
 
-const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]', '::1']);
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
 
-function hostnameOf(hostHeader: string): string {
-  if (hostHeader.startsWith('[')) return hostHeader.slice(0, hostHeader.indexOf(']') + 1);
-  const i = hostHeader.lastIndexOf(':');
-  return (i === -1 ? hostHeader : hostHeader.slice(0, i)).toLowerCase();
+/** `host` or `host:port`, where host is a DNS name / IPv4 or a bracketed IPv6 literal. */
+const HOST_HEADER = /^(\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9.-]+)(?::(\d{1,5}))?$/;
+
+/** Strictly parse a Host header; returns the lower-cased host name, or null if malformed. */
+export function parseHostHeader(value: string): string | null {
+  const m = HOST_HEADER.exec(value);
+  if (!m) return null;
+  if (m[2] !== undefined && Number(m[2]) > 65_535) return null;
+  return m[1]!.toLowerCase();
+}
+
+/** Split an origin-form request target without URL resolution (which can reinterpret `//x`). */
+function parseTarget(raw: string | undefined): { pathname: string; query: URLSearchParams } {
+  if (!raw || !raw.startsWith('/')) throw new HttpError(400, 'invalid_request', 'invalid request target');
+  const i = raw.indexOf('?');
+  return {
+    pathname: i === -1 ? raw : raw.slice(0, i),
+    query: new URLSearchParams(i === -1 ? '' : raw.slice(i + 1)),
+  };
 }
 
 function safeEqual(a: string, b: string): boolean {
@@ -84,6 +99,9 @@ function errorReply(err: unknown): { status: number; body: unknown } {
       body: { error: { code: 'invalid_request', message: 'request validation failed', details: err.issues } },
     };
   }
+  if (err instanceof URIError) {
+    return { status: 400, body: { error: { code: 'invalid_request', message: 'malformed percent-encoding in path' } } };
+  }
   if (err instanceof NotFoundError) return { status: 404, body: { error: { code: 'not_found', message: err.message } } };
   if (err instanceof ConflictError) return { status: 409, body: { error: { code: 'conflict', message: err.message } } };
   if (err instanceof DispatchError) {
@@ -103,8 +121,8 @@ export function createApiServer(core: MirtCore, opts: ApiServerOptions): Server 
     void (async () => {
       try {
         // DNS-rebinding guard: only accept requests addressed to a loopback (or explicitly allowed) host.
-        const host = req.headers.host;
-        if (!host || !allowedHosts.has(hostnameOf(host))) {
+        const hostname = parseHostHeader(req.headers.host ?? '');
+        if (!hostname || !allowedHosts.has(hostname)) {
           throw new HttpError(403, 'forbidden_host', 'Host header not allowed');
         }
 
@@ -125,42 +143,43 @@ export function createApiServer(core: MirtCore, opts: ApiServerOptions): Server 
           }
         }
 
-        const url = new URL(req.url ?? '/', 'http://localhost');
-        if (req.method === 'GET' && url.pathname === '/health') {
+        const { pathname, query } = parseTarget(req.url);
+        if (req.method === 'GET' && pathname === '/health') {
           sendJson(res, 200, { ok: true, name: 'mirt', apiVersion: 1 });
           return;
         }
 
-        let match: { route: CompiledRoute; params: Record<string, string> } | undefined;
-        let pathMatched = false;
-        for (const route of routes) {
-          const m = route.regex.exec(url.pathname);
-          if (!m) continue;
-          pathMatched = true;
-          if (route.method !== req.method) continue;
-          const params: Record<string, string> = {};
-          route.keys.forEach((k, i) => (params[k] = decodeURIComponent(m[i + 1]!)));
-          match = { route, params };
-          break;
-        }
-
-        // Auth before revealing anything about routes.
+        // Authenticate before any decoding or route resolution. `?token=` is honoured only on
+        // routes that opt in (the SSE stream); the regex test does not decode anything.
         const auth = req.headers.authorization;
         let presented = auth?.startsWith('Bearer ') ? auth.slice(7).trim() : undefined;
-        if (!presented && match?.route.allowQueryToken) presented = url.searchParams.get('token') ?? undefined;
+        const queryTokenAllowed = routes.some((r) => r.allowQueryToken && r.method === req.method && r.regex.test(pathname));
+        if (!presented && queryTokenAllowed) presented = query.get('token') ?? undefined;
         if (!presented || !safeEqual(presented, opts.token)) {
           res.setHeader('www-authenticate', 'Bearer realm="mirt"');
           throw new HttpError(401, 'unauthorized', 'missing or invalid bearer token');
         }
 
+        let match: { route: CompiledRoute; params: Record<string, string> } | undefined;
+        let pathMatched = false;
+        for (const route of routes) {
+          const m = route.regex.exec(pathname);
+          if (!m) continue;
+          pathMatched = true;
+          if (route.method !== req.method) continue;
+          const params: Record<string, string> = {};
+          route.keys.forEach((k, i) => (params[k] = decodeURIComponent(m[i + 1]!))); // URIError → 400
+          match = { route, params };
+          break;
+        }
         if (!match) {
           throw pathMatched
-            ? new HttpError(405, 'method_not_allowed', `${req.method} not allowed on ${url.pathname}`)
-            : new HttpError(404, 'not_found', `no route for ${url.pathname}`);
+            ? new HttpError(405, 'method_not_allowed', `${req.method} not allowed on this path`)
+            : new HttpError(404, 'not_found', 'no such route');
         }
 
         const body = req.method === 'GET' || req.method === 'DELETE' ? undefined : await readJson(req, maxBody);
-        const out = await match.route.handler({ req, res, params: match.params, query: url.searchParams, body, core });
+        const out = await match.route.handler({ req, res, params: match.params, query, body, core });
         if (res.headersSent || res.writableEnded) return;
         if (out instanceof Reply) sendJson(res, out.status, out.body);
         else if (out === undefined) sendJson(res, 204, undefined);

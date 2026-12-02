@@ -11,6 +11,7 @@ import {
   CreateTaskBody,
   EventsQuery,
   ListMemoryQuery,
+  parseCursor,
   StreamQuery,
   UpdateMemoryBody,
   UpdateProjectBody,
@@ -41,8 +42,9 @@ function streamEvents(ctx: RequestContext): undefined {
   const query = StreamQuery.parse(q(ctx));
   const { req, res, core } = ctx;
   const filter = { projectId: query.projectId, sessionId: query.sessionId, taskId: query.taskId };
-  const lastEventId = req.headers['last-event-id'];
-  const after = query.after ?? (typeof lastEventId === 'string' && /^\d+$/.test(lastEventId) ? Number(lastEventId) : undefined);
+  // On reconnect, EventSource re-sends the original URL (including `?after=`) plus Last-Event-ID:
+  // the header is the newer cursor, so it wins; otherwise a reconnect would replay everything again.
+  const after = parseCursor(req.headers['last-event-id']) ?? query.after;
 
   res.writeHead(200, {
     'content-type': 'text/event-stream; charset=utf-8',
@@ -157,9 +159,10 @@ export function buildRoutes(): Route[] {
       path: '/v1/sessions/:sessionId',
       handler: (ctx) => {
         const id = ctx.params.sessionId!;
-        ctx.core.store.getSession(id);
+        const session = ctx.core.store.getSession(id);
         assertNoActiveTasks(ctx, [id], 'session');
         ctx.core.store.deleteSession(id);
+        ctx.core.notify('session.deleted', session.projectId, { sessionId: id }, id);
         return undefined;
       },
     },
@@ -185,7 +188,7 @@ export function buildRoutes(): Route[] {
           prompt: query.prompt ?? '',
           agentId: query.agentId,
           model: query.model ?? null,
-        });
+        }, ctx.core.contextLimits);
         return contextResponse(bundle);
       },
     },

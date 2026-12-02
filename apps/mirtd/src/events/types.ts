@@ -25,6 +25,7 @@ export const NOTIFICATION_EVENT_TYPES = [
   'project.deleted',
   'session.created',
   'session.updated',
+  'session.deleted',
   'memory.changed',
 ] as const;
 export type NotificationEventType = (typeof NOTIFICATION_EVENT_TYPES)[number];
