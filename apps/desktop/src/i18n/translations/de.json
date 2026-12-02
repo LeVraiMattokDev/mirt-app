@@ -41,25 +41,25 @@
   "694563e35b9b3071": "Mirt verwendet für diesen Start das Windows-Backend und versucht es beim nächsten App-Start erneut mit WSL.",
   "1d2cdba7f33a334f": "Das WSL-Backend konnte nicht starten",
   "4588cce93ea2fd8d": "Es wird auf das Windows-Backend ausgewichen, damit Mirt sich öffnen kann. Aktiviere das WSL-Backend unter Einstellungen > Freigabe & Zugriff wieder, sobald die WSL-Distribution repariert ist.",
-  "35b4f69439d3ec6a": "Ein anderer Mirt-Server, etwa der Hintergrunddienst, verwendet dieses Datenverzeichnis, oder ein älterer Hintergrunddienst ist dafür eingerichtet. Stoppe diesen Server oder versuche `t3 update`. Wenn der ältere Launcher sich nicht aktualisieren kann, führe `t3 service uninstall` aus und installiere ihn optional mit `t3 service install` aus einer aktuellen CLI neu. Verwende `npx t3@latest`, wenn `t3` fehlt oder veraltet ist, und übergib jedem Befehl `--base-dir` mit dem Mirt-Home des Dienstes. Öffne Mirt dann erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln.",
-  "2e38be0b5344f993": [
+  "aaa424b65a7bb01b": "Ein anderer Mirt-Server, etwa der Hintergrunddienst, verwendet dieses Datenverzeichnis, oder ein älterer Hintergrunddienst ist dafür eingerichtet. Stoppe diesen Server oder versuche `mirt update`. Wenn der ältere Launcher sich nicht aktualisieren kann, führe `mirt service uninstall` aus und installiere ihn optional mit `mirt service install` aus einer aktuellen CLI neu. Verwende `npx mirt@latest`, wenn `mirt` fehlt oder veraltet ist, und übergib jedem Befehl `--base-dir` mit dem Mirt-Home des Dienstes. Öffne Mirt dann erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln.",
+  "d71700733d381567": [
     "Der Mirt-Hintergrunddienst verwendet dieses Mirt-Home (PID ",
     ["pid"],
     ", Port ",
     ["port"],
     ", Version ",
     ["version"],
-    "). Stoppe ihn mit `t3 service uninstall` und übergib dabei `--base-dir` mit diesem Mirt-Home, und öffne Mirt dann erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln."
+    "). Stoppe ihn mit `mirt service uninstall` und übergib dabei `--base-dir` mit diesem Mirt-Home, und öffne Mirt dann erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln."
   ],
-  "7d48c5e647627e75": [
+  "125cc0d18f1a2e7e": [
     "Der Mirt-Hintergrunddienst verwendet dieses Mirt-Home (PID ",
     ["pid"],
     ", Port ",
     ["port"],
-    "). Stoppe ihn mit `t3 service uninstall` und übergib dabei `--base-dir` mit diesem Mirt-Home, und öffne Mirt dann erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln."
+    "). Stoppe ihn mit `mirt service uninstall` und übergib dabei `--base-dir` mit diesem Mirt-Home, und öffne Mirt dann erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln."
   ],
-  "93586074eea75b16": [
-    "Ein anderer Mirt-Server (zum Beispiel `t3 serve` oder einer, der über SSH gestartet wurde) verwendet dieses Mirt-Home (PID ",
+  "1e8335f9429bd878": [
+    "Ein anderer Mirt-Server (zum Beispiel `mirt serve` oder einer, der über SSH gestartet wurde) verwendet dieses Mirt-Home (PID ",
     ["pid"],
     ", Port ",
     ["port"],
@@ -67,8 +67,8 @@
     ["version"],
     "). Wenn eine Mirt-App auf einem anderen Rechner ihn über SSH gestartet hat, startet diese App ihn neu: Entferne oder trenne dort diese SSH-Umgebung oder beende diese App. Stoppe dann den Server und öffne Mirt erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln."
   ],
-  "94a4692ccc46db1c": [
-    "Ein anderer Mirt-Server (zum Beispiel `t3 serve` oder einer, der über SSH gestartet wurde) verwendet dieses Mirt-Home (PID ",
+  "b2dc62c17e7aab53": [
+    "Ein anderer Mirt-Server (zum Beispiel `mirt serve` oder einer, der über SSH gestartet wurde) verwendet dieses Mirt-Home (PID ",
     ["pid"],
     ", Port ",
     ["port"],

@@ -9,7 +9,7 @@ Bring your own: Claude Code, Codex, Grok Build, OpenCode, Google Antigravity, Ki
 ## Why use Mirt instead of Claude Code or the Codex app?
 
 - **Bring your own subscription**: Use Claude, Codex, and every other agent you already have installed in one place.
-- **Remote-first**: Run `t3 up` on any box and drive it from anywhere.
+- **Remote-first**: Run `mirt up` on any box and drive it from anywhere.
 - **Native mobile app**: Approve steps, review PRs, and steer threads from iOS and Android.
 - **Open source (MIT)**: Fork the source code under your own branding if you ever want something different.
 
@@ -23,7 +23,7 @@ Nothing. You pay your own model/agent providers. Mirt Connect is free for up to 
 
 ## Can I fork or redistribute Mirt?
 
-Yes, for the source code. The [MIT License](../../LICENSE) covers source code only—not Mirt's trademarks, name, wordmark, logos, or icons. Any public fork or build must use its own branding and clearly state that it is unofficial and not affiliated with T3 Tools, Inc. See [TRADEMARK.md](../../TRADEMARK.md).
+Yes, for the source code. The [MIT License](../../LICENSE) covers source code only. Mirt is an unofficial fork of Mirt and is not affiliated with T3 Tools, Inc.; the Mirt names, wordmark, logos and icons are T3 Tools, Inc.'s trademarks, and a fork of Mirt must not use them. See [NOTICE](../../NOTICE) and [TRADEMARK.md](../../TRADEMARK.md).
 
 ## Can I connect more than 3 machines with Mirt Connect?
 
@@ -35,7 +35,7 @@ Since v0.1.7, Claude in Mirt drains your 5-hour limit at the same rate as Claude
 
 ## How do I use Mirt remotely?
 
-Your agents run wherever the Mirt server runs (desktop, server, or VPS). Run `t3 up` on that machine and connect via Mirt Connect, LAN, Tailscale, or [app.t3.codes](https://app.t3.codes). See [Remote access](./remote-access.md).
+Your agents run wherever the Mirt server runs (desktop, server, or VPS). Run `mirt up` on that machine and connect via Mirt Connect, LAN, Tailscale, or [app.mirt.invalid](https://app.mirt.invalid). See [Remote access](./remote-access.md).
 
 ## How do I use Mirt on my phone?
 
@@ -77,7 +77,7 @@ Yes—on-device speech on iOS, Android, and macOS 26+ desktop, or via a paired e
 
 ## Does it work on Windows, Mac, and Linux?
 
-Yes, all three (desktop app and CLI). Note: there is no standalone `t3` binary for Intel Macs (use the desktop app there), and Windows users can also run agents inside WSL. See [Install](./install.md).
+Yes, all three (desktop app and CLI). Note: there is no standalone `mirt` binary for Intel Macs (use the desktop app there), and Windows users can also run agents inside WSL. See [Install](./install.md).
 
 ## Why is my provider not showing up?
 

@@ -2659,10 +2659,10 @@
   "c8b0f4dc511683cf": ["Mirt Connect konnte den Tunnel von ", ["host"], " nicht erreichen"],
   "97f273caccb74c11": ["Mirt auf ", ["host"], " hat dieses Gerät nicht akzeptiert"],
   "65b00bbfd9c094bd": ["Mirt auf ", ["host"], " hat nicht geantwortet"],
-  "bb54c41bcdcd711b": [
+  "5893075ce371c6d5": [
     "Prüfe auf ",
     ["host"],
-    " Einstellungen > Freigabe & Zugriff oder führe `t3 connect status` aus."
+    " Einstellungen > Freigabe & Zugriff oder führe `mirt connect status` aus."
   ],
   "18ff32c55816da4a": "Verbinde dieses Gerät mit dem Internet. Mirt verbindet sich von selbst neu.",
   "5a88d1657926c1b4": "Warte einen Moment. Mirt versucht es von selbst erneut.",
@@ -2679,8 +2679,8 @@
     ["host"],
     " verbunden ist, Einstellungen > Freigabe & Zugriff und genehmige dieses Gerät."
   ],
-  "f3e316ff9ac84c8f": [
-    "Oder führe `t3 auth connect-device approve ",
+  "068ed02b5cb245e5": [
+    "Oder führe `mirt auth connect-device approve ",
     ["code"],
     "` auf ",
     ["host"],
@@ -3354,20 +3354,20 @@
   "bc5b3e98befaf0e5": ["Umgebung ", ["environmentId"], " ist offline."],
   "a73d2c3ed489108b": ["Umgebung ", ["environmentId"], " ist blockiert."],
   "c1600e511e771dce": ["Umgebung ", ["environmentId"], " ist nicht verbunden."],
-  "90164b8a5bf68c9f": [
-    "Es konnte nicht bestätigt werden, dass der Server mit t3@",
+  "53b9e05ee1725112": [
+    "Could not confirm that the server resumed on mirt@",
     ["version"],
-    " weiterläuft. Verbinde dich erneut, um das Ergebnis des Updates zu prüfen."
+    ". Reconnect to check the update outcome."
   ],
-  "0c081aa150cccda2": [
-    "Das Update auf t3@",
+  "1a11b35c048a55ed": [
+    "The mirt@",
     ["version"],
-    " wurde beendet, bevor der Server den Neustart angenommen hat."
+    " update ended before the server accepted the restart."
   ],
   "a21dc78925a16ea3": "Die Desktop-App wurde fortgesetzt, ohne das vorbereitete Update zu installieren.",
-  "a39fc2719a7760d6": ["Das Update auf t3@", ["version"], " wurde übernommen."],
-  "94a4108f41bb9fa7": ["Das Update auf t3@", ["version"], " wurde zurückgerollt."],
-  "b0e78051d0f50f7d": ["Das Update auf t3@", ["version"], " ist fehlgeschlagen."],
+  "268964e16a9a31e2": ["The mirt@", ["version"], " update committed."],
+  "c400ff2fdb495a70": ["The mirt@", ["version"], " update rolled-back."],
+  "332647600bd32fbf": ["The mirt@", ["version"], " update failed."],
   "271334d88b8554f9": "Server-Update fehlgeschlagen.",
   "65a0c52354e19a48": [
     "Dieser ",
@@ -7101,10 +7101,10 @@
   "85a52700c61c0ced": "Adresse",
   "0c883e0c85fa0dc2": "Code",
   "1beaf4a85c14844b": "Kopplungscode",
-  "063bcb497a48e505": [
+  "1e5e802b130d5a92": [
     "Erstelle auf ",
     ["environment"],
-    " einen Kopplungscode, in dessen Einstellungen → Freigabe & Zugriff oder mit `t3 auth pairing create`, und gib ihn hier ein."
+    " einen Kopplungscode, in dessen Einstellungen → Freigabe & Zugriff oder mit `mirt auth pairing create`, und gib ihn hier ein."
   ],
   "db241d2806290873": "Für Rechner in deinem lokalen Netzwerk oder Tailnet. Der Rechner behält seine eigenen Anbieter-Anmeldedaten.",
   "7faad0b047fe4aa9": "QR-Code scannen",

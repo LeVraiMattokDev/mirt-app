@@ -39,25 +39,25 @@
   "694563e35b9b3071": "Przy tym uruchomieniu Mirt użyje backendu Windows i spróbuje ponownie z WSL przy następnym starcie aplikacji.",
   "1d2cdba7f33a334f": "Nie udało się uruchomić backendu WSL",
   "4588cce93ea2fd8d": "Przechodzimy na backend Windows, aby Mirt mógł się otworzyć. Po naprawieniu dystrybucji WSL włącz ponownie backend WSL w Ustawienia > Udostępnianie i dostęp.",
-  "35b4f69439d3ec6a": "Inny serwer Mirt, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `t3 update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `t3 service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `t3 service install` z aktualnego interfejsu CLI. Użyj `npx t3@latest`, jeśli polecenie `t3` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `--base-dir` z katalogiem domowym Mirt usługi. Następnie otwórz Mirt ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem.",
-  "2e38be0b5344f993": [
+  "aaa424b65a7bb01b": "Inny serwer Mirt, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `mirt update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `mirt service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `mirt service install` z aktualnego interfejsu CLI. Użyj `npx mirt@latest`, jeśli polecenie `mirt` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `--base-dir` z katalogiem domowym Mirt usługi. Następnie otwórz Mirt ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem.",
+  "d71700733d381567": [
     "Usługa w tle Mirt korzysta z tego katalogu domowego Mirt (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", wersja ",
     ["version"],
-    "). Zatrzymaj ją poleceniem `t3 service uninstall`, przekazując `--base-dir` z tym katalogiem domowym Mirt, a następnie otwórz Mirt ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+    "). Zatrzymaj ją poleceniem `mirt service uninstall`, przekazując `--base-dir` z tym katalogiem domowym Mirt, a następnie otwórz Mirt ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
-  "7d48c5e647627e75": [
+  "125cc0d18f1a2e7e": [
     "Usługa w tle Mirt korzysta z tego katalogu domowego Mirt (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Zatrzymaj ją poleceniem `t3 service uninstall`, przekazując `--base-dir` z tym katalogiem domowym Mirt, a następnie otwórz Mirt ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+    "). Zatrzymaj ją poleceniem `mirt service uninstall`, przekazując `--base-dir` z tym katalogiem domowym Mirt, a następnie otwórz Mirt ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
-  "93586074eea75b16": [
-    "Inny serwer Mirt (na przykład `t3 serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Mirt (PID ",
+  "1e8335f9429bd878": [
+    "Inny serwer Mirt (na przykład `mirt serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Mirt (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -65,8 +65,8 @@
     ["version"],
     "). Jeśli aplikacja Mirt na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz Mirt ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
-  "94a4692ccc46db1c": [
-    "Inny serwer Mirt (na przykład `t3 serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Mirt (PID ",
+  "b2dc62c17e7aab53": [
+    "Inny serwer Mirt (na przykład `mirt serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Mirt (PID ",
     ["pid"],
     ", port ",
     ["port"],

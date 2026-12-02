@@ -26,25 +26,25 @@
   "694563e35b9b3071": "本次启动 Mirt 将使用 Windows 后端，并在下次启动应用时重试 WSL。",
   "1d2cdba7f33a334f": "WSL 后端无法启动",
   "4588cce93ea2fd8d": "正在回退到 Windows 后端，以便打开 Mirt。修复 WSL 发行版后，请在“设置 > 共享与访问”中重新启用 WSL 后端。",
-  "35b4f69439d3ec6a": "另一个 Mirt 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `t3 update`。如果旧版启动器无法更新，请运行 `t3 service uninstall`，并可使用当前 CLI 运行 `t3 service install` 重新安装。如果 `t3` 缺失或过旧，请使用 `npx t3@latest`，并在每条命令中通过 `--base-dir` 指定该服务的 Mirt 主目录。然后重新打开 Mirt。你也可以设置单独的 T3CODE_HOME，并与正在运行的服务器配对。",
-  "2e38be0b5344f993": [
+  "aaa424b65a7bb01b": "另一个 Mirt 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `mirt update`。如果旧版启动器无法更新，请运行 `mirt service uninstall`，并可使用当前 CLI 运行 `mirt service install` 重新安装。如果 `mirt` 缺失或过旧，请使用 `npx mirt@latest`，并在每条命令中通过 `--base-dir` 指定该服务的 Mirt 主目录。然后重新打开 Mirt。你也可以设置单独的 T3CODE_HOME，并与正在运行的服务器配对。",
+  "d71700733d381567": [
     "Mirt 后台服务正在使用此 Mirt 主目录（PID ",
     ["pid"],
     "，端口 ",
     ["port"],
     "，版本 ",
     ["version"],
-    "）。请使用 `t3 service uninstall` 停止它，并通过 `--base-dir` 传入此 Mirt 主目录，然后重新打开 Mirt。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
+    "）。请使用 `mirt service uninstall` 停止它，并通过 `--base-dir` 传入此 Mirt 主目录，然后重新打开 Mirt。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
   ],
-  "7d48c5e647627e75": [
+  "125cc0d18f1a2e7e": [
     "Mirt 后台服务正在使用此 Mirt 主目录（PID ",
     ["pid"],
     "，端口 ",
     ["port"],
-    "）。请使用 `t3 service uninstall` 停止它，并通过 `--base-dir` 传入此 Mirt 主目录，然后重新打开 Mirt。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
+    "）。请使用 `mirt service uninstall` 停止它，并通过 `--base-dir` 传入此 Mirt 主目录，然后重新打开 Mirt。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
   ],
-  "93586074eea75b16": [
-    "另一个 Mirt 服务器（例如 `t3 serve`，或通过 SSH 启动的服务器）正在使用此 Mirt 主目录（PID ",
+  "1e8335f9429bd878": [
+    "另一个 Mirt 服务器（例如 `mirt serve`，或通过 SSH 启动的服务器）正在使用此 Mirt 主目录（PID ",
     ["pid"],
     "，端口 ",
     ["port"],
@@ -52,8 +52,8 @@
     ["version"],
     "）。如果是另一台机器上的 Mirt 应用通过 SSH 启动了它，该应用会重新启动它：请在那里移除或断开该 SSH 环境，或退出该应用。然后停止该服务器，并重新打开 Mirt。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
   ],
-  "94a4692ccc46db1c": [
-    "另一个 Mirt 服务器（例如 `t3 serve`，或通过 SSH 启动的服务器）正在使用此 Mirt 主目录（PID ",
+  "b2dc62c17e7aab53": [
+    "另一个 Mirt 服务器（例如 `mirt serve`，或通过 SSH 启动的服务器）正在使用此 Mirt 主目录（PID ",
     ["pid"],
     "，端口 ",
     ["port"],

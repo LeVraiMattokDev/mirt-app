@@ -39,25 +39,25 @@
   "694563e35b9b3071": "Mirt använder Windows-backend för den här starten och försöker med WSL igen nästa gång appen startar.",
   "1d2cdba7f33a334f": "WSL-backend kunde inte starta",
   "4588cce93ea2fd8d": "Faller tillbaka på Windows-backend så att Mirt kan öppnas. Aktivera WSL-backend igen i Inställningar > Delning och åtkomst när WSL-distributionen är åtgärdad.",
-  "35b4f69439d3ec6a": "En annan Mirt-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `t3 update`. Om den äldre startaren inte kan uppdatera kör du `t3 service uninstall` och installerar eventuellt om med `t3 service install` från ett aktuellt CLI. Använd `npx t3@latest` om `t3` saknas eller är inaktuellt, och skicka med `--base-dir` med tjänstens Mirt-hemkatalog till varje kommando. Öppna sedan Mirt igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs.",
-  "2e38be0b5344f993": [
+  "aaa424b65a7bb01b": "En annan Mirt-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `mirt update`. Om den äldre startaren inte kan uppdatera kör du `mirt service uninstall` och installerar eventuellt om med `mirt service install` från ett aktuellt CLI. Använd `npx mirt@latest` om `mirt` saknas eller är inaktuellt, och skicka med `--base-dir` med tjänstens Mirt-hemkatalog till varje kommando. Öppna sedan Mirt igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs.",
+  "d71700733d381567": [
     "Mirt Codes bakgrundstjänst använder den här Mirt-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). Stoppa den med `t3 service uninstall`, med `--base-dir` satt till den här Mirt-hemkatalogen, och öppna Mirt igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
+    "). Stoppa den med `mirt service uninstall`, med `--base-dir` satt till den här Mirt-hemkatalogen, och öppna Mirt igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
   ],
-  "7d48c5e647627e75": [
+  "125cc0d18f1a2e7e": [
     "Mirt Codes bakgrundstjänst använder den här Mirt-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Stoppa den med `t3 service uninstall`, med `--base-dir` satt till den här Mirt-hemkatalogen, och öppna Mirt igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
+    "). Stoppa den med `mirt service uninstall`, med `--base-dir` satt till den här Mirt-hemkatalogen, och öppna Mirt igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
   ],
-  "93586074eea75b16": [
-    "En annan Mirt-server (till exempel `t3 serve` eller en som startats över SSH) använder den här Mirt-hemkatalogen (PID ",
+  "1e8335f9429bd878": [
+    "En annan Mirt-server (till exempel `mirt serve` eller en som startats över SSH) använder den här Mirt-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -65,8 +65,8 @@
     ["version"],
     "). Om en Mirt-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna Mirt igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
   ],
-  "94a4692ccc46db1c": [
-    "En annan Mirt-server (till exempel `t3 serve` eller en som startats över SSH) använder den här Mirt-hemkatalogen (PID ",
+  "b2dc62c17e7aab53": [
+    "En annan Mirt-server (till exempel `mirt serve` eller en som startats över SSH) använder den här Mirt-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],

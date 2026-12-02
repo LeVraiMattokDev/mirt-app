@@ -187,17 +187,11 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
 
 function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   return (
-    <span className="inline-flex min-w-0 items-baseline gap-1 text-sm font-medium tracking-tight">
-      <MirtWordmark aria-label="Mirt" className="h-[1cap] w-auto shrink-0" />
-      <span
-        className={cn(
-          "truncate [text-box:trim-both_cap_alphabetic] supports-[text-box:trim-both_cap_alphabetic]:py-1",
-          onBackdrop ? "text-white/70" : "text-muted-foreground",
-        )}
-      >
-        {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
-        {"Code"}
-      </span>
+    <span className="inline-flex min-w-0 items-baseline text-sm font-medium tracking-tight">
+      <MirtWordmark
+        aria-label="Mirt"
+        className={cn("h-[1cap] w-auto shrink-0", onBackdrop && "text-white/85")}
+      />
     </span>
   );
 }

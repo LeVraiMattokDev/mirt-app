@@ -2323,9 +2323,9 @@
   "c8b0f4dc511683cf": ["Mirt Connect에서 ", ["host"], "의 터널에 연결할 수 없습니다"],
   "97f273caccb74c11": [["host"], "의 Mirt가 이 기기를 수락하지 않았습니다"],
   "65b00bbfd9c094bd": [["host"], "의 Mirt가 응답하지 않았습니다"],
-  "bb54c41bcdcd711b": [
+  "5893075ce371c6d5": [
     ["host"],
-    "에서 설정 > 공유 및 액세스를 확인하거나 `t3 connect status`를 실행하세요."
+    "에서 설정 > 공유 및 액세스를 확인하거나 `mirt connect status`를 실행하세요."
   ],
   "18ff32c55816da4a": "이 기기를 인터넷에 연결하세요. Mirt가 자동으로 다시 연결합니다.",
   "5a88d1657926c1b4": "잠시 기다리세요. Mirt가 자동으로 다시 시도합니다.",
@@ -2340,10 +2340,10 @@
     ["host"],
     "에 이미 연결된 기기에서 설정 > 공유 및 액세스를 열고 이 기기를 승인하세요."
   ],
-  "f3e316ff9ac84c8f": [
+  "068ed02b5cb245e5": [
     "또는 ",
     ["host"],
-    "에서 `t3 auth connect-device approve ",
+    "에서 `mirt auth connect-device approve ",
     ["code"],
     "`를 실행하세요."
   ],
@@ -2954,20 +2954,20 @@
   "bc5b3e98befaf0e5": ["환경 ", ["environmentId"], "이(가) 오프라인입니다."],
   "a73d2c3ed489108b": ["환경 ", ["environmentId"], "이(가) 차단되었습니다."],
   "c1600e511e771dce": ["환경 ", ["environmentId"], "이(가) 연결되어 있지 않습니다."],
-  "90164b8a5bf68c9f": [
-    "서버가 t3@",
+  "53b9e05ee1725112": [
+    "Could not confirm that the server resumed on mirt@",
     ["version"],
-    "(으)로 다시 시작되었는지 확인할 수 없습니다. 업데이트 결과를 확인하려면 다시 연결하세요."
+    ". Reconnect to check the update outcome."
   ],
-  "0c081aa150cccda2": [
-    "서버가 다시 시작을 수락하기 전에 t3@",
+  "1a11b35c048a55ed": [
+    "The mirt@",
     ["version"],
-    " 업데이트가 종료되었습니다."
+    " update ended before the server accepted the restart."
   ],
   "a21dc78925a16ea3": "준비된 업데이트를 설치하지 않고 데스크톱 앱이 다시 시작되었습니다.",
-  "a39fc2719a7760d6": ["t3@", ["version"], " 업데이트가 적용되었습니다."],
-  "94a4108f41bb9fa7": ["t3@", ["version"], " 업데이트가 롤백되었습니다."],
-  "b0e78051d0f50f7d": ["t3@", ["version"], " 업데이트에 실패했습니다."],
+  "268964e16a9a31e2": ["The mirt@", ["version"], " update committed."],
+  "c400ff2fdb495a70": ["The mirt@", ["version"], " update rolled-back."],
+  "332647600bd32fbf": ["The mirt@", ["version"], " update failed."],
   "271334d88b8554f9": "서버 업데이트에 실패했습니다.",
   "65a0c52354e19a48": [
     "이 ",
@@ -6483,9 +6483,9 @@
   "85a52700c61c0ced": "주소",
   "0c883e0c85fa0dc2": "코드",
   "1beaf4a85c14844b": "페어링 코드",
-  "063bcb497a48e505": [
+  "1e5e802b130d5a92": [
     ["environment"],
-    "의 설정 → 공유 및 액세스에서 또는 `t3 auth pairing create`로 페어링 코드를 만든 다음 여기에 입력하세요."
+    "의 설정 → 공유 및 액세스에서 또는 `mirt auth pairing create`로 페어링 코드를 만든 다음 여기에 입력하세요."
   ],
   "db241d2806290873": "로컬 네트워크나 tailnet에 있는 머신용입니다. 머신은 자체 제공자 자격 증명을 유지합니다.",
   "7faad0b047fe4aa9": "QR 코드 스캔",

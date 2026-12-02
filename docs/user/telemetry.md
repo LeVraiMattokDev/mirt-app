@@ -4,7 +4,7 @@ Mirt sends lightweight product usage events and relay connection traces to keep 
 
 ## Product usage events
 
-The server sends usage events to `ingest.t3.codes` under a hashed random install ID (plus a hashed Mirt Connect account ID when signed in, and random client device IDs). Events contain provider, catalog model name (non-catalog models report as custom), reasoning effort, permission mode, turn/request outcome, duration, release channel, and token counts.
+Mirt does not send usage events by default. No ingest host is configured in this build. If you set `T3CODE_TELEMETRY_KEY` and `T3CODE_TELEMETRY_HOST` to your own PostHog-compatible endpoint, the server sends usage events there under a hashed random install ID (plus a hashed Mirt Connect account ID when signed in, and random client device IDs). Events contain provider, catalog model name (non-catalog models report as custom), reasoning effort, permission mode, turn/request outcome, duration, release channel, and token counts.
 
 ## Disable telemetry
 
@@ -21,11 +21,11 @@ Mirt Connect sends connection timings, request paths, environment/thread IDs, an
 
 Optional tool for agents to report Mirt bugs or missing capabilities. Configure in **Settings → Labs → Agent feedback**:
 
-- **Off** (default): Feedback tools and `t3 feedback` are disabled.
+- **Off** (default): Feedback tools and `mirt feedback` are disabled.
 - **When I ask**: Agents submit a report only when you ask, shown as an interactive approval card before anything leaves your machine.
-- **Automatic**: Also sends minimal automated reports (problem kind + tool/command name only—no text or conversation) when an agent hits a Mirt tool failure; enables `t3 feedback` CLI reporting (up to 10/hour).
+- **Automatic**: Also sends minimal automated reports (problem kind + tool/command name only—no text or conversation) when an agent hits a Mirt tool failure; enables `mirt feedback` CLI reporting (up to 10/hour).
 
-Approval cards show exact payloads (expected/actual/workaround, turn outline with no text, and optional **Include the conversation** up to 16 KB). File paths, usernames, hostnames, git remotes, and secret-like strings are scrubbed before saving, and reports use one-off random IDs. Inspect local reports with `t3 feedback list [--json]`.
+Approval cards show exact payloads (expected/actual/workaround, turn outline with no text, and optional **Include the conversation** up to 16 KB). File paths, usernames, hostnames, git remotes, and secret-like strings are scrubbed before saving, and reports use one-off random IDs. Inspect local reports with `mirt feedback list [--json]`.
 
 ## Agent activity for mobile notifications
 

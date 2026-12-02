@@ -3223,10 +3223,10 @@
   "c8b0f4dc511683cf": ["Mirt Connect nie mógł połączyć się z tunelem ", ["host"]],
   "97f273caccb74c11": ["Mirt na ", ["host"], " nie zaakceptował tego urządzenia"],
   "65b00bbfd9c094bd": ["Mirt na ", ["host"], " nie odpowiedział"],
-  "bb54c41bcdcd711b": [
+  "5893075ce371c6d5": [
     "Na ",
     ["host"],
-    " sprawdź Ustawienia > Udostępnianie i dostęp lub uruchom `t3 connect status`."
+    " sprawdź Ustawienia > Udostępnianie i dostęp lub uruchom `mirt connect status`."
   ],
   "18ff32c55816da4a": "Połącz to urządzenie z internetem. Mirt połączy się ponownie sam.",
   "5a88d1657926c1b4": "Odczekaj chwilę. Mirt ponowi próbę sam.",
@@ -3243,8 +3243,8 @@
     ["host"],
     " otwórz Ustawienia > Udostępnianie i dostęp i zatwierdź to urządzenie."
   ],
-  "f3e316ff9ac84c8f": [
-    "Albo uruchom `t3 auth connect-device approve ",
+  "068ed02b5cb245e5": [
+    "Albo uruchom `mirt auth connect-device approve ",
     ["code"],
     "` na ",
     ["host"],
@@ -3908,20 +3908,20 @@
   "bc5b3e98befaf0e5": ["Środowisko ", ["environmentId"], " jest offline."],
   "a73d2c3ed489108b": ["Środowisko ", ["environmentId"], " jest zablokowane."],
   "c1600e511e771dce": ["Środowisko ", ["environmentId"], " nie jest połączone."],
-  "90164b8a5bf68c9f": [
-    "Nie udało się potwierdzić, że serwer wznowił działanie na t3@",
+  "53b9e05ee1725112": [
+    "Could not confirm that the server resumed on mirt@",
     ["version"],
-    ". Połącz się ponownie, aby sprawdzić wynik aktualizacji."
+    ". Reconnect to check the update outcome."
   ],
-  "0c081aa150cccda2": [
-    "Aktualizacja t3@",
+  "1a11b35c048a55ed": [
+    "The mirt@",
     ["version"],
-    " zakończyła się, zanim serwer przyjął ponowne uruchomienie."
+    " update ended before the server accepted the restart."
   ],
   "a21dc78925a16ea3": "Aplikacja desktopowa wznowiła działanie bez zainstalowania przygotowanej aktualizacji.",
-  "a39fc2719a7760d6": ["Aktualizacja t3@", ["version"], " została zacommitowana."],
-  "94a4108f41bb9fa7": ["Aktualizacja t3@", ["version"], " została wycofana."],
-  "b0e78051d0f50f7d": ["Aktualizacja t3@", ["version"], " nie powiodła się."],
+  "268964e16a9a31e2": ["The mirt@", ["version"], " update committed."],
+  "c400ff2fdb495a70": ["The mirt@", ["version"], " update rolled-back."],
+  "332647600bd32fbf": ["The mirt@", ["version"], " update failed."],
   "271334d88b8554f9": "Aktualizacja serwera nie powiodła się.",
   "65a0c52354e19a48": [
     "Ten build ",
@@ -7893,10 +7893,10 @@
   "85a52700c61c0ced": "Adres",
   "0c883e0c85fa0dc2": "Kod",
   "1beaf4a85c14844b": "Kod parowania",
-  "063bcb497a48e505": [
+  "1e5e802b130d5a92": [
     "Utwórz kod parowania na ",
     ["environment"],
-    ", w jego Ustawieniach → Udostępnianie i dostęp albo poleceniem `t3 auth pairing create`, i wpisz go tutaj."
+    ", w jego Ustawieniach → Udostępnianie i dostęp albo poleceniem `mirt auth pairing create`, i wpisz go tutaj."
   ],
   "db241d2806290873": "Dla maszyn w Twojej sieci lokalnej lub tailnecie. Maszyna zachowuje własne dane uwierzytelniające dostawcy.",
   "7faad0b047fe4aa9": "Zeskanuj kod QR",

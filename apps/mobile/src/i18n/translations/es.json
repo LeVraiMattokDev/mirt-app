@@ -2640,10 +2640,10 @@
   "c8b0f4dc511683cf": ["Mirt Connect no pudo acceder al túnel de ", ["host"]],
   "97f273caccb74c11": ["Mirt en ", ["host"], " no aceptó este dispositivo"],
   "65b00bbfd9c094bd": ["Mirt en ", ["host"], " no respondió"],
-  "bb54c41bcdcd711b": [
+  "5893075ce371c6d5": [
     "En ",
     ["host"],
-    ", revisa Ajustes > Compartir y acceso o ejecuta `t3 connect status`."
+    ", revisa Ajustes > Compartir y acceso o ejecuta `mirt connect status`."
   ],
   "18ff32c55816da4a": "Conecta este dispositivo a internet. Mirt se vuelve a conectar solo.",
   "5a88d1657926c1b4": "Espera un momento. Mirt lo reintenta solo.",
@@ -2660,8 +2660,8 @@
     ["host"],
     ", abre Ajustes > Compartir y acceso y aprueba este dispositivo."
   ],
-  "f3e316ff9ac84c8f": [
-    "O ejecuta `t3 auth connect-device approve ",
+  "068ed02b5cb245e5": [
+    "O ejecuta `mirt auth connect-device approve ",
     ["code"],
     "` en ",
     ["host"],
@@ -3316,20 +3316,20 @@
   "bc5b3e98befaf0e5": ["El entorno ", ["environmentId"], " está sin conexión."],
   "a73d2c3ed489108b": ["El entorno ", ["environmentId"], " está bloqueado."],
   "c1600e511e771dce": ["El entorno ", ["environmentId"], " no está conectado."],
-  "90164b8a5bf68c9f": [
-    "No se pudo confirmar que el servidor se reanudara en t3@",
+  "53b9e05ee1725112": [
+    "Could not confirm that the server resumed on mirt@",
     ["version"],
-    ". Vuelve a conectar para comprobar el resultado de la actualización."
+    ". Reconnect to check the update outcome."
   ],
-  "0c081aa150cccda2": [
-    "La actualización a t3@",
+  "1a11b35c048a55ed": [
+    "The mirt@",
     ["version"],
-    " terminó antes de que el servidor aceptara el reinicio."
+    " update ended before the server accepted the restart."
   ],
   "a21dc78925a16ea3": "La app de escritorio se reanudó sin instalar la actualización preparada.",
-  "a39fc2719a7760d6": ["La actualización a t3@", ["version"], " se aplicó."],
-  "94a4108f41bb9fa7": ["La actualización a t3@", ["version"], " se revirtió."],
-  "b0e78051d0f50f7d": ["La actualización a t3@", ["version"], " falló."],
+  "268964e16a9a31e2": ["The mirt@", ["version"], " update committed."],
+  "c400ff2fdb495a70": ["The mirt@", ["version"], " update rolled-back."],
+  "332647600bd32fbf": ["The mirt@", ["version"], " update failed."],
   "271334d88b8554f9": "Falló la actualización del servidor.",
   "65a0c52354e19a48": [
     "Esta compilación ",
@@ -7041,10 +7041,10 @@
   "85a52700c61c0ced": "Dirección",
   "0c883e0c85fa0dc2": "Código",
   "1beaf4a85c14844b": "Código de emparejamiento",
-  "063bcb497a48e505": [
+  "1e5e802b130d5a92": [
     "Crea un código de emparejamiento en ",
     ["environment"],
-    ", en sus Ajustes → Compartir y acceso o con `t3 auth pairing create`, e introdúcelo aquí."
+    ", en sus Ajustes → Compartir y acceso o con `mirt auth pairing create`, e introdúcelo aquí."
   ],
   "db241d2806290873": "Para máquinas de tu red local o tailnet. La máquina conserva sus propias credenciales de proveedores.",
   "7faad0b047fe4aa9": "Escanear código QR",

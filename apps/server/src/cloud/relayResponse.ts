@@ -64,7 +64,7 @@ function recoveryHint(error: RelayProtectedError): string {
     case "RelayEnvironmentLinkLimitExceededError":
       return "Unlink an unused environment in Mirt Connect, then restart Mirt on this machine.";
     case "RelayAuthInvalidError":
-      return "Run `t3 connect login` to check this machine's authorization. If the stored credential was revoked, sign out with `t3 connect logout`, then run `t3 connect` again. Restart Mirt after signing in.";
+      return "Run `mirt connect login` to check this machine's authorization. If the stored credential was revoked, sign out with `mirt connect logout`, then run `mirt connect` again. Restart Mirt after signing in.";
     case "RelayEnvironmentLinkProofInvalidError":
       if (error.reason === "environment_key_mismatch") {
         return "Mirt Connect already has this environment linked with a different key. Unlink it in Mirt Connect, then restart Mirt on this machine.";

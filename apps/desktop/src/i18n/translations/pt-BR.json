@@ -35,25 +35,25 @@
   "694563e35b9b3071": "O Mirt vai usar o backend do Windows nesta execução e tentar o WSL de novo na próxima vez que o app iniciar.",
   "1d2cdba7f33a334f": "O backend do WSL não pôde iniciar",
   "4588cce93ea2fd8d": "Usando o backend do Windows para que o Mirt possa abrir. Reative o backend do WSL em Configurações > Compartilhamento e acesso quando a distro do WSL for corrigida.",
-  "35b4f69439d3ec6a": "Outro servidor do Mirt, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `t3 update`. Se o inicializador mais antigo não conseguir atualizar, execute `t3 service uninstall` e, se quiser, reinstale com `t3 service install` a partir de uma CLI atual. Use `npx t3@latest` se o `t3` estiver ausente ou desatualizado e passe `--base-dir` com o Mirt home do serviço em cada comando. Depois, reabra o Mirt. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução.",
-  "2e38be0b5344f993": [
+  "aaa424b65a7bb01b": "Outro servidor do Mirt, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `mirt update`. Se o inicializador mais antigo não conseguir atualizar, execute `mirt service uninstall` e, se quiser, reinstale com `mirt service install` a partir de uma CLI atual. Use `npx mirt@latest` se o `mirt` estiver ausente ou desatualizado e passe `--base-dir` com o Mirt home do serviço em cada comando. Depois, reabra o Mirt. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução.",
+  "d71700733d381567": [
     "O serviço em segundo plano do Mirt está usando este Mirt home (PID ",
     ["pid"],
     ", porta ",
     ["port"],
     ", versão ",
     ["version"],
-    "). Pare-o com `t3 service uninstall`, passando `--base-dir` com este Mirt home, e reabra o Mirt. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
+    "). Pare-o com `mirt service uninstall`, passando `--base-dir` com este Mirt home, e reabra o Mirt. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
   ],
-  "7d48c5e647627e75": [
+  "125cc0d18f1a2e7e": [
     "O serviço em segundo plano do Mirt está usando este Mirt home (PID ",
     ["pid"],
     ", porta ",
     ["port"],
-    "). Pare-o com `t3 service uninstall`, passando `--base-dir` com este Mirt home, e reabra o Mirt. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
+    "). Pare-o com `mirt service uninstall`, passando `--base-dir` com este Mirt home, e reabra o Mirt. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
   ],
-  "93586074eea75b16": [
-    "Outro servidor do Mirt (por exemplo, `t3 serve` ou um iniciado por SSH) está usando este Mirt home (PID ",
+  "1e8335f9429bd878": [
+    "Outro servidor do Mirt (por exemplo, `mirt serve` ou um iniciado por SSH) está usando este Mirt home (PID ",
     ["pid"],
     ", porta ",
     ["port"],
@@ -61,8 +61,8 @@
     ["version"],
     "). Se um app do Mirt em outra máquina o iniciou por SSH, esse app o reinicia: remova ou desconecte esse ambiente SSH lá ou feche esse app. Depois, pare o servidor e reabra o Mirt. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
   ],
-  "94a4692ccc46db1c": [
-    "Outro servidor do Mirt (por exemplo, `t3 serve` ou um iniciado por SSH) está usando este Mirt home (PID ",
+  "b2dc62c17e7aab53": [
+    "Outro servidor do Mirt (por exemplo, `mirt serve` ou um iniciado por SSH) está usando este Mirt home (PID ",
     ["pid"],
     ", porta ",
     ["port"],

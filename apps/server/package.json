@@ -1,14 +1,14 @@
 {
-  "name": "t3",
+  "name": "mirt",
   "version": "0.1.13",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/pingdotgg/t3code",
+    "url": "https://github.com/LeVraiMattokDev/mirt-app",
     "directory": "apps/server"
   },
   "bin": {
-    "t3": "./dist/bin.mjs"
+    "mirt": "./dist/bin.mjs"
   },
   "files": [
     "dist"

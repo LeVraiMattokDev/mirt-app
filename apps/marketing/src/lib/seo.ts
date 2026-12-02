@@ -1,6 +1,6 @@
 import { ANDROID_PLAY_STORE_URL, GITHUB_REPOSITORY_URL, IOS_APP_STORE_URL } from "./site";
 
-export const SITE_ORIGIN = "https://t3.codes";
+export const SITE_ORIGIN = "https://github.com/LeVraiMattokDev/mirt-app";
 export const SITE_NAME = "Mirt";
 export const SITE_TAGLINE = "The open-source control plane for coding agents";
 

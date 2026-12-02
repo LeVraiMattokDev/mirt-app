@@ -21,9 +21,34 @@ interface Rule {
   readonly replacement: string;
   /** Only files whose repo-relative path matches. */
   readonly only?: RegExp;
+  /** Skip files whose repo-relative path matches. */
+  readonly except?: RegExp;
 }
 
 const MOBILE_PATHS = /^(apps\/mobile\/|infra\/relay\/|scripts\/(mobile|e2e\.config|scenarios\/))/;
+
+const REPOSITORY_URL = "https://github.com/LeVraiMattokDev/mirt-app";
+const REPOSITORY_RAW_URL = "https://raw.githubusercontent.com/LeVraiMattokDev/mirt-app/main";
+
+// Provenance links to upstream issues and PRs (evals), upstream's model manifest and forks of
+// third-party libraries stay as they are.
+const KEEP_UPSTREAM_REFERENCES =
+  /^(evals\/|packaging\/|patches\/|apps\/(mobile|web)\/deps\/|apps\/server\/src\/provider\/ModelManifest\.ts$|scripts\/lib\/linux-arm64-sea\.ts$)/;
+
+const INSTALL_IDENTITY_PATHS =
+  /^(apps\/desktop\/(scripts\/electron-launcher\.mjs|src\/(electron\/ElectronProtocol|app\/DesktopUserData|compileCache|snapShot\/(GnomeCaptureSetup|HyprlandSnapShot|KdeSnapShot))\.ts)|apps\/server\/src\/(cliCompileCache|serviceLauncher|cloud\/bootService)\.ts|packages\/shared\/src\/(codexAuthHandoff|promptLinks|managedPolicyFile)\.ts|apps\/mobile\/src\/features\/agent-awareness\/androidNotifications\.ts|scripts\/build-desktop-artifact\.ts)$/;
+
+const CLI_SUBCOMMANDS = [
+  "service", "workflow", "connect", "update", "up", "triage", "auth", "browser", "thread", "serve",
+  "pair", "doctor", "policy", "feedback", "theme", "install", "environment", "uninstall", "trace",
+  "status", "app", "project", "release", "session", "start", "issue",
+].join("|");
+
+const CLI_BINARY_PATHS =
+  /^apps\/(server\/src\/(cli\/(install|invocation|update)|binCli|serviceLauncher|cloud\/(pinnedRuntime|serviceLauncherClient))|desktop\/src\/app\/DesktopCli(Command|Shim))(\.test)?\.ts$/;
+
+const HOME_DIRECTORY_PATHS =
+  /^(apps\/(server\/(src\/(os-jank|cli\/browser|device\/(sshDeviceScript|SshDeviceHost))|scripts\/(migrate-dev-db|t3-sqlite-state))|desktop\/src\/(app\/DesktopStatePaths|wsl\/DesktopWslEnvironment))|packages\/ssh\/src\/tunnel|scripts\/(dev-runner|install\.ps1|npm-launcher\/t3\.mjs|seed-issue-21397\.py))/;
 
 // Order matters: specific ids before the generic product-name rules.
 const RULES: ReadonlyArray<Rule> = [
@@ -37,6 +62,17 @@ const RULES: ReadonlyArray<Rule> = [
   { pattern: /\bT3 Code\b/g, replacement: "Mirt" },
   { pattern: /\bT3 Connect\b/g, replacement: "Mirt Connect" },
   { pattern: /\bT3 (thread|threads|home|session|sessions|team|server|Desktop|Account)\b/g, replacement: "Mirt $1" },
+  // T3-operated hosts are not Mirt's. `.invalid` never resolves (RFC 6761), so these are inert placeholders.
+  { pattern: /https:\/\/(nightly\.|latest\.)?app\.t3\.codes/g, replacement: "https://$1app.mirt.invalid" },
+  { pattern: /(?<![A-Za-z0-9.-])((?:nightly\.|latest\.)?app)\.t3\.codes/g, replacement: "$1.mirt.invalid" },
+  { pattern: /https:\/\/relay\.t3\.codes/g, replacement: "https://relay.mirt.invalid" },
+  { pattern: /https:\/\/t3\.codes\/schema\//g, replacement: "https://mirt.invalid/schema/" },
+  { pattern: /https:\/\/t3\.codes\/install\.(sh|ps1)/g, replacement: `${REPOSITORY_RAW_URL}/scripts/install.$1` },
+  { pattern: /https:\/\/t3\.codes\/(?:download|mobile)\b/g, replacement: `${REPOSITORY_URL}/releases` },
+  { pattern: /https:\/\/t3\.codes(?=[\s"'`)<\]]|$)/g, replacement: REPOSITORY_URL },
+  { pattern: /\bpingdotgg\/t3code\b/g, replacement: "LeVraiMattokDev/mirt-app", except: KEEP_UPSTREAM_REFERENCES },
+  { pattern: /\bsnap-shot@t3\.codes\b/g, replacement: "snap-shot@mirt.invalid" },
+  { pattern: /\b([A-Za-z0-9._-]+)@t3\.codes\b/g, replacement: "$1@mirt.invalid", except: /^(SECURITY\.md|TRADEMARK\.md)$/ },
   { pattern: /\bT3 CODE\b/g, replacement: "MIRT" },
   // Bare "T3" is the product in prose and comments. "T3 Chat" and the T3-published forks are other
   // products, and the device-stream generator derives native class names from it.
@@ -45,6 +81,31 @@ const RULES: ReadonlyArray<Rule> = [
     replacement: "Mirt",
     only: /^(?!apps\/mobile\/scripts\/generate-device-stream\.mts$)/,
   },
+  // CLI: the `t3` binary becomes `mirt`.
+  { pattern: /\bnpx t3\b/g, replacement: "npx mirt" },
+  { pattern: /\bt3@(?=latest|nightly|\$\{|\d)/g, replacement: "mirt@" },
+  {
+    pattern: new RegExp(`\\bt3 (?=(?:${CLI_SUBCOMMANDS})\\b|--help|--version|\\./|<)`, "g"),
+    replacement: "mirt ",
+  },
+  { pattern: /`t3`/g, replacement: "`mirt`" },
+  {
+    pattern: /"t3(\.cmd|\.exe)?"/g,
+    replacement: '"mirt$1"',
+    only: CLI_BINARY_PATHS,
+  },
+  // Default data directory. Linked-worktree dev homes keep `.t3` (see packages/shared/src/devHome.ts).
+  {
+    pattern: /(homedir\(\)|HomeDirectory\)?|home|homeDirectory|\$HOME|~)(["',/ ]+)\.t3(?=["'/\s`)\]])/g,
+    replacement: "$1$2.mirt",
+    only: HOME_DIRECTORY_PATHS,
+  },
+  // Names that decide where state lives or which URL scheme the OS routes here must not collide
+  // with an installed T3 Code. Telemetry namespaces and message attributions keep their values.
+  { pattern: /(["'`])t3code(-dev|-v2|-preview)?(:?)\1/g, replacement: "$1mirt$2$3$1", only: INSTALL_IDENTITY_PATHS },
+  { pattern: /(?<=\/(?:etc|share\/doc))\/t3code\b/g, replacement: "/mirt" },
+  { pattern: /--t3code-dev-root/g, replacement: "--mirt-dev-root", only: /^apps\/desktop\/scripts\// },
+  { pattern: /t3code\.service\b/g, replacement: "mirt.service", only: /^apps\/server\/src\/cli\/update/ },
   { pattern: /\bt3code:\/\//g, replacement: "mirt://" },
   { pattern: /\bt3code-dev:\/\//g, replacement: "mirt-dev://" },
   { pattern: /\bt3-thread:\/\//g, replacement: "mirt-thread://" },
@@ -65,6 +126,7 @@ export function rebrandText(text: string, relativePath = "") {
   let result = text;
   for (const rule of RULES) {
     if (rule.only && !rule.only.test(relativePath)) continue;
+    if (rule.except?.test(relativePath)) continue;
     result = result.replace(rule.pattern, rule.replacement);
   }
   return result;

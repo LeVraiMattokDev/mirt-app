@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 
-export const ACCOUNT_EMAIL_REPLY_TO = "privacy@t3.tools";
+export const ACCOUNT_EMAIL_REPLY_TO = "privacy@mirt.invalid";
 
 export const accountEmailSender = (relayApiZoneName: string) => ({
   domain: `mail.${relayApiZoneName}`,
@@ -28,14 +28,14 @@ const deletionNoticeText = `Your Mirt account has been deleted.
 
 Our systems: we've deleted your Mirt Connect account, linked environments and tunnels, and registered phones and notification settings. Usage data and logs linked to your account, and our backups, are deleted within 30 days.
 
-Your devices: uninstalling Mirt doesn't remove its data from your computer. To remove your threads, projects and settings, uninstall the app and delete the .t3 folder in your home folder. On a phone, deleting the app removes its data.
+Your devices: uninstalling Mirt doesn't remove its data from your computer. To remove your threads, projects and settings, uninstall the app and delete the .mirt folder in your home folder. On a phone, deleting the app removes its data.
 
 Didn't delete your account, or have a question? Reply to this email or write to ${ACCOUNT_EMAIL_REPLY_TO}.
 
-T3 Tools, Inc. · https://t3.codes`;
+Mirt · https://github.com/LeVraiMattokDev/mirt-app`;
 
 // Hosted by the marketing site; email clients don't render SVG or inline images reliably.
-const BRAND_ICON_URL = "https://t3.codes/apple-touch-icon.png";
+const BRAND_ICON_URL = "https://mirt.invalid/apple-touch-icon.png";
 const SANS = "-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Helvetica,Arial,sans-serif";
 
 // Dark palette and outro-card styling from the launch-video kit (apps/web dark theme).
@@ -95,10 +95,10 @@ const deletionNoticeHtml = `<!doctype html>
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #1d1d20;">
                   <tr>
                     <td style="padding:20px 0 0;font-size:13px;line-height:1.6;color:#8e8e93;">
-                      <a href="https://t3.codes" style="color:#8e8e93;text-decoration:none;"><img src="${BRAND_ICON_URL}" width="16" height="16" alt="" style="display:inline-block;width:16px;height:16px;border:0;border-radius:4px;vertical-align:-3px;margin-right:8px;" />T3 Tools Inc</a>
+                      <a href="https://github.com/LeVraiMattokDev/mirt-app" style="color:#8e8e93;text-decoration:none;"><img src="${BRAND_ICON_URL}" width="16" height="16" alt="" style="display:inline-block;width:16px;height:16px;border:0;border-radius:4px;vertical-align:-3px;margin-right:8px;" />T3 Tools Inc</a>
                     </td>
                     <td align="right" style="padding:20px 0 0;font-size:13px;line-height:1.6;white-space:nowrap;">
-                      <a href="https://t3.codes/privacy-policy" style="color:#8e8e93;text-decoration:none;">Privacy</a><span style="color:#3f3f46;">&nbsp;&nbsp;&middot;&nbsp;&nbsp;</span><a href="https://t3.codes/terms-of-service" style="color:#8e8e93;text-decoration:none;">Terms</a>
+                      <a href="https://github.com/LeVraiMattokDev/mirt-app/blob/main/docs/user/telemetry.md" style="color:#8e8e93;text-decoration:none;">Privacy</a><span style="color:#3f3f46;">&nbsp;&nbsp;&middot;&nbsp;&nbsp;</span><a href="https://github.com/LeVraiMattokDev/mirt-app/blob/main/LICENSE" style="color:#8e8e93;text-decoration:none;">Terms</a>
                     </td>
                   </tr>
                   <tr>

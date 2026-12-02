@@ -24,7 +24,7 @@ describe("shouldHandleAppLink", () => {
     "mirt-dev://threads/env-1/thread-1/files/packages/expo-development-client.ts",
     "mirt://pair?pairingUrl=x",
     "mirt-dev://settings/usage?tab=limits",
-    "https://app.t3.codes/threads/env/thread?prompt=Fix%20expo-development-client%20and%20t3code://expo-sharing",
+    "https://app.mirt.invalid/threads/env/thread?prompt=Fix%20expo-development-client%20and%20t3code://expo-sharing",
   ])("handles path-bearing URL %s", (url) => {
     expect(shouldHandleAppLink(url, true)).toBe(true);
   });
