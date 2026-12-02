@@ -10,6 +10,18 @@ import { MirtCore } from '../src/app.js';
 import type { ContextBundle, ContextLimits } from '../src/context/bundle.js';
 import type { Project, Session, Task } from '../src/core/types.js';
 import type { MirtEvent } from '../src/events/types.js';
+import { buildOpenApi } from '../src/api/openapi.js';
+import {
+  AgentInfoSchema,
+  ContextResponseSchema,
+  EventPageSchema,
+  FileSummarySchema,
+  MemoryEntrySchema,
+  MirtEventSchema,
+  ProjectSchema,
+  SessionSchema,
+  TaskSchema,
+} from '../src/api/resources.js';
 import { FAKE_CLAUDE, tmpDir, waitFor } from './helpers.js';
 
 const TOKEN = 'test-token-0123456789abcdef0123456789abcdef';
@@ -355,5 +367,81 @@ describe('HTTP API (integration)', () => {
     h.core.bus.subscribe((e) => seen.push(e));
     expect((await h.api('DELETE', `/v1/sessions/${session.id}`)).status).toBe(204);
     expect(seen.map((e) => [e.type, e.sessionId])).toEqual([['session.deleted', session.id]]);
+  });
+
+  // ---------------------------------------------------------------- contract (OpenAPI / JSON Schema)
+
+  it('serves its OpenAPI description behind auth', async () => {
+    const h = await start();
+    expect((await fetch(`${h.base}/v1/openapi.json`)).status).toBe(401);
+    const res = await h.api('GET', '/v1/openapi.json');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual(buildOpenApi());
+  });
+
+  it('returns responses and events that match the documented schemas', async () => {
+    const h = await start();
+    const project = ProjectSchema.parse((await h.api('POST', '/v1/projects', { name: 'Demo', rootPath: h.workspace })).body);
+    const session = SessionSchema.parse((await h.api('POST', `/v1/projects/${project.id}/sessions`, { title: 'S' })).body);
+    const stream = subscribe(h, `projectId=${project.id}`);
+    await stream.ready;
+
+    MemoryEntrySchema.parse((await h.api('POST', `/v1/projects/${project.id}/memory`, { kind: 'fact', content: 'x', tags: ['t'] })).body);
+    const t1 = TaskSchema.parse(
+      (await h.api('POST', `/v1/sessions/${session.id}/tasks`, { prompt: `a [mock:file=${join(h.workspace, 'a.ts')}]`, agentId: 'mock' })).body,
+    );
+    await h.core.dispatcher.waitForIdle();
+    const t2 = TaskSchema.parse(
+      (await h.api('POST', `/v1/sessions/${session.id}/tasks`, { prompt: 'b', agentId: 'claude-code', model: 'sonnet' })).body,
+    );
+    const t3 = TaskSchema.parse((await h.api('POST', `/v1/sessions/${session.id}/tasks`, { prompt: '[mock:fail]', agentId: 'mock' })).body);
+    await h.core.dispatcher.waitForIdle();
+    await h.api('PATCH', `/v1/sessions/${session.id}`, { title: 'Renamed' });
+
+    for (const a of (await h.api('GET', '/v1/agents')).body.agents) AgentInfoSchema.parse(a);
+    for (const t of (await h.api('GET', `/v1/sessions/${session.id}/tasks`)).body.tasks) TaskSchema.parse(t);
+    for (const f of (await h.api('GET', `/v1/projects/${project.id}/files`)).body.files) FileSummarySchema.parse(f);
+    for (const id of [t1.id, t2.id, t3.id]) {
+      ContextResponseSchema.parse((await h.api('GET', `/v1/tasks/${id}/context`)).body);
+      EventPageSchema.parse((await h.api('GET', `/v1/tasks/${id}/events`)).body);
+    }
+    ContextResponseSchema.parse((await h.api('GET', `/v1/sessions/${session.id}/context?agentId=mock`)).body);
+    const page = EventPageSchema.parse((await h.api('GET', `/v1/sessions/${session.id}/events`)).body);
+    const types = new Set(page.events.map((e) => e.type));
+    for (const t of ['task.status', 'agent.status', 'agent.message', 'agent.tool_call', 'agent.tool_result', 'agent.file_change', 'agent.error', 'agent.done']) {
+      expect(types, t).toContain(t);
+    }
+
+    await waitFor(() => stream.events.some((e) => e.type === 'session.updated'), 2_000, 'notification');
+    await stream.close();
+    for (const e of stream.events) MirtEventSchema.parse(e);
+    expect(stream.events.some((e) => e.type === 'memory.changed')).toBe(true);
+  });
+
+  it('paginates event lists with nextAfter / hasMore', async () => {
+    const h = await start();
+    const project = (await h.api<Project>('POST', '/v1/projects', { name: 'Demo', rootPath: h.workspace })).body;
+    const session = (await h.api<Session>('POST', `/v1/projects/${project.id}/sessions`, {})).body;
+    await h.api('POST', `/v1/sessions/${session.id}/tasks`, { prompt: 'one', agentId: 'mock' });
+    await h.api('POST', `/v1/sessions/${session.id}/tasks`, { prompt: 'two', agentId: 'mock' });
+    await h.core.dispatcher.waitForIdle();
+    const all = (await h.api('GET', `/v1/sessions/${session.id}/events`)).body;
+    expect(all.hasMore).toBe(false);
+    expect(all.nextAfter).toBe(all.events.at(-1).seq);
+
+    const walked: number[] = [];
+    let after: number | null = 0;
+    for (let i = 0; i < 50 && after !== null; i++) {
+      const page: { events: MirtEvent[]; nextAfter: number | null; hasMore: boolean } = (
+        await h.api('GET', `/v1/sessions/${session.id}/events?after=${after}&limit=3`)
+      ).body;
+      expect(page.events.length).toBeLessThanOrEqual(3);
+      walked.push(...page.events.map((e: MirtEvent) => e.seq!));
+      after = page.hasMore ? page.nextAfter : null;
+    }
+    expect(walked).toEqual(all.events.map((e: MirtEvent) => e.seq));
+    const empty = (await h.api('GET', `/v1/sessions/${session.id}/events?after=${all.nextAfter}`)).body;
+    expect(empty).toEqual({ events: [], nextAfter: null, hasMore: false });
+    expect((await h.api('GET', `/v1/sessions/${session.id}/events?limit=10001`)).status).toBe(400);
   });
 });

@@ -2,6 +2,7 @@ import { stat } from 'node:fs/promises';
 import { buildContextBundle, renderContextBundle, type ContextBundle } from '../context/bundle.js';
 import { ConflictError } from '../core/util.js';
 import type { MirtEvent } from '../events/types.js';
+import { buildOpenApi } from './openapi.js';
 import { HttpError, Reply, type RequestContext, type Route } from './types.js';
 import {
   ContextPreviewQuery,
@@ -32,6 +33,20 @@ function assertNoActiveTasks(ctx: RequestContext, sessionIds: string[], what: st
     }
   }
 }
+
+/** One page of persisted events, ordered by seq. `nextAfter` is the cursor for the next page. */
+function eventPage(
+  ctx: RequestContext,
+  scope: { sessionId?: string; taskId?: string },
+  query: { after?: number | undefined; limit?: number | undefined },
+) {
+  const limit = query.limit ?? DEFAULT_EVENT_PAGE;
+  const rows = ctx.core.store.listEvents({ ...scope, afterSeq: query.after, limit: limit + 1 });
+  const events = rows.slice(0, limit);
+  return { events, nextAfter: events.at(-1)?.seq ?? null, hasMore: rows.length > limit };
+}
+
+const DEFAULT_EVENT_PAGE = 1000;
 
 function contextResponse(bundle: ContextBundle) {
   return { bundle, rendered: renderContextBundle(bundle) };
@@ -85,6 +100,9 @@ function streamEvents(ctx: RequestContext): undefined {
 export function buildRoutes(): Route[] {
   return [
     // ------------------------------------------------------------ agents
+    // ------------------------------------------------------------ meta
+    { method: 'GET', path: '/v1/openapi.json', handler: () => buildOpenApi() },
+
     { method: 'GET', path: '/v1/agents', handler: async ({ core }) => ({ agents: await core.registry.list() }) },
 
     // ------------------------------------------------------------ projects
@@ -172,9 +190,7 @@ export function buildRoutes(): Route[] {
       handler: (ctx) => {
         ctx.core.store.getSession(ctx.params.sessionId!);
         const query = EventsQuery.parse(q(ctx));
-        return {
-          events: ctx.core.store.listEvents({ sessionId: ctx.params.sessionId!, afterSeq: query.after, limit: query.limit }),
-        };
+        return eventPage(ctx, { sessionId: ctx.params.sessionId! }, query);
       },
     },
     {
@@ -232,7 +248,7 @@ export function buildRoutes(): Route[] {
       handler: (ctx) => {
         ctx.core.store.getTask(ctx.params.taskId!);
         const query = EventsQuery.parse(q(ctx));
-        return { events: ctx.core.store.listEvents({ taskId: ctx.params.taskId!, afterSeq: query.after, limit: query.limit }) };
+        return eventPage(ctx, { taskId: ctx.params.taskId! }, query);
       },
     },
 

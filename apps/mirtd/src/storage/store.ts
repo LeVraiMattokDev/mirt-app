@@ -373,7 +373,8 @@ export class Store {
     if (q.projectId) (where.push('project_id = ?'), params.push(q.projectId));
     if (q.sessionId) (where.push('session_id = ?'), params.push(q.sessionId));
     if (q.taskId) (where.push('task_id = ?'), params.push(q.taskId));
-    const limit = Math.min(Math.max(Math.floor(q.limit ?? 1000), 1), 10_000);
+    // Internal safety cap; the API validates its own page size (≤ 10000) and asks for one extra row.
+    const limit = Math.min(Math.max(Math.floor(q.limit ?? 1000), 1), 100_000);
     return this.all(`SELECT * FROM events WHERE ${where.join(' AND ')} ORDER BY seq LIMIT ?`, ...params, limit).map(
       toEvent,
     );
