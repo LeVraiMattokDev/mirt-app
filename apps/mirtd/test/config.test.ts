@@ -25,4 +25,10 @@ describe('config', () => {
     expect(ensureToken(home, {}).token).toBe(first.token);
     expect(ensureToken(home, { MIRT_TOKEN: 'from-env' })).toEqual({ token: 'from-env', path: null });
   });
+
+  it('creates a private data dir even when the token comes from MIRT_TOKEN', () => {
+    const home = join(tmpDir(), 'fresh-home');
+    ensureToken(home, { MIRT_TOKEN: 'from-env' });
+    if (process.platform !== 'win32') expect(statSync(home).mode & 0o777).toBe(0o700);
+  });
 });

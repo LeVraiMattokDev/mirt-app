@@ -28,10 +28,10 @@ describe('ClaudeStreamParser', () => {
         name: 'Edit',
         input: { file_path: '/work/demo/src/config.ts', old_string: '1', new_string: '2' },
       },
-      { type: 'file_change', path: '/work/demo/src/config.ts', action: 'edit' },
       { type: 'tool_result', callId: 'toolu_02', output: 'The file has been updated.', isError: false },
+      { type: 'file_change', path: '/work/demo/src/config.ts', action: 'edit' },
       { type: 'tool_call', callId: 'toolu_03', name: 'Write', input: { file_path: '/work/demo/NOTES.md', content: 'hi' } },
-      { type: 'file_change', path: '/work/demo/NOTES.md', action: 'write' },
+      // the Write was denied: no file_change is recorded for NOTES.md
       { type: 'tool_result', callId: 'toolu_03', output: 'permission denied', isError: true },
       { type: 'message', role: 'assistant', text: 'Port bumped to 2.' },
       {

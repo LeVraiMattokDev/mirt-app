@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MockAdapter } from '../src/agents/mock.js';
 import { AgentRegistry } from '../src/agents/registry.js';
 import { stubAdapters } from '../src/agents/stubs.js';
+import type { AgentEvent } from '../src/agents/types.js';
 import type { ContextBundle } from '../src/context/bundle.js';
 import { Dispatcher, DispatchError } from '../src/dispatch/dispatcher.js';
 import { EventBus } from '../src/events/bus.js';
@@ -144,5 +145,38 @@ describe('Dispatcher', () => {
     await dispatcher.stop();
     expect(store.getTask(t.id).status).toBe('cancelled');
     expect(() => dispatcher.enqueue({ sessionId: session.id, prompt: 'x', agentId: 'mock-a' })).toThrow(/stopped/);
+  });
+
+  it('fails a task whose agent reports done with isError', async () => {
+    const store = new Store(':memory:');
+    const errorDone = {
+      id: 'err-done',
+      displayName: 'x',
+      capabilities: new MockAdapter().capabilities,
+      detect: async () => ({ available: true }),
+      async *run(): AsyncGenerator<AgentEvent> {
+        yield { type: 'done', result: 'model refused', isError: true };
+      },
+    };
+    const dispatcher = new Dispatcher(store, new EventBus(), new AgentRegistry([errorDone]));
+    const project = store.createProject({ name: 'P', rootPath: '/tmp' });
+    const session = store.createSession(project.id, 'S');
+    dispatcher.start();
+    const t = dispatcher.enqueue({ sessionId: session.id, prompt: 'x', agentId: 'err-done' });
+    await dispatcher.waitForIdle();
+    expect(store.getTask(t.id)).toMatchObject({ status: 'failed', error: 'model refused' });
+  });
+
+  it('registers a task as running before announcing it, so listeners can cancel it immediately', async () => {
+    const { store, bus, dispatcher, session } = setup();
+    dispatcher.start();
+    const cancels: Promise<unknown>[] = [];
+    bus.subscribe((e) => {
+      if (e.type === 'task.status' && e.data.status === 'running') cancels.push(dispatcher.cancel(e.taskId!));
+    });
+    const t = dispatcher.enqueue({ sessionId: session.id, prompt: '[mock:delay=10000]', agentId: 'mock-a' });
+    await Promise.all(cancels);
+    await dispatcher.waitForIdle();
+    expect(store.getTask(t.id).status).toBe('cancelled');
   });
 });

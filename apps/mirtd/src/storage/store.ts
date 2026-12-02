@@ -95,6 +95,7 @@ export interface CreateTaskInput {
   model?: string | null | undefined;
 }
 
+/** Fields left `undefined` are not changed; pass `null` to clear a nullable field. */
 export type TaskPatch = Partial<
   Pick<Task, 'status' | 'result' | 'error' | 'agentSessionId' | 'startedAt' | 'finishedAt'>
 >;
@@ -324,7 +325,7 @@ export class Store {
       finishedAt: 'finished_at',
     };
     for (const [key, col] of Object.entries(map) as [keyof TaskPatch, string][]) {
-      if (key in patch) {
+      if (patch[key] !== undefined) {
         cols.push(`${col} = ?`);
         vals.push((patch[key] ?? null) as SQLInputValue);
       }
@@ -372,8 +373,8 @@ export class Store {
     if (q.projectId) (where.push('project_id = ?'), params.push(q.projectId));
     if (q.sessionId) (where.push('session_id = ?'), params.push(q.sessionId));
     if (q.taskId) (where.push('task_id = ?'), params.push(q.taskId));
-    const limit = Math.min(Math.max(q.limit ?? 1000, 1), 10_000);
-    return this.all(`SELECT * FROM events WHERE ${where.join(' AND ')} ORDER BY seq LIMIT ${limit}`, ...params).map(
+    const limit = Math.min(Math.max(Math.floor(q.limit ?? 1000), 1), 10_000);
+    return this.all(`SELECT * FROM events WHERE ${where.join(' AND ')} ORDER BY seq LIMIT ?`, ...params, limit).map(
       toEvent,
     );
   }

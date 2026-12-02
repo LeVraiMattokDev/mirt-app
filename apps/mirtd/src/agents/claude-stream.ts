@@ -10,6 +10,7 @@ import type { AgentEvent } from './types.js';
  *   {"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":…,"content":…,"is_error":bool}]}}
  *   {"type":"result","subtype":"success"|"error_*","is_error":bool,"result":…,"total_cost_usd":…,"usage":{…}}
  * Unknown types are ignored (forward compatible); malformed lines become non-fatal errors.
+ * `file_change` is emitted after the tool's successful `tool_result`, never for failed or denied edits.
  */
 
 const FILE_TOOLS: Record<string, FileAction> = {
@@ -36,6 +37,8 @@ export class ClaudeStreamParser {
   /** Set once the stream has produced its terminal `result` message. */
   finished = false;
   sessionId: string | null = null;
+  /** File changes announced by a tool call, recorded only once its tool_result succeeds. */
+  private readonly pendingFileChanges = new Map<string, Extract<AgentEvent, { type: 'file_change' }>>();
 
   push(line: string): AgentEvent[] {
     let msg: unknown;
@@ -90,7 +93,7 @@ export class ClaudeStreamParser {
         const action = FILE_TOOLS[name];
         const input = isObj(block.input) ? block.input : {};
         const path = input.file_path ?? input.notebook_path;
-        if (action && typeof path === 'string') out.push({ type: 'file_change', path, action });
+        if (action && typeof path === 'string') this.pendingFileChanges.set(callId, { type: 'file_change', path, action });
       }
       // `thinking` / `redacted_thinking` blocks are intentionally not surfaced.
     }
@@ -103,12 +106,12 @@ export class ClaudeStreamParser {
     const out: AgentEvent[] = [];
     for (const block of content) {
       if (isObj(block) && block.type === 'tool_result') {
-        out.push({
-          type: 'tool_result',
-          callId: String(block.tool_use_id ?? ''),
-          output: toolResultText(block.content),
-          isError: block.is_error === true,
-        });
+        const callId = String(block.tool_use_id ?? '');
+        const isError = block.is_error === true;
+        out.push({ type: 'tool_result', callId, output: toolResultText(block.content), isError });
+        const change = this.pendingFileChanges.get(callId);
+        this.pendingFileChanges.delete(callId);
+        if (change && !isError) out.push(change);
       }
     }
     return out;

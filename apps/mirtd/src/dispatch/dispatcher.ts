@@ -125,9 +125,12 @@ export class Dispatcher {
   private launch(queued: Task): void {
     const controller = new AbortController();
     const task = this.store.updateTask(queued.id, { status: 'running', startedAt: nowIso() });
-    this.emit(task, 'task.status', this.statusData(task));
+    // Register before emitting, so a listener reacting to `running` (e.g. cancel) finds it.
     const entry: RunningTask = { sessionId: task.sessionId, controller, done: Promise.resolve() };
     this.running.set(task.id, entry);
+    this.emit(task, 'task.status', this.statusData(task));
+    // `execute` only settles once the adapter's iterator has fully returned, which for CLI adapters
+    // means the agent process (tree) has exited; only then is the session slot released.
     entry.done = this.execute(task, controller.signal).finally(() => {
       this.running.delete(task.id);
       this.schedule();
@@ -168,6 +171,10 @@ export class Dispatcher {
           break;
         }
         if (ev.type === 'done') {
+          if (ev.isError) {
+            fatal = ev.result ?? 'agent reported an error';
+            break;
+          }
           gotDone = true;
           result = ev.result ?? lastAssistantText;
           break;

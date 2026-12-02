@@ -50,6 +50,9 @@ describe('Store', () => {
     store.setTaskContext(t1.id, { version: 1, hello: 'world' });
     expect(store.getTaskContext(t1.id)).toEqual({ version: 1, hello: 'world' });
     expect(store.getTaskContext(t2.id)).toBeNull();
+    // undefined fields are left untouched; null clears
+    expect(store.updateTask(t1.id, { result: undefined, error: 'e' })).toMatchObject({ result: 'ok', error: 'e' });
+    expect(store.updateTask(t1.id, { error: null }).error).toBeNull();
   });
 
   it('appends events with increasing seq and filters by scope and cursor', () => {

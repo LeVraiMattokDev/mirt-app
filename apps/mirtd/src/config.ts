@@ -58,13 +58,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): MirtConfig {
  * `<home>/token` with mode 0600. `MIRT_TOKEN` overrides the file (useful for tests/CI).
  */
 export function ensureToken(home: string, env: NodeJS.ProcessEnv = process.env): { token: string; path: string | null } {
+  // The data dir also holds the database: keep it private even when the token comes from the env.
+  mkdirSync(home, { recursive: true, mode: 0o700 });
   if (env.MIRT_TOKEN) return { token: env.MIRT_TOKEN, path: null };
   const path = join(home, 'token');
   if (existsSync(path)) {
     const token = readFileSync(path, 'utf8').trim();
     if (token.length >= 32) return { token, path };
   }
-  mkdirSync(home, { recursive: true, mode: 0o700 });
   const token = randomBytes(32).toString('base64url');
   writeFileSync(path, `${token}\n`, { mode: 0o600 });
   chmodSync(path, 0o600);
