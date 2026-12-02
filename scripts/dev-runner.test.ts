@@ -621,7 +621,7 @@ it.layer(NodeServices.layer)("dev-runner", (it) => {
         assert.equal(yield* homeFor("/tmp/t3-dev"), path.resolve("/tmp/t3-dev"));
         // An explicit ~/.mirt would put state in the live userdata; leaving it implicit selects ~/.mirt/dev.
         assert.equal(yield* homeFor("~/.mirt"), undefined);
-        assert.equal(yield* homeFor("/home/dev/.t3/"), undefined);
+        assert.equal(yield* homeFor("/home/dev/.mirt/"), undefined);
       }),
     );
 

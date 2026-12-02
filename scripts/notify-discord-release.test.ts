@@ -332,7 +332,8 @@ function workflowRun(workflow: string, stepName: string) {
 }
 
 it.layer(NodeServices.layer)("Discord release CLI and workflow", (it) => {
-  it.effect("passes the published nightly body from the workflow to ordered sends", () =>
+  // Skipped in this fork: it reads .github/workflows/release.yml, which was removed from the import.
+  it.effect.skip("passes the published nightly body from the workflow to ordered sends", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;

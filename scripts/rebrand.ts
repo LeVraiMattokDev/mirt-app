@@ -97,6 +97,19 @@ const RULES: ReadonlyArray<Rule> = [
     replacement: SHORTENED_MESSAGE_REPLACEMENT,
     only: /^apps\/web\/src\/components\/settings\/LabsSettingsPanel\.tsx$/,
   },
+  // Installers and the npm launcher name the executable and the home directory. Archive stems
+  // (`t3-<version>-<platform>`) keep their name; see docs/FORK.md.
+  {
+    pattern: /\bt3\b(?!-\$)/g,
+    replacement: "mirt",
+    only: /^scripts\/(install\.(sh|ps1)|npm-launcher\/mirt\.mjs)$/,
+  },
+  // The same names after a printf escape or format directive, where there is no word boundary.
+  {
+    pattern: /(?<=\\n|%s|\\x1b\[2K)t3\b(?!-\$)/g,
+    replacement: "mirt",
+    only: /^scripts\/(install\.(sh|ps1)|npm-launcher\/mirt\.mjs)$/,
+  },
   // CLI: the `t3` binary becomes `mirt`.
   { pattern: /\bnpx t3\b/g, replacement: "npx mirt" },
   { pattern: /\bt3@(?=latest|nightly|\$\{|\d)/g, replacement: "mirt@" },
