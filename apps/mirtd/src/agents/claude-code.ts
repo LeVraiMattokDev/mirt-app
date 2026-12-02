@@ -11,6 +11,8 @@ export interface ClaudeCodeAdapterOptions {
   extraArgs?: string[] | undefined;
   env?: NodeJS.ProcessEnv | undefined;
   killGraceMs?: number | undefined;
+  /** How long the CLI may take to exit by itself after its final result. */
+  exitGraceMs?: number | undefined;
 }
 
 /**
@@ -49,7 +51,8 @@ export class ClaudeCodeAdapter implements AgentAdapter {
 
   buildArgs(input: Pick<AgentRunInput, 'model'>): string[] {
     const args = ['-p', '--output-format', 'stream-json', '--verbose'];
-    if (input.model) args.push('--model', input.model);
+    // `--model=<value>` so a value can never be parsed as a separate flag.
+    if (input.model) args.push(`--model=${input.model}`);
     if (this.opts.permissionMode) args.push('--permission-mode', this.opts.permissionMode);
     if (this.opts.extraArgs) args.push(...this.opts.extraArgs);
     return args;
@@ -58,6 +61,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
   async *run(input: AgentRunInput, signal: AbortSignal): AsyncGenerator<AgentEvent> {
     const path = await findExecutable(this.binary);
     if (!path) throw new Error(`Claude Code CLI not available: \`${this.binary}\` not found on PATH`);
+    if (signal.aborted) return; // cancelled while we were looking up the binary: never spawn
 
     const parser = new ClaudeStreamParser();
     let sawTerminal = false;
@@ -70,6 +74,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       stdin: input.renderedPrompt,
       signal,
       killGraceMs: this.opts.killGraceMs,
+      exitGraceMs: this.opts.exitGraceMs,
     })) {
       if (ev.kind === 'line') {
         for (const out of parser.push(ev.line)) {

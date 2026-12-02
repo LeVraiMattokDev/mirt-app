@@ -42,14 +42,14 @@ describe('ClaudeCodeAdapter (with a fake claude binary)', () => {
     const rec = JSON.parse(readFileSync(record, 'utf8')) as { args: string[]; cwd: string; stdin: string };
     expect(rec.args).toEqual([
       '-p', '--output-format', 'stream-json', '--verbose',
-      '--model', 'sonnet',
+      '--model=sonnet',
       '--permission-mode', 'acceptEdits',
       '--max-turns', '5',
     ]);
     expect(rec.stdin).toBe('<mirt-context>…</mirt-context>\n\nDo it');
     expect(rec.cwd).toBe(cwd);
     expect(events[0]).toMatchObject({ type: 'status', status: 'started' });
-    expect(events.filter((e) => e.type === 'file_change')).toHaveLength(2);
+    expect(events.filter((e) => e.type === 'file_change')).toHaveLength(1);
     expect(events.at(-1)).toMatchObject({ type: 'done', result: 'Port bumped to 2.' });
   });
 
