@@ -1460,7 +1460,7 @@ export const ServerSettings = Schema.Struct({
   ),
   /** Holds an OS sleep inhibitor while any run is active; closing a laptop lid still sleeps it. */
   keepAwakeWhileAgentsWork: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
-  /** New T3 Connect device keys wait for approval from someone already trusted here. */
+  /** New Mirt Connect device keys wait for approval from someone already trusted here. */
   requireConnectDeviceApproval: Schema.Boolean.pipe(
     Schema.withDecodingDefault(Effect.succeed(false)),
   ),
@@ -1554,7 +1554,7 @@ export const ServerSettings = Schema.Struct({
    * and tasks on another machine; tasks already running there finish.
    */
   linkedEnvironmentsEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
-  /** Beta: durable workflows from the workflows folder of the T3 home. Off runs none of them. */
+  /** Beta: durable workflows from the workflows folder of the Mirt home. Off runs none of them. */
   workflowsEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   /** Skipped top-level runs kept per workflow; older ones are deleted. */
   workflowSkippedRunsKept: WorkflowSkippedRunsKept.pipe(
@@ -1681,7 +1681,7 @@ export const ServerSettings = Schema.Struct({
 
   /** Sent by the Usage tab with each summary request to this environment; edit in settings.json. Invalid values are ignored. */
   usageModelFilter: ForwardCompatibleOptional(UsageModelFilter),
-  /** MCP servers T3 adds to every provider session, keyed by server name. */
+  /** MCP servers Mirt adds to every provider session, keyed by server name. */
   mcpServers: McpServers.pipe(Schema.withDecodingDefault(Effect.succeed({}))),
   /** Skill names hidden from every agent on this environment. */
   disabledSkills: DisabledSkills.pipe(Schema.withDecodingDefault(Effect.succeed([]))),
@@ -2119,7 +2119,7 @@ export function requiredScopesForServerSettingsPatch(
       key === "usageLimitSources" ||
       key === "textGenerators" ||
       key === "secretProviders" ||
-      // A server is a command T3 runs for every agent, like a provider binary.
+      // A server is a command Mirt runs for every agent, like a provider binary.
       key === "mcpServers"
     ) {
       changesProviders = true;

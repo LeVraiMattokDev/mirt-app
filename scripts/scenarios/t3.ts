@@ -59,7 +59,7 @@ export interface T3Thread {
   readonly threadId: string;
 }
 
-export interface T3 extends T3State {
+export interface Mirt extends T3State {
   /** Registers a project created through the UI for deletion during fixture teardown. */
   readonly trackProject: (id: string) => void;
   /**
@@ -328,7 +328,7 @@ export const rpcClient = Effect.fn("scenario.rpcClient")(function* (home: string
   return yield* RpcClient.make(WsRpcGroup).pipe(Effect.provideContext(protocol));
 });
 
-export const test = base.extend<{ t3: T3 }>({
+export const test = base.extend<{ t3: Mirt }>({
   t3: async ({ app, browser }, use) => {
     const { state, cleanup, trackProject } = makeState(T3_HOME);
     await use({

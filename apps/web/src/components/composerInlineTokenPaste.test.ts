@@ -41,9 +41,9 @@ describe("importPastedComposerText", () => {
     expect(imported.map((fragment) => fragment.records)).toEqual([target.fragment!.records]);
   });
 
-  it("makes a chip of a v2 link pasted without T3's clipboard format", () => {
+  it("makes a chip of a v2 link pasted without Mirt's clipboard format", () => {
     const text = importPastedComposerText(
-      clipboard({ "text/plain": "[Login](t3-thread://v2/env-1/thread-1)" }),
+      clipboard({ "text/plain": "[Login](mirt-thread://v2/env-1/thread-1)" }),
       importAll([]),
     );
     expect(text).toBe(chip("Login"));
@@ -61,9 +61,9 @@ describe("importPastedComposerText", () => {
   });
 
   it("drops a leading BOM so a fenced link example stays literal and the link after it a chip", () => {
-    const fenced = "~~~\n<t3-thread://v2/env-1/thread-1>\n~~~";
+    const fenced = "~~~\n<mirt-thread://v2/env-1/thread-1>\n~~~";
     const text = importPastedComposerText(
-      clipboard({ "text/plain": `\uFEFF${fenced}\n<t3-thread://v2/env-1/thread-1>` }),
+      clipboard({ "text/plain": `\uFEFF${fenced}\n<mirt-thread://v2/env-1/thread-1>` }),
       importAll([]),
     );
     expect(text).toBe(`${fenced}\n${chip("Thread")}`);

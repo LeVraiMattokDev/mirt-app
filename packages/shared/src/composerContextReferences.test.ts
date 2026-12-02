@@ -684,7 +684,7 @@ describe("threadLinkContextReferences", () => {
     const pasted = threadLinkContextReferences(
       [
         "https://app.t3.codes/threads/env-1/t1",
-        "<t3-thread://v2/env-1/t2>",
+        "<mirt-thread://v2/env-1/t2>",
         "[Written](https://app.t3.codes/threads/env-2/t3)",
       ].join(" "),
       [],
@@ -752,13 +752,13 @@ describe("threadLinkContextReferences", () => {
 
   it.each(["\r", "\r\n", "\n"])("keeps fenced examples literal with %j line endings", (eol) => {
     for (const fence of ["~~~", "```"]) {
-      const text = [fence, "<t3-thread://v2/local/t>", fence].join(eol);
+      const text = [fence, "<mirt-thread://v2/local/t>", fence].join(eol);
       expect(threadLinkContextReferences(text, [], () => "Task")).toEqual({
         text,
         records: [],
       });
       const pasted = threadLinkContextReferences(
-        `${text}${eol}<t3-thread://v2/local/after>`,
+        `${text}${eol}<mirt-thread://v2/local/after>`,
         [],
         () => "Task",
       );
@@ -772,7 +772,7 @@ describe("threadLinkContextReferences", () => {
   it("keeps links it may not chip, v1 links, and links in code as written", () => {
     const text = [
       "https://app.t3.codes/threads/elsewhere/t1",
-      "[Old](t3-thread://v1/t2)",
+      "[Old](mirt-thread://v1/t2)",
       "`https://app.t3.codes/threads/env-1/t3`",
     ].join(" ");
     const pasted = threadLinkContextReferences(

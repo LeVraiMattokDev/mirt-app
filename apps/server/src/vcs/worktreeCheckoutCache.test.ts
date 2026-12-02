@@ -284,7 +284,7 @@ describe.skipIf(!symlinksSupported)("worktree checkout cache", () => {
       ]);
       const allowFile = ["-c", "protocol.file.allow=always"];
       sh(fixture.repo, [...allowFile, "submodule", "add", "-q", library, "lib"]);
-      // T3's own submodule step can't clone a local path, so the test checks it out like a setup script.
+      // Mirt's own submodule step can't clone a local path, so the test checks it out like a setup script.
       NodeFS.writeFileSync(
         NodePath.join(fixture.repo, "t3.json"),
         JSON.stringify({ worktreeSubmodules: "none" }),

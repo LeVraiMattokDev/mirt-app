@@ -32,7 +32,7 @@ The mobile app sends `expo-observe` telemetry to the relay (`/v1/mobile/observe`
 
   ```sh
   unzip <easBuildId>.zip
-  atos -arch arm64 -o T3Code.app.dSYM/Contents/Resources/DWARF/T3Code -l 0x100000000 \
+  atos -arch arm64 -o Mirt.app.dSYM/Contents/Resources/DWARF/T3Code -l 0x100000000 \
     $(printf '0x%x' $((0x100000000 + <offset>)))
   ```
 
