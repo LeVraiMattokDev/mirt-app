@@ -1,0 +1,21 @@
+Mirt
+====
+
+Mirt is an unofficial fork derived from T3 Code (https://github.com/pingdotgg/t3code).
+
+T3 Code is Copyright (c) 2026 T3 Tools Inc. and is licensed under the MIT License. The full
+license text is in the LICENSE file at the root of this repository and has not been modified.
+The original copyright and permission notice is kept in LICENSE and in the source file headers.
+
+Mirt is NOT affiliated with, endorsed by, or maintained by T3 Tools, Inc.
+
+"T3 Code", "T3", "T3 Connect", "T3 Tools" and the associated names, wordmarks, logos and icons are
+trademarks of T3 Tools Inc. They are not used by Mirt. The MIT License covers the source code only
+and grants no rights to those trademarks. See TRADEMARK.md for the upstream trademark policy.
+
+Mirt's own name, wordmark and icons are separate from T3 Code's artwork. Names of third-party
+products mentioned in the code and documentation (Claude, Codex, Cursor and others) belong to their
+respective owners and are used only to identify the tools Mirt can work with.
+
+Third-party software included in or bundled with Mirt is covered by its own licenses. See the
+third-party-licenses/ directory.

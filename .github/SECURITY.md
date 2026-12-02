@@ -1,8 +1,9 @@
 # Security policy
 
-Report security vulnerabilities affecting T3 Code or T3 Tools-operated infrastructure to
-[security@t3.codes](mailto:security@t3.codes). Please do not disclose them publicly until we have had
-a reasonable opportunity to investigate and remediate them.
+Report security vulnerabilities in Mirt through
+[private vulnerability reporting](https://github.com/LeVraiMattokDev/mirt-app/security/advisories/new)
+on this repository. Please do not disclose them publicly until there has been a reasonable
+opportunity to investigate and remediate them.
 
-See the [full security policy](https://t3.codes/security-policy) for reporting details, scope,
-and safe harbor terms for good-faith research.
+Mirt is an unofficial fork of T3 Code and is not affiliated with T3 Tools, Inc. Vulnerabilities in the
+upstream project itself should be reported to its maintainers, not here.

@@ -1,3 +1,8 @@
+> **Mirt fork note.** Mirt is an unofficial fork of T3 Code. The rest of this file is T3 Code's contribution guide,
+> kept unchanged so upstream merges stay clean; it describes the upstream project, its team and its review capacity.
+> For Mirt, open issues and pull requests on [LeVraiMattokDev/mirt-app](https://github.com/LeVraiMattokDev/mirt-app),
+> keep changes small and focused, and read [docs/FORK.md](./docs/FORK.md) first. Do not send Mirt changes to T3 Code.
+
 # Contributing
 
 T3 Code is a project built by and for the community of agentic devs pushing the absolute limits of
