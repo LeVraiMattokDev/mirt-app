@@ -30,7 +30,7 @@ export class DeviceError extends Schema.TaggedError<DeviceError>()("DeviceError"
 }) {}
 
 export const APP_ID = "app.mirt.mobile.dev";
-export const SCHEME = "t3code-dev";
+export const SCHEME = "mirt-dev";
 
 export interface ProbeState {
   readonly route: {

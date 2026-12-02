@@ -139,7 +139,14 @@ const RULES: ReadonlyArray<Rule> = [
   { pattern: /t3code\.service\b/g, replacement: "mirt.service", only: /^apps\/server\/src\/cli\/update/ },
   { pattern: /\bt3code:\/\//g, replacement: "mirt://" },
   { pattern: /\bt3code-dev:\/\//g, replacement: "mirt-dev://" },
+  { pattern: /\bt3code-preview:\/\//g, replacement: "mirt-preview://" },
+  // Schemes spelled as a protocol string or a protocol-matching regular expression.
+  { pattern: /(["'`])t3code(-dev|-preview)?:\1/g, replacement: "$1mirt$2:$1" },
+  { pattern: /\^t3code(?=\(\?:-\[a-z\]\+\)\?:\$)/g, replacement: "^mirt" },
+  { pattern: /(["'])t3code-dev\1/g, replacement: "$1mirt-dev$1", only: MOBILE_PATHS, except: /\.kt$/ },
   { pattern: /\bt3-thread:\/\//g, replacement: "mirt-thread://" },
+  // The scheme as a bare constant, or inside a regular expression where the slashes are escaped.
+  { pattern: /(?<![\w-])t3-thread(?=:\\\/|")/g, replacement: "mirt-thread" },
 ];
 
 const INCLUDED =
@@ -150,6 +157,8 @@ const EXCLUDED = [
   /^apps\/marketing\/src\/(pages\/index|layouts\/Layout)\.astro$/,
   // URL-parsing fixtures that spell hosts in several cases and must keep the real domain.
   /^apps\/web\/src\/markdown-clipboard(\.browser)?\.test\.ts$/,
+  // Fixtures that search, spell or match the old names on purpose.
+  /^packages\/shared\/src\/(paletteSearch|speech|t3McpToolPresentation)\.test\.ts$/,
   /^scripts\/rebrand\.ts$/,
   /^patches\//,
   /^third-party-licenses\//,

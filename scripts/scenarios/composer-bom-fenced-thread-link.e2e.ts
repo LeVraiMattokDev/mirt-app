@@ -34,7 +34,7 @@ test(
     }, linked.threadId);
     await composer.getByText("Plain text", { exact: true }).waitFor();
     await app.screenshot("pasted-bom-fence");
-    await expect(composer.getByText(/^<t3-thread:\/\/v2\//)).toBeVisible();
+    await expect(composer.getByText(/^<mirt-thread:\/\/v2\//)).toBeVisible();
     await expect(composer.getByText("Release notes", { exact: true })).toBeVisible();
   },
 );

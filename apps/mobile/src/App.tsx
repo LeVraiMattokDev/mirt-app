@@ -143,7 +143,7 @@ const appLinking = {
     Linking.createURL("/"),
     "mirt://",
     "mirt-dev://",
-    "t3code-preview://",
+    "mirt-preview://",
     DEFAULT_HOSTED_APP_URL,
   ],
   config: { initialRouteName: "Home" },
