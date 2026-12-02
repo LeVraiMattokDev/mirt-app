@@ -27,8 +27,8 @@ the server process is currently running, and the exact paths for state, logs, an
 the database.
 
 Its triage CLI version (called "Installed version" in older context files) is only
-the version of the \`t3\` that ran \`mirt triage\`. It is often not the build the bug
-happened on: \`npx mirt triage\` runs whatever \`t3\` npm resolves, while the user may
+the version of the \`mirt\` that ran \`mirt triage\`. It is often not the build the bug
+happened on: \`npx mirt triage\` runs whatever \`mirt\` npm resolves, while the user may
 run the desktop app, the background service, or a nightly. The server process line
 gives the local server's version when the server recorded one.
 
@@ -242,7 +242,7 @@ const entryLines = (entry: TriageEntry) =>
   entry.kind === "cli"
     ? {
         generatedBy: "`mirt triage`",
-        before: `- Triage CLI version: ${entry.cliVersion} (the \`t3\` that ran this command; the bug may have happened on another build)`,
+        before: `- Triage CLI version: ${entry.cliVersion} (the \`mirt\` that ran this command; the bug may have happened on another build)`,
         after: `- CLI launched as: ${entry.launchedAs}`,
       }
     : {

@@ -216,7 +216,7 @@ const reportInstalled = Effect.fn("cli.install.report")(function* (
   }
   if (installed.onPath) return yield* Console.log("Run `mirt` to get started.");
   if (installed.pathCommand === undefined) {
-    return yield* Console.log(`Add ${installed.binDir} to your PATH, then run \`t3\`.`);
+    return yield* Console.log(`Add ${installed.binDir} to your PATH, then run \`mirt\`.`);
   }
   if ((yield* HostProcess.Platform) === "win32") {
     yield* Console.log(

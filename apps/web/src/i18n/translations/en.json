@@ -15638,10 +15638,10 @@
     ". Open a new terminal to use it."
   ],
   "0f4950bf5da43e32": ["Installed at ", ["path"], ", which is not on your PATH yet."],
-  "06d1d1d6663b2bf2": [
+  "b49e4af3c14b6c89": [
     "Installed at ",
     ["path"],
-    ", which is not on your PATH yet. Add its folder to your PATH to run `t3`."
+    ", which is not on your PATH yet. Add its folder to your PATH to run `mirt`."
   ],
   "9fcba6ab75be131d": "Remove",
   "5a7141d30e272792": "Install",

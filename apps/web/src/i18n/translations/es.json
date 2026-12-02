@@ -15821,7 +15821,7 @@
     ". Abre una terminal nueva para usarlo."
   ],
   "0f4950bf5da43e32": ["Instalado en ", ["path"], ", que aún no está en tu PATH."],
-  "06d1d1d6663b2bf2": [
+  "b49e4af3c14b6c89": [
     "Instalado en ",
     ["path"],
     ", que aún no está en tu PATH. Añade su carpeta a tu PATH para ejecutar `mirt`."

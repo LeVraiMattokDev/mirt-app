@@ -105,6 +105,7 @@ const RULES: ReadonlyArray<Rule> = [
     replacement: "mirt ",
   },
   { pattern: /`t3`/g, replacement: "`mirt`" },
+  { pattern: /\\`t3\\`/g, replacement: "\\`mirt\\`" },
   {
     pattern: /"t3(\.cmd|\.exe)?"/g,
     replacement: '"mirt$1"',
@@ -116,7 +117,7 @@ const RULES: ReadonlyArray<Rule> = [
     replacement: "$1$2.mirt",
     only: HOME_DIRECTORY_PATHS,
   },
-  { pattern: /~\/\.t3(?=[\/\s`)\]"'.,;:]|$)/g, replacement: "~/.mirt", only: /^docs\// },
+  { pattern: /~\/\.t3(?=[/\s`)\]"'.,;:]|$)/g, replacement: "~/.mirt", only: /^docs\// },
   // Names that decide where state lives or which URL scheme the OS routes here must not collide
   // with an installed T3 Code. Telemetry namespaces and message attributions keep their values.
   { pattern: /(["'`])t3code(-dev|-v2|-preview)?(:?)\1/g, replacement: "$1mirt$2$3$1", only: INSTALL_IDENTITY_PATHS },
@@ -132,6 +133,8 @@ const INCLUDED =
   /^(apps|packages|scripts|docs|infra|evals|native|packaging|skills|oxlint-plugin-t3code|\.devcontainer|\.cursor|\.github\/(ISSUE_TEMPLATE|triage))\/|^\.env\.example$|^t3\.json$/;
 const EXCLUDED = [
   /^docs\/FORK\.md$/,
+  // Hand-written stub whose attribution must keep naming T3 Code.
+  /^apps\/marketing\/src\/(pages\/index|layouts\/Layout)\.astro$/,
   // URL-parsing fixtures that spell hosts in several cases and must keep the real domain.
   /^apps\/web\/src\/markdown-clipboard(\.browser)?\.test\.ts$/,
   /^scripts\/rebrand\.ts$/,
