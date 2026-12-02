@@ -66,11 +66,13 @@ Configuration is read from environment variables, listed in
 | `npm run build` / `npm start` | compile to `dist/` / run the compiled server |
 | `npm run typecheck` | strict type-check of sources and tests |
 | `npm test` | vitest: unit and integration tests (no network, no API keys; a fake `claude` binary is used) |
+| `npm run schema` | regenerate `docs/openapi.json` from the zod schemas |
 
 ## Docs
 
 - [Architecture](docs/architecture.md): components, data model, context handoff, adapter contract, security, non-goals
-- [API](docs/api.md): endpoints, payloads, event schema, SSE
+- [API](docs/api.md): endpoints, payloads, event schema, SSE; machine-readable [OpenAPI 3.1](docs/openapi.json) (also at `GET /v1/openapi.json`)
+- [Frontend integration (T3 Code fork)](docs/frontend-integration-t3-fork.md): how the planned frontend, a fork of T3 Code, should plug into Mirt, with concept and event mappings and the gaps
 
 ## Layout
 
@@ -94,8 +96,9 @@ test/         vitest suites + fixtures (fake claude CLI, stream-json samples)
 - [ ] Native session resume when the same agent runs consecutive tasks (`agentSessionId` is already recorded)
 - [ ] Relay tool-permission prompts from agents to the UI
 - [ ] Kill agent process groups left running by a Mirt crash (persist their ids; today they are only marked as interrupted)
-- [ ] File snapshots and diffs per task, git/worktree integration
+- [ ] File snapshots and diffs per task, git/worktree integration (per-session worktrees, git info endpoint)
 - [ ] Automatic memory extraction and summarization at the end of a task; embeddings for semantic retrieval (today: pinning plus recency)
 - [ ] Per-project agent/model defaults, event retention and compaction
 - [ ] Auth beyond the local token, remote access, multi-user
-- [ ] The UI (to be chosen)
+- [ ] Integration items for the frontend (a T3 Code fork using a `provider-mirt` driver; see [the integration doc](docs/frontend-integration-t3-fork.md#d-backend-changes-that-would-ease-the-integration)): streaming message deltas, item-shaped projection, approval/permission requests, per-task permission mode, idempotent task creation, reasoning events, cursor pagination for list endpoints
+- [ ] The UI: a rebranded fork of T3 Code, in its own repository

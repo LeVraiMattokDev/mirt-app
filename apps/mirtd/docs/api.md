@@ -4,6 +4,13 @@ This is the frontend-agnostic contract of the Mirt backend: a JSON REST API plus
 a Server-Sent Events (SSE) stream. Source: `src/api/routes.ts`, with validation
 schemas in `src/api/schemas.ts`.
 
+A machine-readable **OpenAPI 3.1** description, with JSON Schemas for every
+resource and event, is served at `GET /v1/openapi.json` and committed as
+[`openapi.json`](./openapi.json). Regenerate the file with `npm run schema`; a
+test fails if it is stale. It is generated from the same zod schemas that
+validate requests (`src/api/schemas.ts`) and describe responses
+(`src/api/resources.ts`).
+
 ## Basics
 
 - **Base URL:** `http://127.0.0.1:4317`. Set `MIRT_HOST` / `MIRT_PORT` or pass
@@ -65,6 +72,7 @@ explained in [architecture.md](./architecture.md#context-handoff).
 | method | path | body / query | response |
 | ------ | ---- | ------------ | -------- |
 | GET | `/health` *(no auth)* | | `{ ok: true, name: "mirt", apiVersion: 1 }` |
+| GET | `/v1/openapi.json` | | OpenAPI 3.1 document |
 | GET | `/v1/agents` | | `{ agents: AgentInfo[] }` |
 | GET | `/v1/projects` | | `{ projects: Project[] }` |
 | POST | `/v1/projects` | `{ name, rootPath }` (absolute path to an existing dir) | `201 Project` |
@@ -78,12 +86,12 @@ explained in [architecture.md](./architecture.md#context-handoff).
 | DELETE | `/v1/sessions/:sessionId` | | `204` (`409` if tasks are active) |
 | GET | `/v1/sessions/:sessionId/tasks` | | `{ tasks: Task[] }` (creation order) |
 | POST | `/v1/sessions/:sessionId/tasks` | `{ prompt, agentId, model? }` (`model` must not start with `-` or contain whitespace or control characters) | `202 Task` (queued, or already running) |
-| GET | `/v1/sessions/:sessionId/events` | `?after=<seq>&limit=<1..10000>` (non-negative integers; an empty value counts as absent) | `{ events: Event[] }` (session transcript) |
+| GET | `/v1/sessions/:sessionId/events` | `?after=<seq>&limit=<1..10000>` (non-negative integers; an empty value counts as absent; default limit 1000) | `EventPage` (session transcript) |
 | GET | `/v1/sessions/:sessionId/context` | `?agentId=…&model=…&prompt=…` | `{ bundle, rendered }`: preview of what the next task would receive (same limits as real runs) |
 | GET | `/v1/tasks/:taskId` | | `Task` |
 | POST | `/v1/tasks/:taskId/cancel` | | `Task` (`cancelled` once the agent has stopped) |
 | GET | `/v1/tasks/:taskId/context` | | `{ bundle, rendered }`: exactly what the agent received (`404` before start) |
-| GET | `/v1/tasks/:taskId/events` | `?after&limit` | `{ events: Event[] }` |
+| GET | `/v1/tasks/:taskId/events` | `?after&limit` | `EventPage` |
 | GET | `/v1/projects/:projectId/memory` | `?kind=…&q=<substring>` | `{ memory: MemoryEntry[] }` (pinned first, then newest) |
 | POST | `/v1/projects/:projectId/memory` | `{ kind, content, tags?, pinned?, source?, sessionId? }` | `201 MemoryEntry` |
 | GET | `/v1/memory/:memoryId` | | `MemoryEntry` |
@@ -91,6 +99,14 @@ explained in [architecture.md](./architecture.md#context-handoff).
 | DELETE | `/v1/memory/:memoryId` | | `204` |
 | GET | `/v1/projects/:projectId/files` | `?sessionId=…` | `{ files: FileSummary[] }` (most recent first) |
 | GET | `/v1/events` | `?projectId&sessionId&taskId&after&token` | SSE stream (see below) |
+
+### Pagination
+
+The event lists return
+`EventPage { events: Event[], nextAfter: number | null, hasMore: boolean }`,
+ordered by `seq`. To get the next page, pass `after=<nextAfter>`, and repeat
+while `hasMore` is true. `nextAfter` is `null` when the page is empty. Project,
+session, task and memory lists are not paginated yet.
 
 ### Task lifecycle
 

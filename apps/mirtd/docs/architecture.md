@@ -52,7 +52,9 @@ frontend will plug into the local API described in [`api.md`](./api.md).
 - **Agent adapters** (`src/agents`): normalize each agent into one contract.
 - **Dispatcher** (`src/dispatch`): queues tasks, enforces concurrency, wires
   adapter events into the store, bus and file index, and handles cancellation.
-- **API** (`src/api`): REST, SSE, auth and the Host-header guard.
+- **API** (`src/api`): REST, SSE, auth and the Host-header guard, plus the
+  OpenAPI 3.1 description (`openapi.ts`, generated from the zod request
+  schemas and the response/event schemas in `resources.ts`).
 - **CLI** (`src/cli.ts`): `mirt serve`, `mirt token`, `mirt agents`.
 
 ## Data model (SQLite)
@@ -186,7 +188,9 @@ replays persisted events after `Last-Event-ID` (which takes precedence) or
 ## Non-goals and TODOs
 
 - Not a harness: no LLM calls, no tool execution of its own.
-- No UI. No multi-user support, remote access or auth beyond the local token.
+- No UI in this repository: the frontend will be a separate, rebranded fork of T3 Code
+  that talks to Mirt through this API (see `frontend-integration-t3-fork.md`). No
+  multi-user support, remote access or auth beyond the local token.
 - TODO: ACP client adapter; real Codex, Gemini, Cursor and OpenCode adapters;
   native session resume when the same agent runs consecutively
   (`agent_session_id` is already recorded).
@@ -197,3 +201,7 @@ replays persisted events after `Last-Event-ID` (which takes precedence) or
   semantic memory retrieval. Retrieval today is recency plus pinning.
 - TODO: tool-permission prompts relayed to the UI; per-project agent defaults;
   retention and compaction of old events.
+- TODO: the frontend-integration items listed in
+  [frontend-integration-t3-fork.md](./frontend-integration-t3-fork.md#d-backend-changes-that-would-ease-the-integration):
+  streaming deltas, an item projection, approvals, per-task permission mode,
+  idempotent task creation, and list pagination.
