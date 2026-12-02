@@ -432,8 +432,8 @@ describe("serializeRenderedMarkdownFragment", () => {
   it.each([
     ["array[index]", "https://example.com"] as const,
     ["C:\\repo\\file[1].ts", "https://example.com"] as const,
-    ["https://Mirt.CODES/docs.", "https://t3.codes/docs."] as const,
-    ["https://Mirt.CODES/docs)", "https://t3.codes/docs)"] as const,
+    ["https://T3.CODES/docs.", "https://t3.codes/docs."] as const,
+    ["https://T3.CODES/docs)", "https://t3.codes/docs)"] as const,
     ...[
       "support@example.com?subject=Help",
       "foo",

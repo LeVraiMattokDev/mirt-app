@@ -50,6 +50,9 @@ const CLI_BINARY_PATHS =
 const HOME_DIRECTORY_PATHS =
   /^(apps\/(server\/(src\/(os-jank|cli\/browser|device\/(sshDeviceScript|SshDeviceHost))|scripts\/(migrate-dev-db|t3-sqlite-state))|desktop\/src\/(app\/DesktopStatePaths|wsl\/DesktopWslEnvironment))|packages\/ssh\/src\/tunnel|scripts\/(dev-runner|install\.ps1|npm-launcher\/t3\.mjs|seed-issue-21397\.py))/;
 
+const SHORTENED_MESSAGE_SEARCH = "watches it live in a browser";
+const SHORTENED_MESSAGE_REPLACEMENT = "watches live in a browser";
+
 // Order matters: specific ids before the generic product-name rules.
 const RULES: ReadonlyArray<Rule> = [
   { pattern: /com\.t3tools\.t3code(?=\.(?:dev|preview)\b)/g, replacement: "app.mirt.mobile", only: MOBILE_PATHS },
@@ -77,9 +80,22 @@ const RULES: ReadonlyArray<Rule> = [
   // Bare "T3" is the product in prose and comments. "T3 Chat" and the T3-published forks are other
   // products, and the device-stream generator derives native class names from it.
   {
-    pattern: /\bT3\b(?! Chat| Tools| Screens| Pierre)/g,
+    pattern: /(?<!\.)\bT3\b(?!\.CODES| Chat| Tools| Screens| Pierre)/g,
     replacement: "Mirt",
     only: /^(?!apps\/mobile\/scripts\/generate-device-stream\.mts$)/,
+  },
+  // The Effect language service derives service keys from the package name, which is now `mirt`
+  // in apps/server (deterministicKeys diagnostic).
+  {
+    pattern: /^(\s*(?:>\(\)\()?)"t3\/(?=[A-Za-z0-9-]+\/)/gm,
+    replacement: '$1"mirt/',
+    only: /^apps\/server\/src\//,
+  },
+  // "Mirt Connect" is two characters longer than "T3 Connect", which pushes this row past the 200-character limit.
+  {
+    pattern: new RegExp(SHORTENED_MESSAGE_SEARCH, "g"),
+    replacement: SHORTENED_MESSAGE_REPLACEMENT,
+    only: /^apps\/web\/src\/components\/settings\/LabsSettingsPanel\.tsx$/,
   },
   // CLI: the `t3` binary becomes `mirt`.
   { pattern: /\bnpx t3\b/g, replacement: "npx mirt" },
@@ -100,6 +116,7 @@ const RULES: ReadonlyArray<Rule> = [
     replacement: "$1$2.mirt",
     only: HOME_DIRECTORY_PATHS,
   },
+  { pattern: /~\/\.t3(?=[\/\s`)\]"'.,;:]|$)/g, replacement: "~/.mirt", only: /^docs\// },
   // Names that decide where state lives or which URL scheme the OS routes here must not collide
   // with an installed T3 Code. Telemetry namespaces and message attributions keep their values.
   { pattern: /(["'`])t3code(-dev|-v2|-preview)?(:?)\1/g, replacement: "$1mirt$2$3$1", only: INSTALL_IDENTITY_PATHS },
@@ -112,9 +129,11 @@ const RULES: ReadonlyArray<Rule> = [
 ];
 
 const INCLUDED =
-  /^(apps|packages|scripts|docs|infra|evals|native|packaging|skills|oxlint-plugin-t3code|\.devcontainer|\.cursor)\/|^\.env\.example$|^t3\.json$/;
+  /^(apps|packages|scripts|docs|infra|evals|native|packaging|skills|oxlint-plugin-t3code|\.devcontainer|\.cursor|\.github\/(ISSUE_TEMPLATE|triage))\/|^\.env\.example$|^t3\.json$/;
 const EXCLUDED = [
   /^docs\/FORK\.md$/,
+  // URL-parsing fixtures that spell hosts in several cases and must keep the real domain.
+  /^apps\/web\/src\/markdown-clipboard(\.browser)?\.test\.ts$/,
   /^scripts\/rebrand\.ts$/,
   /^patches\//,
   /^third-party-licenses\//,
@@ -195,7 +214,11 @@ function carryTranslations(app: string, before: Map<string, Catalog>) {
   const orphans = Object.keys(oldEnglish).filter((key) => !(key in newEnglish));
   const orphansByText = new Map<string, Array<string>>();
   for (const key of orphans) {
-    const text = JSON.stringify(mapStrings(oldEnglish[key], rebrandText));
+    const text = JSON.stringify(
+      mapStrings(oldEnglish[key], (value) =>
+        rebrandText(value).replaceAll(SHORTENED_MESSAGE_SEARCH, SHORTENED_MESSAGE_REPLACEMENT),
+      ),
+    );
     orphansByText.set(text, [...(orphansByText.get(text) ?? []), key]);
   }
   let carried = 0;
