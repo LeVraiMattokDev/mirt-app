@@ -58,10 +58,14 @@ Where conflicts show up:
   memory, files or context." is used in the README, package descriptions, web metadata and manifest, mobile and desktop
   metadata.
 - **CLI and packages.** The server package and its binary are `mirt` (`apps/server`). `vp run start` runs it. The npm
-  launcher, archive names in the release scripts and the service launcher use the new name.
+  launcher and the service launcher use the new name. Release archive stems stay `t3-<version>-<platform>` on
+  purpose (the release scripts and installers agree on them). The `mirt` binary, `mirt.service`, `/etc/mirt` and the
+  Mirt backend's `mirt` command and `~/.mirt` may collide on one machine: **open decision**, the CLI keeps the name
+  `mirt` for now.
 - **Identities.** Desktop app id `app.mirt.desktop`, mobile `app.mirt.mobile` (`.dev` and `.preview` variants), URL
   schemes `mirt`, `mirt-dev`, `mirt-preview`, `mirt-thread`. Linux metainfo is
-  `apps/desktop/resources/linux/app.mirt.desktop.metainfo.xml`. The default data directory is `~/.mirt`.
+  `apps/desktop/resources/linux/app.mirt.desktop.metainfo.xml`. The default data directory is `~/.mirt-app` (it does not migrate or read `~/.t3`; copy a database in with
+  `T3CODE_HOME` / `--base-dir` if you want one).
 - **T3-operated endpoints were neutralized**, so a Mirt build never talks to T3's services:
   - product analytics is off by default (no key, no host; `AnalyticsService` has an `ingestConfigured` gate);
   - the hosted web app, relay and `t3.codes` hosts became `*.mirt.invalid` placeholders (`.invalid` never resolves,
