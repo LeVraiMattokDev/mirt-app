@@ -107,7 +107,7 @@ function errorReply(err: unknown): { status: number; body: unknown } {
   if (err instanceof DispatchError) {
     return { status: 400, body: { error: { code: 'dispatch_error', message: err.message } } };
   }
-  console.error('[mirt] unhandled API error', err);
+  console.error('[mirtd] unhandled API error', err);
   return { status: 500, body: { error: { code: 'internal', message: 'internal server error' } } };
 }
 

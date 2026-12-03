@@ -55,7 +55,9 @@ frontend will plug into the local API described in [`api.md`](./api.md).
 - **API** (`src/api`): REST, SSE, auth and the Host-header guard, plus the
   OpenAPI 3.1 description (`openapi.ts`, generated from the zod request
   schemas and the response/event schemas in `resources.ts`).
-- **CLI** (`src/cli.ts`): `mirt serve`, `mirt token`, `mirt agents`.
+- **CLI** (`src/cli.ts`): the `mirtd` daemon binary, with `mirtd serve`, `mirtd token`,
+  `mirtd agents`. The name `mirt` belongs to the user-facing app (the T3 Code fork).
+  The two commands are installed side by side, so the backend must not reuse it.
 
 ## Data model (SQLite)
 

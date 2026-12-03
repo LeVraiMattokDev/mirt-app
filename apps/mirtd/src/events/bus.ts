@@ -36,7 +36,7 @@ export class EventBus {
       try {
         fn(event);
       } catch (err) {
-        console.error('[mirt] event listener failed', err);
+        console.error('[mirtd] event listener failed', err);
       }
     }
   }

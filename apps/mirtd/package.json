@@ -9,7 +9,7 @@
     "node": ">=22.13"
   },
   "bin": {
-    "mirt": "dist/cli.js"
+    "mirtd": "dist/cli.js"
   },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
