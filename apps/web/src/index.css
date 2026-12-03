@@ -2917,6 +2917,9 @@ html[data-texture="off"] {
     background:
       var(--texture-grain-field),
       radial-gradient(ellipse at var(--texture-origin), var(--texture-glow-color), transparent 65%);
+    /* Dissolves grain, glow and dots well before the box edge, so no seam shows. */
+    -webkit-mask-image: radial-gradient(ellipse at var(--texture-origin), black 15%, transparent 72%);
+    mask-image: radial-gradient(ellipse at var(--texture-origin), black 15%, transparent 72%);
   }
   .texture-field::before,
   .texture-field::after {
