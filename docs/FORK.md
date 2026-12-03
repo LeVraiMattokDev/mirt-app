@@ -59,9 +59,8 @@ Where conflicts show up:
   metadata.
 - **CLI and packages.** The server package and its binary are `mirt` (`apps/server`). `vp run start` runs it. The npm
   launcher and the service launcher use the new name. Release archive stems stay `t3-<version>-<platform>` on
-  purpose (the release scripts and installers agree on them). The `mirt` binary, `mirt.service`, `/etc/mirt` and the
-  Mirt backend's `mirt` command and `~/.mirt` may collide on one machine: **open decision**, the CLI keeps the name
-  `mirt` for now.
+  purpose (the release scripts and installers agree on them). The Mirt backend's binary is `mirtd`, so `mirt` stays
+  the app's CLI; the backend keeps `~/.mirt` and the app uses `~/.mirt-app`.
 - **Identities.** Desktop app id `app.mirt.desktop`, mobile `app.mirt.mobile` (`.dev` and `.preview` variants), URL
   schemes `mirt`, `mirt-dev`, `mirt-preview`, `mirt-thread`. Linux metainfo is
   `apps/desktop/resources/linux/app.mirt.desktop.metainfo.xml`. The default data directory is `~/.mirt-app` (it does not migrate or read `~/.t3`; copy a database in with
@@ -100,7 +99,6 @@ Where conflicts show up:
 
 Nothing below was done, because each needs an account, a decision or a tool that was not available here.
 
-- **Backend integration.** Implement `provider-mirt` as described in the README. Nothing calls the Mirt backend.
 - **CI.** `.github/workflows/` was removed (the token used for the import has no `workflow` scope). Add a minimal CI
   (typecheck, lint, test, build) for this fork.
 - **Releases and updates.** There are no signed desktop or mobile builds, no update feed, no install script host, no
