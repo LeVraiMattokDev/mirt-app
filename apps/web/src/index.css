@@ -2836,3 +2836,120 @@ code {
 .messages-timeline-scroll:focus-visible {
   outline: none;
 }
+
+/* Texture: grain, halftone dots and a glow in the accent, drawn procedurally (no image assets).
+   Grain drives the existing --surface-grain (baked into each chrome surface, see above);
+   decorative fields use .texture-field. Nothing animates. Text never sits on a field, and surface
+   grain is light enough to keep the contrast in docs/DESIGN.md. html[data-texture] (Settings →
+   Appearance → Texture) picks off, subtle (default) or rich; reduced transparency, more contrast
+   and forced colors turn it all off. Mirt's grain tiles apply to the default palette only, so a
+   theme keeps its own grain. */
+:root {
+  --texture-grain-field: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.094 0 0 0 0 0.075 0.44 0 0 0 -0.22'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  --texture-halftone-color: color-mix(in srgb, var(--foreground) 17%, transparent);
+  --texture-halftone-step: 6px;
+  --texture-halftone-dot: 1.1px;
+  --texture-glow-color: color-mix(in srgb, var(--primary) 12%, transparent);
+  --texture-field-opacity: 1;
+
+  @variant dark {
+    --texture-grain-field: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.925 0 0 0 0 0.914 0 0 0 0 0.882 0.28 0 0 0 -0.14'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+    --texture-halftone-color: color-mix(in srgb, var(--foreground) 10%, transparent);
+    --texture-glow-color: color-mix(in srgb, var(--primary) 15%, transparent);
+  }
+}
+
+:root:not([data-theme-id]) {
+  --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.094 0 0 0 0 0.075 0.2 0 0 0 -0.1'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  --surface-grain-size: 160px 160px;
+
+  @variant dark {
+    --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.925 0 0 0 0 0.914 0 0 0 0 0.882 0.14 0 0 0 -0.07'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+}
+
+html[data-texture="rich"] {
+  --texture-halftone-color: color-mix(in srgb, var(--foreground) 26%, transparent);
+  --texture-halftone-dot: 1.35px;
+  --texture-glow-color: color-mix(in srgb, var(--primary) 20%, transparent);
+
+  @variant dark {
+    --texture-halftone-color: color-mix(in srgb, var(--foreground) 15%, transparent);
+    --texture-glow-color: color-mix(in srgb, var(--primary) 24%, transparent);
+  }
+}
+
+html[data-texture="rich"]:not([data-theme-id]) {
+  --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.094 0 0 0 0 0.075 0.36 0 0 0 -0.18'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  @variant dark {
+    --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.925 0 0 0 0 0.914 0 0 0 0 0.882 0.24 0 0 0 -0.12'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+}
+
+/* Important, so off beats the palette and dark-mode grain selectors above, whatever their weight. */
+html[data-texture="off"] {
+  --surface-grain: none !important;
+  --texture-field-opacity: 0 !important;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root {
+    --surface-grain: none !important;
+    --texture-field-opacity: 0 !important;
+  }
+}
+
+@layer components {
+  /* A decorative layer: a red glow with grain, a fine dot field, and a coarse dot field that
+     fades sooner, so dots seem to grow toward the origin like a printed halftone ramp. The parent
+     sets relative and isolate; data-origin moves the ramp (top-right by default). */
+  .texture-field {
+    --texture-origin: 100% 0%;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+    opacity: var(--texture-field-opacity);
+    background:
+      var(--texture-grain-field),
+      radial-gradient(ellipse at var(--texture-origin), var(--texture-glow-color), transparent 65%);
+  }
+  .texture-field::before,
+  .texture-field::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        circle,
+        var(--texture-halftone-color) var(--texture-halftone-dot),
+        transparent calc(var(--texture-halftone-dot) + 0.5px)
+      )
+      0 0 / var(--texture-halftone-step) var(--texture-halftone-step);
+    mask-image: radial-gradient(ellipse at var(--texture-origin), black, transparent 70%);
+  }
+  .texture-field::after {
+    --texture-halftone-dot: 2px;
+    background-position: calc(var(--texture-halftone-step) / 2) calc(var(--texture-halftone-step) / 2);
+    mask-image: radial-gradient(ellipse at var(--texture-origin), black, transparent 38%);
+  }
+  .texture-field[data-origin="top-left"] {
+    --texture-origin: 0% 0%;
+  }
+  .texture-field[data-origin="bottom-right"] {
+    --texture-origin: 100% 100%;
+  }
+  .texture-field[data-origin="center"] {
+    --texture-origin: 50% 50%;
+  }
+  html[data-texture="off"] .texture-field {
+    display: none;
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    .texture-field {
+      display: none;
+    }
+  }
+}

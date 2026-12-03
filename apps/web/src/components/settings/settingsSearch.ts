@@ -370,6 +370,12 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("transparent transparency solid menus dialogs composer")],
   },
   {
+    id: "texture",
+    title: msg("Texture"),
+    to: "/settings/appearance",
+    searchTerms: [msg("grain noise halftone dots background pattern decoration")],
+  },
+  {
     id: "diff-color-scheme",
     title: msg("Diff colors"),
     to: "/settings/diffs",

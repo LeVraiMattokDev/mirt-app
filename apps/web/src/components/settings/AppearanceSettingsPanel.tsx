@@ -8,6 +8,7 @@ import {
   type HtmlPreviewWidth,
   type EffortDisplay,
   type EnvironmentIdentificationMode,
+  type TextureLevel,
   MAX_APPEARANCE_CONTRAST,
   MAX_GLASS_OPACITY,
   MAX_PANEL_ANIMATION_DURATION_MS,
@@ -39,6 +40,12 @@ import { PanelAnimationsPreview } from "./PanelAnimationsPreview";
 import { TypographySection } from "./TypographySettings";
 import { ThreadDetailsItemsRow } from "./ThreadDetailsItemsRow";
 import { SidebarRowLayoutRow } from "./SidebarRowLayoutRow";
+
+const TEXTURE_LABELS = [
+  ["off", msg({ context: "texture level" })`Off`],
+  ["subtle", msg({ context: "texture level" })`Subtle`],
+  ["rich", msg({ context: "texture level" })`Rich`],
+] as const satisfies ReadonlyArray<readonly [TextureLevel, unknown]>;
 
 const ENVIRONMENT_IDENTIFICATION_LABELS: Record<EnvironmentIdentificationMode, string> = {
   artwork: msg("Artwork"),
@@ -267,6 +274,44 @@ export function AppearanceSettingsPanel() {
                 value={settings.glassOpacity}
               />
             </div>
+          }
+        />
+
+        <SettingsRow
+          {...searchableSetting("texture")}
+          description={gt`Grain and halftone dots behind empty states, the sidebar and menus. Turns off with reduced transparency or more contrast.`}
+          resetAction={
+            settings.texture !== DEFAULT_UNIFIED_SETTINGS.texture ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset texture to default`}
+                onClick={() => updateSettings({ texture: DEFAULT_UNIFIED_SETTINGS.texture })}
+              />
+            ) : null
+          }
+          control={
+            <Select
+              value={settings.texture}
+              onValueChange={(value) => {
+                const option = TEXTURE_LABELS.find(([optionValue]) => optionValue === value);
+                if (option) updateSettings({ texture: option[0] });
+              }}
+            >
+              <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt`Texture`}>
+                <SelectValue>
+                  {m(
+                    TEXTURE_LABELS.find(([value]) => value === settings.texture)?.[1] ??
+                      TEXTURE_LABELS[1]![1],
+                  )}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectPopup align="end" alignItemWithTrigger={false}>
+                {TEXTURE_LABELS.map(([value, label]) => (
+                  <SelectItem hideIndicator key={value} value={value}>
+                    {m(label)}
+                  </SelectItem>
+                ))}
+              </SelectPopup>
+            </Select>
           }
         />
 
