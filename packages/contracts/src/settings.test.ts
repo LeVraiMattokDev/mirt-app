@@ -508,6 +508,16 @@ describe("resolveProjectProviderInstanceEnabled", () => {
     };
     expect(resolveProjectProviderInstanceEnabled(settings, projectId, instanceId)).toBe(false);
   });
+
+  it("enables the unconfigured default Mirt instance", () => {
+    expect(
+      resolveProjectProviderInstanceEnabled(
+        DEFAULT_SERVER_SETTINGS,
+        null,
+        ProviderInstanceId.make("mirt"),
+      ),
+    ).toBe(true);
+  });
 });
 
 describe("requiredScopesForProjectMutation", () => {

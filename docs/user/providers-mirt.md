@@ -17,6 +17,6 @@ Each available mirtd agent appears as a model, plus one entry per model the agen
 ## Limitations
 
 - Each thread is one Mirt session and each message starts a new Mirt task. You cannot send a follow-up while a task is running; stop it or wait.
-- Steering, approvals, plan mode, rollback, forking and subagents are not available. Tasks run with the permissions configured in mirtd.
+- Steering, approvals, plan mode, rollback, forking and subagents are not available. Tasks run with the permissions configured in mirtd, so Mirt threads must use **Full access**; Mirt refuses other modes, and is unavailable when your organization's policy caps the mode below Full access.
 - Replies appear when each message is complete rather than streaming word by word.
 - Mirt does not generate thread titles, commit messages or pull request text; those stay with your other providers.

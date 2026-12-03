@@ -97,6 +97,8 @@ const LAUNCH_CONFIG_FIELDS = [
   "commandPath",
   "commandArgs",
   "serverUrl",
+  "baseUrl",
+  "tokenPath",
 ] as const;
 
 export type ProviderWriteVerdict =

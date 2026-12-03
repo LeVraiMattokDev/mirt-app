@@ -234,6 +234,20 @@ export const makeMirtAdapterV2 = Effect.fn("makeMirtAdapterV2")(function* (
       detail,
       ...(reason ? { reason } : {}),
     });
+  // mirtd applies its own host-wide permissions, so anything below full access must be refused.
+  const refusePolicy = (policy: ProviderAdapter.ProviderAdapterV2RuntimePolicy) => {
+    if (policy.interactionMode === "plan")
+      return Effect.fail(protocolError("Mirt does not support Plan mode"));
+    if (policy.runtimeMode !== "full-access")
+      return Effect.fail(
+        protocolError("Mirt only runs in Full access; switch this thread to Full access"),
+      );
+    if (policy.maxRuntimeMode !== undefined && policy.maxRuntimeMode !== "full-access")
+      return Effect.fail(
+        protocolError("Your organization's policy does not allow Full access, which Mirt requires"),
+      );
+    return Effect.void;
+  };
   const fromApi = Effect.mapError((error: { readonly detail: string }) =>
     protocolError(error.detail),
   );
@@ -258,8 +272,7 @@ export const makeMirtAdapterV2 = Effect.fn("makeMirtAdapterV2")(function* (
     openSession: Effect.fn("MirtAdapterV2.openSession")(function* (
       input: ProviderAdapter.ProviderAdapterV2OpenSessionInput,
     ) {
-      if (input.runtimePolicy.interactionMode === "plan")
-        return yield* protocolError("Mirt does not support Plan mode");
+      yield* refusePolicy(input.runtimePolicy);
       const scope = yield* Effect.scope;
       const cwd = input.runtimePolicy.cwd ?? providerHost.paths.cwd;
       const now = yield* DateTime.now;
@@ -631,7 +644,9 @@ export const makeMirtAdapterV2 = Effect.fn("makeMirtAdapterV2")(function* (
             const data = yield* decodeData(MirtFileChangeData, event);
             const covered = [...turn.tools.values()].some(
               (tool) =>
-                tool.kind === "file_change" && inputField(tool.input, "file_path") === data.path,
+                tool.kind === "file_change" &&
+                (inputField(tool.input, "file_path") ?? inputField(tool.input, "notebook_path")) ===
+                  data.path,
             );
             if (covered) return;
             const time = yield* DateTime.now;
@@ -666,6 +681,10 @@ export const makeMirtAdapterV2 = Effect.fn("makeMirtAdapterV2")(function* (
         }
       });
 
+      // A 4xx other than 408/429 (bad token, unknown task) will not heal on its own.
+      const isRetryableStatus = (status: number | undefined) =>
+        status === undefined || status >= 500 || status === 408 || status === 429;
+
       // A dropped stream resumes after the last seq it delivered; mirtd replays the gap.
       const followTask = (turn: ActiveTurn) => {
         const giveUp = (detail: string) =>
@@ -698,7 +717,10 @@ export const makeMirtAdapterV2 = Effect.fn("makeMirtAdapterV2")(function* (
               Stream.takeUntil(() => active !== turn),
               Stream.runDrain,
               Effect.matchEffect({
-                onFailure: (error) => retry(error.detail),
+                onFailure: (error) =>
+                  isRetryableStatus(error.status)
+                    ? retry(error.detail)
+                    : eventPermit.withPermits(1)(finish(turn, "failed", error.detail)),
                 onSuccess: () => retry("The mirtd event stream ended before the task finished."),
               }),
             );
@@ -773,8 +795,7 @@ export const makeMirtAdapterV2 = Effect.fn("makeMirtAdapterV2")(function* (
             "Mirt already runs a task for this thread; queue through the orchestrator",
             "previous_turn_active",
           );
-        if (turnInput.runtimePolicy.interactionMode === "plan")
-          return yield* protocolError("Mirt does not support Plan mode");
+        yield* refusePolicy(turnInput.runtimePolicy);
         const target = parseMirtModel(turnInput.modelSelection.model);
         if (Option.isNone(target))
           return yield* protocolError("Pick a Mirt agent and model for this thread");

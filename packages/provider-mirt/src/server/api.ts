@@ -77,6 +77,18 @@ export const parseLoopbackBaseUrl = (value: string): Option.Option<string> => {
   return Option.some(`${url.origin}${url.pathname.replace(/\/+$/, "")}`);
 };
 
+/** Error details can reach clients, so an address never carries its userinfo there. */
+const redactBaseUrl = (value: string): string => {
+  if (!URL.canParse(value)) return value.replace(/\/\/[^/@]*@/, "//");
+  const url = new URL(value);
+  url.username = "";
+  url.password = "";
+  return url.toString();
+};
+
+// Covers one JSON call, body included; the SSE stream stays open on purpose and has no limit.
+const REQUEST_TIMEOUT = "15 seconds";
+
 /** Folds SSE lines into the `data` payload of each complete frame. */
 export const foldSseLine = (
   pending: string | undefined,
@@ -102,14 +114,15 @@ export const makeMirtApi = Effect.fn("makeMirtApi")(function* (input: {
     Effect.mapError(
       () =>
         new MirtApiError({
-          detail: `The mirtd address must be a loopback http URL such as http://127.0.0.1:4317 (got "${input.baseUrl}").`,
+          detail: `The mirtd address must be a loopback http URL such as http://127.0.0.1:4317 (got "${redactBaseUrl(input.baseUrl)}").`,
         }),
     ),
   );
   const token = fileSystem.readFileString(input.tokenPath).pipe(
     Effect.map((value) => value.trim()),
+    // A CR or LF would split the Authorization header.
     Effect.filterOrFail(
-      (value) => value.length > 0,
+      (value) => value.length > 0 && !/[\r\n]/.test(value),
       () => undefined,
     ),
     Effect.mapError(
@@ -165,21 +178,31 @@ export const makeMirtApi = Effect.fn("makeMirtApi")(function* (input: {
         ),
       );
   };
+  const call = <S extends Schema.Top>(
+    method: "GET" | "POST",
+    path: string,
+    schema: S,
+    options?: { readonly body?: unknown },
+  ) =>
+    execute(method, path, options).pipe(
+      Effect.flatMap(json(schema)),
+      Effect.timeoutOrElse({
+        duration: REQUEST_TIMEOUT,
+        orElse: () =>
+          Effect.fail(
+            new MirtApiError({ detail: `mirtd did not answer ${method} ${path} in time.` }),
+          ),
+      }),
+    );
 
   const api: MirtApi = {
-    listAgents: execute("GET", "/v1/agents").pipe(
-      Effect.flatMap(json(MirtAgentList)),
-      Effect.map((body) => body.agents),
-    ),
-    listProjects: execute("GET", "/v1/projects").pipe(
-      Effect.flatMap(json(MirtProjectList)),
+    listAgents: call("GET", "/v1/agents", MirtAgentList).pipe(Effect.map((body) => body.agents)),
+    listProjects: call("GET", "/v1/projects", MirtProjectList).pipe(
       Effect.map((body) => body.projects),
     ),
-    createProject: (body) =>
-      execute("POST", "/v1/projects", { body }).pipe(Effect.flatMap(json(MirtProject))),
+    createProject: (body) => call("POST", "/v1/projects", MirtProject, { body }),
     getSession: (sessionId) =>
-      execute("GET", `/v1/sessions/${encodeURIComponent(sessionId)}`).pipe(
-        Effect.flatMap(json(MirtSession)),
+      call("GET", `/v1/sessions/${encodeURIComponent(sessionId)}`, MirtSession).pipe(
         Effect.asSome,
         Effect.catchIf(
           (error) => error.status === 404,
@@ -187,26 +210,23 @@ export const makeMirtApi = Effect.fn("makeMirtApi")(function* (input: {
         ),
       ),
     createSession: (projectId, title) =>
-      execute("POST", `/v1/projects/${encodeURIComponent(projectId)}/sessions`, {
+      call("POST", `/v1/projects/${encodeURIComponent(projectId)}/sessions`, MirtSession, {
         body: title ? { title } : {},
-      }).pipe(Effect.flatMap(json(MirtSession))),
+      }),
     listTasks: (sessionId) =>
-      execute("GET", `/v1/sessions/${encodeURIComponent(sessionId)}/tasks`).pipe(
-        Effect.flatMap(json(MirtTaskList)),
+      call("GET", `/v1/sessions/${encodeURIComponent(sessionId)}/tasks`, MirtTaskList).pipe(
         Effect.map((body) => body.tasks),
       ),
     createTask: (sessionId, task) =>
-      execute("POST", `/v1/sessions/${encodeURIComponent(sessionId)}/tasks`, {
+      call("POST", `/v1/sessions/${encodeURIComponent(sessionId)}/tasks`, MirtTask, {
         body: {
           prompt: task.prompt,
           agentId: task.agentId,
           ...(task.model === null ? {} : { model: task.model }),
         },
-      }).pipe(Effect.flatMap(json(MirtTask))),
+      }),
     cancelTask: (taskId) =>
-      execute("POST", `/v1/tasks/${encodeURIComponent(taskId)}/cancel`).pipe(
-        Effect.flatMap(json(MirtTask)),
-      ),
+      call("POST", `/v1/tasks/${encodeURIComponent(taskId)}/cancel`, MirtTask),
     events: (filter) =>
       Stream.unwrap(
         execute("GET", "/v1/events", {

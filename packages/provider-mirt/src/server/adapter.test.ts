@@ -25,7 +25,7 @@ import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter"
 import * as TestProviderHost from "@t3tools/provider-testing/TestProviderHost";
 
 import { makeMirtAdapterV2, parseMirtModel } from "./adapter.ts";
-import type { MirtApi, MirtEventFilter, MirtTaskInput } from "./api.ts";
+import { MirtApiError, type MirtApi, type MirtEventFilter, type MirtTaskInput } from "./api.ts";
 import type { MirtEvent, MirtProject, MirtSession, MirtTask } from "./protocol.ts";
 
 const CWD = "/work/mirt-project";
@@ -54,6 +54,8 @@ const makeFakeMirt = () => {
   const log: MirtEvent[] = [];
   const subscribers = new Set<Queue.Queue<MirtEvent, Cause.Done>>();
   let seq = 0;
+  /** When set, every event subscription fails with this error. */
+  const streams: { failWith: MirtApiError | undefined } = { failWith: undefined };
 
   const push = (taskId: string, type: string, data: Record<string, unknown>) =>
     Effect.gen(function* () {
@@ -120,6 +122,10 @@ const makeFakeMirt = () => {
     events: (filter) =>
       Stream.unwrap(
         Effect.gen(function* () {
+          if (streams.failWith) {
+            subscriptions.push(filter);
+            return Stream.fail(streams.failWith);
+          }
           const queue = yield* Queue.unbounded<MirtEvent, Cause.Done>();
           subscriptions.push(filter);
           const replay = log.filter(
@@ -130,7 +136,17 @@ const makeFakeMirt = () => {
         }),
       ),
   };
-  return { api, projects, sessions, createdTasks, cancelled, subscriptions, push, dropStreams };
+  return {
+    api,
+    projects,
+    sessions,
+    createdTasks,
+    cancelled,
+    subscriptions,
+    streams,
+    push,
+    dropStreams,
+  };
 };
 
 const makeHarness = Effect.fnUntraced(function* (fake: ReturnType<typeof makeFakeMirt>) {
@@ -365,6 +381,77 @@ describe("MirtAdapterV2", () => {
         fake.subscriptions.map((filter) => filter.after),
         [0, 2],
       );
+    }).pipe(Effect.scoped, Effect.provide(testLayer)),
+  );
+
+  it.effect("fails the turn as a transport error once reconnects run out", () =>
+    Effect.gen(function* () {
+      const fake = makeFakeMirt();
+      fake.streams.failWith = new MirtApiError({ detail: "mirtd is not reachable" });
+      const harness = yield* makeHarness(fake);
+      yield* harness.runtime.startTurn(yield* turnInput(harness.providerThread));
+      const terminal = (yield* harness.untilTerminal).at(-1);
+
+      assert.ok(terminal?.type === "turn.terminal" && terminal.status === "failed");
+      if (terminal?.type !== "turn.terminal" || terminal.status !== "failed") return;
+      assert.equal(terminal.failure.class, "transport_error");
+      // The first subscription plus five reconnects.
+      assert.equal(fake.subscriptions.length, 6);
+    }).pipe(Effect.scoped, Effect.provide(testLayer)),
+  );
+
+  it.effect("fails the turn at once when mirtd refuses the event stream", () =>
+    Effect.gen(function* () {
+      const fake = makeFakeMirt();
+      fake.streams.failWith = new MirtApiError({ detail: "unauthorized", status: 401 });
+      const harness = yield* makeHarness(fake);
+      yield* harness.runtime.startTurn(yield* turnInput(harness.providerThread));
+      const terminal = (yield* harness.untilTerminal).at(-1);
+
+      assert.ok(terminal?.type === "turn.terminal" && terminal.status === "failed");
+      if (terminal?.type !== "turn.terminal" || terminal.status !== "failed") return;
+      assert.equal(terminal.failure.class, "provider_error");
+      assert.equal(fake.subscriptions.length, 1);
+    }).pipe(Effect.scoped, Effect.provide(testLayer)),
+  );
+
+  it.effect("refuses to open a session below Full access", () =>
+    Effect.gen(function* () {
+      const fake = makeFakeMirt();
+      const adapter = yield* makeMirtAdapterV2({ instanceId: INSTANCE_ID, api: fake.api });
+      for (const policy of [
+        { ...runtimePolicy, runtimeMode: "approval-required" as const },
+        { ...runtimePolicy, maxRuntimeMode: "auto-accept-edits" as const },
+      ]) {
+        const error = yield* adapter
+          .openSession({
+            threadId: THREAD_ID,
+            providerSessionId: ProviderSessionId.make("session-mirt"),
+            modelSelection: modelSelection("claude-code/sonnet"),
+            runtimePolicy: policy,
+          })
+          .pipe(Effect.flip);
+        assert.match(error.message, /Full access/);
+      }
+    }).pipe(Effect.scoped, Effect.provide(testLayer)),
+  );
+
+  it.effect("refuses to start a task below Full access", () =>
+    Effect.gen(function* () {
+      const fake = makeFakeMirt();
+      const harness = yield* makeHarness(fake);
+      const input = yield* turnInput(harness.providerThread);
+      for (const policy of [
+        { ...runtimePolicy, runtimeMode: "auto" as const },
+        { ...runtimePolicy, maxRuntimeMode: "approval-required" as const },
+      ]) {
+        const error = yield* harness.runtime
+          .startTurn({ ...input, runtimePolicy: policy })
+          .pipe(Effect.flip);
+        assert.instanceOf(error.cause, ProviderAdapter.ProviderAdapterProtocolError);
+        assert.match(error.cause instanceof Error ? error.cause.message : "", /Full access/);
+      }
+      assert.deepStrictEqual(fake.createdTasks, []);
     }).pipe(Effect.scoped, Effect.provide(testLayer)),
   );
 
