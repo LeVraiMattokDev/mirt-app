@@ -114,7 +114,7 @@ reading of that material and have not been checked against running code.
 
 | T3 concept | Mirt concept | Gap / note |
 | ---------- | ------------ | ---------- |
-| Environment (one server) | One Mirt server per machine (127.0.0.1:4317), next to the fork's server | Mirt has no remote access of its own. The fork server provides it. |
+| Environment (one server) | One `mirtd` daemon per machine (127.0.0.1:4317), next to the fork's server | Mirt has no remote access of its own. The fork server provides it. |
 | Project / workspace root | `Project.rootPath` | **Gap:** multi-folder projects |
 | Worktree | none (agents run in the project root) | **Gap:** per-session working directory or git worktree |
 | Thread | `Session` (title ↔ title) | Archive, pin, settle, snooze, tags and unread stay T3-only UI state |

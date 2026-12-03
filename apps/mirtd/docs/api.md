@@ -14,12 +14,12 @@ validate requests (`src/api/schemas.ts`) and describe responses
 ## Basics
 
 - **Base URL:** `http://127.0.0.1:4317`. Set `MIRT_HOST` / `MIRT_PORT` or pass
-  `mirt serve --port N` to change it.
+  `mirtd serve --port N` to change it.
 - **Auth:** every `/v1/*` request needs `Authorization: Bearer <token>`. Auth is
   checked before the path is resolved or decoded, so unauthenticated requests
   always get `401`, whatever the path. The
   token is generated on first run in `~/.mirt/token` (mode 0600). Print it with
-  `mirt token`. Only `GET /v1/events` also accepts `?token=<token>`, because
+  `mirtd token`. Only `GET /v1/events` also accepts `?token=<token>`, because
   browser `EventSource` cannot set headers.
 - **Host guard:** the whole `Host` header must parse strictly as `name[:port]` or
   `[ipv6][:port]`, with port ≤ 65535. The name must be `127.0.0.1`, `localhost`
@@ -175,7 +175,7 @@ data: {"seq":42,"id":"evt_…","type":"agent.message","projectId":"prj_…","ses
 ## Example
 
 ```sh
-TOKEN=$(mirt token 2>/dev/null)
+TOKEN=$(mirtd token 2>/dev/null)
 H="authorization: Bearer $TOKEN"
 P=$(curl -s -H "$H" -H 'content-type: application/json' \
       -d '{"name":"demo","rootPath":"'"$PWD"'"}' localhost:4317/v1/projects | jq -r .id)

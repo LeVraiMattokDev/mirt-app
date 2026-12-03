@@ -41,12 +41,17 @@ Requires Node ≥ 22.13 (developed on Node 24 LTS).
 ```sh
 npm ci
 npm run dev            # or: npm run build && npm start
-# [mirt] API listening on http://127.0.0.1:4317
-# [mirt] token: ~/.mirt/token
+# [mirtd] API listening on http://127.0.0.1:4317
+# [mirtd] token: ~/.mirt/token
 
 npx tsx src/cli.ts token    # print the API token
 npx tsx src/cli.ts agents   # which agents are installed / implemented
 ```
+
+The backend's command is `mirtd` (the Mirt daemon): once built and installed
+(`npm link` or a global install) it runs as `mirtd serve`, `mirtd token` and
+`mirtd agents`. The `mirt` command belongs to the Mirt desktop/web app, which
+talks to `mirtd` on loopback.
 
 Then follow the curl walkthrough in [docs/api.md](docs/api.md#example). The
 built-in `mock` agent lets you exercise everything without any real agent

@@ -5,12 +5,12 @@ import { AgentRegistry } from './agents/registry.js';
 import { ensureToken, loadConfig } from './config.js';
 import { startMirt } from './server.js';
 
-const USAGE = `mirt: one workspace for all your AI coding agents (backend)
+const USAGE = `mirtd: the Mirt backend daemon (local API for the Mirt app)
 
 Usage:
-  mirt serve [--host 127.0.0.1] [--port 4317]   start the local API server
-  mirt token                                    print the local API token and where it is stored
-  mirt agents                                   list agent adapters and whether they are available
+  mirtd serve [--host 127.0.0.1] [--port 4317]  start the local API server
+  mirtd token                                   print the local API token and where it is stored
+  mirtd agents                                  list agent adapters and whether they are available
 
 Environment: MIRT_HOME, MIRT_DB, MIRT_HOST, MIRT_PORT, MIRT_MAX_CONCURRENCY, MIRT_ALLOWED_ORIGINS,
 MIRT_ALLOWED_HOSTS, MIRT_TOKEN, MIRT_DISABLE_MOCK_AGENT, MIRT_CLAUDE_BIN, MIRT_CLAUDE_PERMISSION_MODE
@@ -43,17 +43,17 @@ async function main(argv: string[]): Promise<number> {
   switch (cmd) {
     case 'serve': {
       if (!LOOPBACK.has(config.host)) {
-        console.warn(`[mirt] WARNING: binding to non-loopback host ${config.host}. The API controls coding agents on this machine.`);
+        console.warn(`[mirtd] WARNING: binding to non-loopback host ${config.host}. The API controls coding agents on this machine.`);
       }
       const mirt = await startMirt(config);
-      console.log(`[mirt] API listening on ${mirt.http.url}`);
-      console.log(`[mirt] data: ${config.dbPath}`);
-      console.log(`[mirt] token: ${mirt.tokenPath ?? '(from MIRT_TOKEN)'} (send as "Authorization: Bearer <token>")`);
+      console.log(`[mirtd] API listening on ${mirt.http.url}`);
+      console.log(`[mirtd] data: ${config.dbPath}`);
+      console.log(`[mirtd] token: ${mirt.tokenPath ?? '(from MIRT_TOKEN)'} (send as "Authorization: Bearer <token>")`);
       let stopping = false;
       const shutdown = (sig: string) => {
         if (stopping) return;
         stopping = true;
-        console.log(`[mirt] ${sig} received, stopping…`);
+        console.log(`[mirtd] ${sig} received, stopping…`);
         mirt.stop().then(
           () => process.exit(0),
           (err: unknown) => {
@@ -93,7 +93,7 @@ main(process.argv.slice(2)).then(
     if (code >= 0) process.exit(code);
   },
   (err: unknown) => {
-    console.error('[mirt]', err instanceof Error ? err.message : err);
+    console.error('[mirtd]', err instanceof Error ? err.message : err);
     process.exit(1);
   },
 );
