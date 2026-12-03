@@ -787,7 +787,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     background-color: var(--app-chrome-background);
   }
   body {
-    @apply text-foreground relative;
+    @apply text-foreground relative surface-grain;
     /* Inter with a tailed l and a serifed I, so Il1 never collide in paths,
        ids and model names. The opsz axis turns large sizes into Inter Display. */
     font-feature-settings: "cv05", "cv08";
@@ -1175,21 +1175,23 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   padding-right: max(env(safe-area-inset-right), 0px);
 }
 
-/* Grain for chrome surfaces that float above the body (see the --surface-grain note). The value
-   names the surface's own color, e.g. surface-grain-sidebar next to bg-sidebar: a veil of that
-   color sits over the overlay-blended tile, which is how the grain's strength is set (a background
-   layer has no opacity of its own). */
-@utility surface-grain-* {
-  --grain-surface: --value(--color-*);
-  background-image:
-    linear-gradient(
-      color-mix(in srgb, var(--grain-surface) var(--grain-veil), transparent),
-      color-mix(in srgb, var(--grain-surface) var(--grain-veil), transparent)
-    ),
-    var(--surface-grain);
-  background-repeat: repeat;
-  background-size: var(--surface-grain-size);
-  background-blend-mode: normal, overlay;
+/* Grain for chrome surfaces that float above the body (see the --surface-grain note). The element
+   must be positioned; isolate keeps the grain layer behind its content and gives the blend the
+   element's own (opaque) background as its backdrop. */
+@utility surface-grain {
+  isolation: isolate;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--surface-grain) 0 0 / var(--surface-grain-size) repeat;
+    mix-blend-mode: overlay;
+    opacity: var(--grain-opacity);
+  }
 }
 
 /* Suppress all transitions during theme changes */
@@ -1888,30 +1890,17 @@ body {
   --desktop-window-right-resize-inset: 6px;
 }
 
-/* App-chrome grain: the CC0 film-grain tile in public/textures (docs/DESIGN.md, Texture). Baked
-   into each surface's own background (behind content) rather than a fixed overlay on top: a
-   full-viewport overlay forces the compositor to re-blend every frame any animation produces,
-   which multiplied idle GPU cost. Surfaces that float over the body (e.g. the inset main card) opt
-   in with surface-grain-*. The tile is mid-grey, so the overlay blend shades any theme without
-   tinting it; --grain-veil is the share of the surface color laid back over it, and its floor
-   keeps muted text at 4.5:1 on the darkest speck. */
+/* App-chrome grain: the CC0 film-grain tile in public/textures (docs/DESIGN.md, Texture), drawn by
+   the surface-grain utility as a layer behind each surface's content rather than a fixed overlay on
+   top: a full-viewport overlay forces the compositor to re-blend every frame any animation
+   produces, which multiplied idle GPU cost. Surfaces that float over the body (e.g. the inset main
+   card) carry the utility too. The tile is mid-grey and overlay-blended, so it shades any theme
+   without tinting it; --grain-opacity is its strength, capped so muted text keeps 4.5:1 on the
+   darkest speck. */
 :root {
   --surface-grain: url("/textures/film-grain.webp");
   --surface-grain-size: 256px 256px;
-  --grain-veil: 60%;
-}
-
-body {
-  --grain-surface: var(--app-chrome-background);
-  background-image:
-    linear-gradient(
-      color-mix(in srgb, var(--grain-surface) var(--grain-veil), transparent),
-      color-mix(in srgb, var(--grain-surface) var(--grain-veil), transparent)
-    ),
-    var(--surface-grain);
-  background-repeat: repeat;
-  background-size: var(--surface-grain-size);
-  background-blend-mode: normal, overlay;
+  --grain-opacity: 0.4;
 }
 
 pre,
@@ -2851,7 +2840,7 @@ code {
    corner, over a soft red glow. Nothing animates and text never sits on a field.
    html[data-texture] (Settings → Appearance → Texture) picks off, subtle (default) or rich.
    Off, reduced transparency, more contrast and forced colors drop every url(): surface grain
-   resolves to none and fields are display: none, so their pseudo-elements never exist and no
+   resolves to none at opacity 0 and fields are display: none, so their pseudo-elements never exist and no
    tile is requested. */
 :root {
   --texture-ink: color-mix(in srgb, var(--foreground) 9%, transparent);
@@ -2866,13 +2855,13 @@ code {
 }
 
 html[data-texture="rich"] {
-  --grain-veil: 45%;
+  --grain-opacity: 0.55;
   --texture-ink: color-mix(in srgb, var(--foreground) 14%, transparent);
   --texture-spot: color-mix(in srgb, #d42418 48%, transparent);
   --texture-glow: color-mix(in srgb, #d42418 15%, transparent);
 
   @variant dark {
-    --grain-veil: 40%;
+    --grain-opacity: 0.6;
     --texture-ink: color-mix(in srgb, #ff5b47 17%, transparent);
     --texture-spot: color-mix(in srgb, #ff5b47 38%, transparent);
     --texture-glow: color-mix(in srgb, #ff5b47 20%, transparent);
@@ -2882,13 +2871,13 @@ html[data-texture="rich"] {
 /* Important, so off beats the rich and dark-mode selectors above, whatever their weight. */
 html[data-texture="off"] {
   --surface-grain: none !important;
-  --grain-veil: 0% !important;
+  --grain-opacity: 0 !important;
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   :root {
     --surface-grain: none !important;
-    --grain-veil: 0% !important;
+    --grain-opacity: 0 !important;
   }
 }
 
