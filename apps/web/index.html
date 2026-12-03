@@ -577,15 +577,15 @@
           filter: brightness(1);
         }
       }
+      /* Hidden until the arches meet (the delay holds the 0% frame), then two blinks. */
       @keyframes boot-cursor {
         0%,
-        50% {
-          opacity: 1;
-        }
         25%,
         75% {
           opacity: 0;
         }
+        1%,
+        50%,
         100% {
           opacity: 1;
         }
