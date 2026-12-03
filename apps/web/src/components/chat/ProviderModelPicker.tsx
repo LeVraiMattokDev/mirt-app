@@ -162,6 +162,10 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
   const docked = props.effortColumn !== undefined;
   const [highlightStore] = useState(createModelPickerHighlightStore);
   const { favorites } = useEnvironmentModelPreferences(props.environmentId);
+  const favoriteKeys = new Set(
+    favorites.map((favorite) => providerModelKey(favorite.provider, favorite.model)),
+  );
+  const [footerSlot, setFooterSlot] = useState<HTMLDivElement | null>(null);
 
   const activeEntry =
     props.instanceEntries.find((entry) => entry.instanceId === props.activeInstanceId) ?? null;
@@ -202,11 +206,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
           instanceAccentColor: activeEntry.accentColor,
           acpRegistryAgentId: activeEntry.acpRegistryAgentId,
           acpRegistryIconUrl: activeEntry.acpRegistryIconUrl,
-          isFavorite: favorites.some(
-            (favorite) =>
-              providerModelKey(favorite.provider, favorite.model) ===
-              providerModelKey(activeInstanceId, selectedModel.slug),
-          ),
+          instanceId: activeInstanceId,
           isUnavailable: selectedModel.isUnavailable,
         }
       : null;
@@ -359,6 +359,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
         ? {
             docked,
             highlightStore,
+            footerSlot,
             onFocusEffort: () => void focusEffort("any"),
             // Inside the fixed height, so switching to or from a ChatGPT plan never resizes it.
             ...(props.selectedModels === undefined
@@ -513,7 +514,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
             <div className="flex max-h-(--available-height) flex-col">
               {/* One fixed height, so a model with more options never resizes the popup. Short
                   windows shrink it and keep the footer. */}
-              <div className="flex h-94 min-h-0 max-sm:h-auto max-sm:flex-col">
+              <div className="flex h-85 min-h-0 max-sm:h-auto max-sm:flex-col">
                 {picker}
                 <div
                   data-model-picker-effort
@@ -526,10 +527,16 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
                     searchInputRef.current?.focus();
                   }}
                 >
-                  <ModelPickerInspector store={highlightStore} fallback={inspectorFallback} />
+                  <ModelPickerInspector
+                    store={highlightStore}
+                    fallback={inspectorFallback}
+                    favoriteKeys={favoriteKeys}
+                  />
                   {props.effortColumn}
                 </div>
               </div>
+              {/* The picker's keyboard footer renders here, across both columns. */}
+              <div ref={setFooterSlot} />
               {props.footer}
             </div>
           </DockedPickerContext>

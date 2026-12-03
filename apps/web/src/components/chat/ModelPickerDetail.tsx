@@ -1,4 +1,4 @@
-import type { ProviderDriverKind } from "@t3tools/contracts";
+import type { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts";
 import { useGT } from "gt-react";
 import { BrainIcon, GaugeIcon, StarIcon, ZapIcon } from "lucide-react";
 import { type ReactNode, useSyncExternalStore } from "react";
@@ -6,6 +6,7 @@ import { Kbd } from "../ui/kbd";
 import { cn } from "~/lib/utils";
 import { getDisplayModelName } from "./providerIconUtils";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
+import { providerModelKey } from "../../modelOrdering";
 import {
   formatContextTokens,
   getModelHints,
@@ -25,7 +26,7 @@ export type ModelPickerInspectorModel = {
   instanceAccentColor?: string | undefined;
   acpRegistryAgentId?: string | undefined;
   acpRegistryIconUrl?: string | undefined;
-  isFavorite: boolean;
+  instanceId: ProviderInstanceId;
   isUnavailable?: boolean | undefined;
 };
 
@@ -53,7 +54,7 @@ export function createModelPickerHighlightStore() {
 }
 
 function sameFlags(a: ModelPickerInspectorModel, b: ModelPickerInspectorModel) {
-  return a.isFavorite === b.isFavorite && a.isUnavailable === b.isUnavailable;
+  return a.isUnavailable === b.isUnavailable;
 }
 
 export type ModelPickerHighlightStore = ReturnType<typeof createModelPickerHighlightStore>;
@@ -121,6 +122,8 @@ export function ModelPickerInspector(props: {
   store: ModelPickerHighlightStore;
   /** The model in use, shown when the list has no highlight. */
   fallback: ModelPickerInspectorModel | null;
+  /** Read live, so starring the highlighted row updates the badge at once. */
+  favoriteKeys: ReadonlySet<string>;
 }) {
   const gt = useGT();
   const labels = useHintLabels();
@@ -128,6 +131,7 @@ export function ModelPickerInspector(props: {
   const model = highlighted ?? props.fallback;
   if (!model) return null;
   const isCurrent = model.key === props.fallback?.key;
+  const isFavorite = props.favoriteKeys.has(providerModelKey(model.instanceId, model.slug));
   const hints = getModelHints(model.slug);
   const SpeedIcon = hints ? SPEED_ICON[hints.speed] : null;
 
@@ -137,7 +141,7 @@ export function ModelPickerInspector(props: {
       aria-label={gt`Model details`}
       className="shrink-0 border-b border-border/70 max-sm:hidden"
     >
-      <div className="relative isolate h-11 border-b border-border/50">
+      <div className="relative isolate h-9 border-b border-border/50">
         <div className="texture-field" aria-hidden="true" />
         <span className="absolute -bottom-3.5 left-3 grid size-7 place-items-center rounded-md border border-border/80 bg-popover shadow-xs/5">
           <ProviderInstanceIcon
@@ -151,7 +155,7 @@ export function ModelPickerInspector(props: {
           />
         </span>
         <span className="absolute top-2 right-2 flex gap-1">
-          {model.isFavorite ? (
+          {isFavorite ? (
             <HintPill>
               <StarIcon className="size-2.5 fill-current text-warning" aria-hidden="true" />
               <span className="sr-only">{gt`Favorite`}</span>
@@ -168,7 +172,7 @@ export function ModelPickerInspector(props: {
           ) : null}
         </span>
       </div>
-      <div className="px-3 pt-5 pb-3">
+      <div className="px-3 pt-4 pb-2.5">
         <p className="truncate text-2xs text-muted-foreground">
           {model.subProvider
             ? `${model.instanceDisplayName} · ${model.subProvider}`
@@ -234,7 +238,11 @@ export function ModelPickerHintAnnouncer(props: { store: ModelPickerHighlightSto
   );
 }
 
-/** The keys that work right now. List keys hide when there is nothing to move through. */
+/**
+ * The keys that work right now. List keys hide when there is nothing to move through. Esc has its
+ * own slot that never shrinks; the other hints clip first, and the narrow undocked picker leaves
+ * out the arrow keys.
+ */
 export function ModelPickerKeyboardFooter(props: {
   hasResults: boolean;
   searching: boolean;
@@ -250,20 +258,30 @@ export function ModelPickerKeyboardFooter(props: {
   );
   return (
     <div
-      className="mt-auto flex h-7 shrink-0 items-center gap-3 overflow-hidden border-t border-border/70 px-3 text-2xs text-muted-foreground"
+      className={cn(
+        "flex h-7 shrink-0 items-center border-t border-border/70 px-3 text-2xs text-muted-foreground",
+        props.docked ? "gap-3" : "mt-auto gap-2",
+      )}
       aria-hidden="true"
     >
-      {props.hasResults ? (
-        <>
-          {key("↑↓", gt({ context: "keyboard hint: arrow keys" })`Move`)}
-          {key("↵", gt({ context: "keyboard hint: Enter" })`Choose`)}
-          {props.multiple ? key("⇧↵", gt({ context: "keyboard hint: Shift+Enter" })`Add`) : null}
-          {props.docked
-            ? key("→", gt({ context: "keyboard hint: move to the effort column" })`Effort`)
-            : null}
-        </>
-      ) : null}
-      <span className="ms-auto flex shrink-0 items-center gap-1">
+      <span
+        className={cn(
+          "flex min-w-0 flex-1 items-center overflow-hidden",
+          props.docked ? "gap-3" : "gap-2",
+        )}
+      >
+        {props.hasResults ? (
+          <>
+            {props.docked ? key("↑↓", gt({ context: "keyboard hint: arrow keys" })`Move`) : null}
+            {key("↵", gt({ context: "keyboard hint: Enter" })`Choose`)}
+            {props.multiple ? key("⇧↵", gt({ context: "keyboard hint: Shift+Enter" })`Add`) : null}
+            {props.docked
+              ? key("→", gt({ context: "keyboard hint: move to the effort column" })`Effort`)
+              : null}
+          </>
+        ) : null}
+      </span>
+      <span className="flex shrink-0 items-center gap-1 whitespace-nowrap">
         <Kbd>Esc</Kbd>
         {props.searching
           ? gt({ context: "keyboard hint: Escape clears the search" })`Clear`

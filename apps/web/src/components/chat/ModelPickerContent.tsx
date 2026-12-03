@@ -17,6 +17,7 @@ import {
 import { groupModelsBySubProvider } from "@t3tools/client-runtime/providerSubProviders";
 import { useNavigate } from "@tanstack/react-router";
 import { LegendList, type LegendListRef } from "@legendapp/list/react";
+import { createPortal } from "react-dom";
 import {
   memo,
   useState,
@@ -468,6 +469,8 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   listFooter?: ReactNode;
   /** Shared with a docked inspector, which previews the highlighted model. */
   highlightStore?: ModelPickerHighlightStore;
+  /** Docked, the popup's full-width row the keyboard footer renders into. */
+  footerSlot?: HTMLElement | null;
 }) {
   const gt = useGT();
   const messages = useMessages();
@@ -491,6 +494,8 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   const highlightedModelKeyRef = useRef<string | null>(null);
   const [ownHighlightStore] = useState(createModelPickerHighlightStore);
   const highlightStore = props.highlightStore ?? ownHighlightStore;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a closed picker must not leave its last highlight in a store the docked inspector outlives
+  useLayoutEffect(() => () => highlightStore.set(null), [highlightStore]);
   const [recents, setRecents] = useState(() =>
     props.environmentId ? readModelPickerRecents(props.environmentId) : [],
   );
@@ -1051,7 +1056,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
       instanceAccentColor: model.instanceAccentColor,
       acpRegistryAgentId: model.acpRegistryAgentId,
       acpRegistryIconUrl: model.acpRegistryIconUrl,
-      isFavorite: favoritesSet.has(providerModelKey(model.instanceId, model.slug)),
+      instanceId: model.instanceId,
       isUnavailable: model.isUnavailable,
     };
   };
@@ -1494,12 +1499,25 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
               onOpenProviderSetup={onOpenProviderSetup}
             />
             {props.listFooter}
-            <ModelPickerKeyboardFooter
-              hasResults={filteredItemKeys.length > 0}
-              searching={isSearching}
-              multiple={onToggleModel !== undefined}
-              docked={props.onFocusEffort !== undefined}
-            />
+            {props.footerSlot ? (
+              // Docked, the footer spans the list and the effort column, so no hint clips.
+              createPortal(
+                <ModelPickerKeyboardFooter
+                  hasResults={filteredItemKeys.length > 0}
+                  searching={isSearching}
+                  multiple={onToggleModel !== undefined}
+                  docked
+                />,
+                props.footerSlot,
+              )
+            ) : (
+              <ModelPickerKeyboardFooter
+                hasResults={filteredItemKeys.length > 0}
+                searching={isSearching}
+                multiple={onToggleModel !== undefined}
+                docked={false}
+              />
+            )}
             <ModelPickerHintAnnouncer store={highlightStore} />
             <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
               {isSearching
