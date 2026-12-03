@@ -185,39 +185,72 @@ Add a case to `modelPickerHints.test.ts`. A new strength needs a label in `Model
 
 ## Texture
 
-A quiet print texture: grain like uncoated paper, halftone dots that ramp out from a corner, and a soft glow in the
-accent. The look follows grainy-gradient and halftone work (morrre_dsgn; the Pixelbuddha halftone and grain packs,
-Grainient and Pixel Surplus served as references only).
+A risograph print: grain like uncoated paper, a halftone screen that dissolves from one corner in signal red, and a
+soft red glow under the dots. Visible, never noisy.
 
-**Licensing:** everything is procedural CSS and inline SVG. No texture image was downloaded or shipped, so there is
-nothing to license beyond this repository's MIT code.
+**Source and licence.** The three tiles in [`apps/web/public/textures`](../apps/web/public/textures) come from
+MOTION/LAB "Grain & Noise Textures 12" (<https://motionlab.one/assets/grain-noise-textures-12>), released under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). No attribution is required; it is credited in
+[`LICENSES.md`](../apps/web/public/textures/LICENSES.md) anyway. Everything else is CSS.
 
-| Token                                     | Role                                                               |
-| ----------------------------------------- | ------------------------------------------------------------------ |
-| `--surface-grain`, `--surface-grain-size` | Grain tile baked into chrome surfaces (sidebar, main canvas, body) |
-| `--texture-grain-field`                   | Stronger grain, only inside decorative fields                      |
-| `--texture-halftone-color`                | Dot color, mixed from `--foreground`                               |
-| `--texture-halftone-step`, `-dot`         | Dot grid pitch and radius                                          |
-| `--texture-glow-color`                    | Glow, mixed from `--primary`, so themes recolor it                 |
-| `--texture-field-opacity`                 | 0 turns every field off                                            |
+| File                 | Size     | Processing (from the 1024×1024 seamless sources)                 |
+| -------------------- | -------- | ---------------------------------------------------------------- |
+| `halftone-dots.webp` | 72,394 B | luminance inverted into an alpha mask (white ink), lossy WebP    |
+| `film-grain.webp`    | 28,816 B | from `film-grain-mid`, greyscale, resized to 512×512, lossy WebP |
+| `dust-speckle.webp`  | 41,806 B | luminance turned into an alpha mask (white ink), lossy WebP      |
 
-`.texture-field` is a decorative layer: an absolutely placed element inside a `relative isolate` parent, with
-`data-origin` (`top-left`, `bottom-right`, `center`; top-right by default) moving the ramp. It is static and
-`contain: strict`; nothing animates and nothing uses `backdrop-filter`. Grain stays baked into each surface's own
-background rather than a full-screen overlay, which would make the compositor re-blend every animated frame.
+About 140 KB in all, fetched once and cached. They are root-relative (`/textures/…`) like the favicons, which the
+Vite dev server, the server's static handler and the desktop protocol all serve from the web build's root.
 
-Where it appears: the boot screen (dots and glow around the mark), the new-thread empty state (top-right quarter of
-the canvas), the picker (grain on the list, a textured band on the inspector, a dotted disc behind the empty-state
-icons), and grain on the sidebar and main canvas.
+**Tinting.** The halftone and dust tiles carry only alpha, so they are used as `mask-image` over a flat
+`background-color`: the color is the ink. A radial gradient listed first in the same mask (`mask-composite:
+intersect`) fades the dots out, and `.texture-field` masks the whole field again so nothing reaches its edge. The grain
+tile is mid-grey and drawn with `background-blend-mode: overlay`, which shades any surface without tinting it. A
+background layer has no opacity, so its strength comes from a veil: a gradient of the surface's own color at
+`--grain-veil` laid back over the grain.
 
-Rules: text never sits on a field (the hero field stays in the corner, the inspector band holds only solid pills, the
-empty-state disc holds only the icon tile). Surface grain does sit under text, so a light speck peaks at 2.5% ink
-(3% in Rich): muted text stays at least 4.5:1 even on a speck on the sidebar. In dark mode a chalk speck peaks at 7%
-(12% in Rich), leaving muted text at least 5.0:1 on carbon.
+| Token                  | Role                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------- |
+| `--surface-grain`      | The grain tile (`none` when texture is off)                                             |
+| `--surface-grain-size` | 256 px, so the 512 px tile maps 1:1 to device pixels on 2× displays                     |
+| `--grain-veil`         | Share of the surface color over the grain: 60% Subtle; 45% (paper) or 40% (carbon) Rich |
+| `--texture-ink`        | Fine screen and dust: carbon ink on paper, `#FF5B47` at low alpha on carbon             |
+| `--texture-spot`       | The coarser corner screen: `#D42418` on paper, `#FF5B47` on carbon                      |
+| `--texture-glow`       | The radial glow under the dots                                                          |
 
-**Switching it:** Settings → Appearance → **Texture** (Off, Subtle by default, Rich), stored with the other client
-appearance settings and applied as `html[data-texture]`; the boot screen reads the same value. Reduced transparency,
-more contrast and forced colors turn every texture off. Built-in and custom themes keep their own grain.
+Surfaces use `surface-grain-<color>` next to their background, naming the same color so the veil matches:
+`bg-sidebar surface-grain-sidebar`, `bg-background surface-grain-background`. `body` does the same with the app
+chrome color. `.texture-field` is a decorative layer: an absolutely placed element inside a `relative isolate` parent,
+with `data-origin` (`top-left`, `bottom-right`, `center`; top-right by default) choosing the corner. Its `::before`
+is the fine ink screen plus dust (512 px tile), its `::after` the coarser red screen (768 px) that fades sooner.
+
+Where it appears: the boot screen (red screen and glow around the mark), the new-thread empty state (top-right quarter
+of the canvas), the picker (grain on the list, the inspector band, the disc behind the empty-state icons), and grain
+on the body, sidebar and main canvas. Everything is static and `contain: strict`; nothing animates and nothing uses
+`backdrop-filter`. Grain stays baked into each surface's own background rather than a full-screen overlay, which would
+make the compositor re-blend every animated frame.
+
+**Contrast.** Text never sits on a field (the hero field stays in the corner, the inspector band holds only solid
+pills, the empty-state disc holds only the icon tile). Surface grain does sit under text. Measured on the tile's
+darkest and lightest pixels (L 76 and 177 of 255) through the overlay blend and the veil, the worst muted-text
+contrast is:
+
+| Surface       | Subtle | Rich | Off  |
+| ------------- | ------ | ---- | ---- |
+| Paper         | 5.12   | 5.07 | 5.25 |
+| Paper sunk    | 4.60   | 4.53 | 4.78 |
+| Paper raised  | 5.72   | 5.70 | 5.77 |
+| Carbon        | 6.55   | 6.44 | 6.75 |
+| Carbon sunk   | 6.96   | 6.90 | 7.08 |
+| Carbon raised | 6.01   | 5.85 | 6.31 |
+
+Paper sunk (the sidebar) sets the floor: a veil below about 40% there drops muted text under 4.5:1, so keep Rich at
+or above 45% on paper.
+
+**Switching it.** Settings → Appearance → **Texture** (Off, Subtle by default, Rich), stored with the other client
+appearance settings and applied as `html[data-texture]`; the boot script reads the same value before the first paint.
+Off, reduced transparency, more contrast and forced colors set `--surface-grain` to `none` and hide every field and
+the boot screen's pseudo-elements, so no tile is requested. Themes share the same grain; the fields keep Mirt's red.
 
 ## Seeing each surface
 
