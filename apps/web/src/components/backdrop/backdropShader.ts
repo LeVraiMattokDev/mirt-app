@@ -1,7 +1,8 @@
 /**
  * The Mirt backdrop: one fragment shader drawing a red, orange and magenta ribbon (or aurora, or
- * a halftone dissolve) with grain. Text safety lives here: inside `uSafe`, and everywhere when
- * `uAmbient` is set, luminance is pulled toward the canvas so text keeps 4.5:1.
+ * a halftone dissolve) with grain. Text safety lives here: inside `uSafe`, along the header strip,
+ * and everywhere when `uAmbient` is set, luminance is pulled toward the canvas so muted text keeps
+ * 4.5:1 (docs/DESIGN.md, Text safety).
  */
 
 export const BACKDROP_STYLES = { ribbon: 0, aurora: 1, halftone: 2 } as const;
@@ -42,8 +43,16 @@ float fbm(vec2 p) {
   for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; }
   return v;
 }
-vec3 toLinear(vec3 c) { return pow(c, vec3(2.2)); }
-float luminance(vec3 c) { return dot(toLinear(clamp(c, 0.0, 1.0)), vec3(0.2126, 0.7152, 0.0722)); }
+// The exact sRGB transfer, so the guard below measures luminance the way WCAG does.
+vec3 toLinear(vec3 c) {
+  c = clamp(c, 0.0, 1.0);
+  return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+}
+vec3 toSrgb(vec3 c) {
+  c = clamp(c, 0.0, 1.0);
+  return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+}
+float luminance(vec3 linear) { return dot(linear, vec3(0.2126, 0.7152, 0.0722)); }
 
 // The ribbon's center line rises from the bottom left to the top right, under the hero text.
 float ribbonCenter(float x, float t) {
@@ -99,10 +108,6 @@ void main() {
   strand *= uStrength;
 
   vec3 red = vec3(0.831, 0.141, 0.094);
-  vec3 orange = vec3(1.0, 0.47, 0.17);
-  vec3 magenta = vec3(0.78, 0.11, 0.45);
-  vec3 violet = vec3(0.22, 0.04, 0.26);
-  vec3 cream = vec3(1.0, 0.92, 0.82);
   float hue = fbm(vec2(uv.x * 1.8, 9.0 + t * 0.02));
 
   vec3 col;
@@ -151,27 +156,25 @@ void main() {
   float grain = hash(frag + 17.0) - 0.5;
   col += grain * (uDark > 0.5 ? 0.05 : 0.035) * (0.55 + 0.45 * clamp(field + edge, 0.0, 1.0));
 
-  // Keep text legible: inside the safe rectangle, and everywhere in ambient mode.
+  // Keep text legible: inside the safe rectangle, under the header (its top 56 CSS px, fading
+  // out by 88), and everywhere in ambient mode. Grain is already in col, so it is guarded too.
   vec2 feather = vec2(0.14, 0.12);
   float inSafe = smoothstep(uSafe.x - feather.x, uSafe.x, uv.x) * smoothstep(uSafe.z + feather.x, uSafe.z, uv.x)
                * smoothstep(uSafe.y - feather.y, uSafe.y, uv.y) * smoothstep(uSafe.w + feather.y, uSafe.w, uv.y);
-  float guard = max(inSafe, uAmbient);
-  float lb = luminance(uBase);
-  float lc = luminance(col);
-  if (uDark > 0.5) {
-    // Chalk text keeps 4.5:1 up to a luminance of about 0.14; 0.1 leaves headroom. Behind the
-    // thread (ambient) the field stays much quieter.
-    float cap = mix(0.1, 0.03, uAmbient);
-    if (lc > cap && lc > lb + 0.0001) {
-      float k = clamp((cap - lb) / (lc - lb), 0.0, 1.0);
-      col = mix(col, mix(uBase, col, k), guard);
-    }
-  } else {
-    float floorLum = 0.74;
-    if (lc < floorLum && lc < lb - 0.0001) {
-      float k = clamp((lb - floorLum) / (lb - lc), 0.0, 1.0);
-      col = mix(col, mix(uBase, col, k), guard);
-    }
+  float header = smoothstep(88.0, 56.0, (uRes.y - frag.y) / uPixelRatio);
+  float guard = max(max(inSafe, header), uAmbient);
+  col = clamp(col, 0.0, 1.0);
+  vec3 linBase = toLinear(uBase);
+  vec3 lin = toLinear(col);
+  float lb = luminance(linBase);
+  float lc = luminance(lin);
+  // Muted text (#a19d92 on carbon, #66625a on paper) keeps about 4.7:1 at these limits.
+  float limit = uDark > 0.5 ? 0.032 : 0.78;
+  bool beyond = uDark > 0.5 ? lc > limit && lc > lb + 0.0001 : lc < limit && lc < lb - 0.0001;
+  if (beyond) {
+    // Mixing in linear light moves luminance linearly, so k lands exactly on the limit.
+    float k = clamp((limit - lb) / (lc - lb), 0.0, 1.0);
+    col = mix(col, toSrgb(mix(linBase, lin, k)), guard);
   }
 
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);

@@ -1730,9 +1730,13 @@ export default function ChatView(props: ChatViewProps) {
     runlessWorkStartedAt,
   });
   const lastServerMessage = serverProjection?.messages.at(-1);
-  // An agent waiting on an approval or an answer is not working; the edge rests with it.
+  // An agent waiting on an approval or an answer is not working; the edge rests with it. Pending
+  // requests keep the runtime "running", so they are checked directly.
   const composerEnergy: ComposerEnergy =
-    !isWorking || activeRuntime?.status === "waiting"
+    !isWorking ||
+    activeRuntime?.status === "waiting" ||
+    pendingApprovals.length > 0 ||
+    pendingUserInputs.length > 0
       ? "idle"
       : lastServerMessage?.role === "assistant" && lastServerMessage.streaming
         ? "answering"
@@ -4020,6 +4024,8 @@ export default function ChatView(props: ChatViewProps) {
                         hero={isDraftHeroState}
                       >
                         <ComposerSurface.Host
+                          energy={composerEnergy}
+                          hero={isDraftHeroState}
                           inert={queuedRunEdit.isSaving}
                           aria-busy={queuedRunEdit.isSaving}
                         >

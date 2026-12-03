@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
 
@@ -40,27 +40,51 @@ function Shell({
       {...props}
     >
       {energy ? (
-        <span
-          aria-hidden="true"
-          className="composer-energy"
-          data-energy={energy}
-          data-hero={hero || undefined}
-        >
+        <EnergyLayer energy={energy} hero={hero}>
           <span className="composer-energy-glow" />
-          <span className="composer-energy-ring">
-            <span className="composer-energy-light" />
-          </span>
-        </span>
+        </EnergyLayer>
       ) : null}
       {children}
     </div>
   );
 }
 
+/** The soft glow lights the page under the whole shell; the ring traces the rounded card only. */
+function EnergyLayer({
+  energy,
+  hero,
+  children,
+}: {
+  energy: ComposerEnergy;
+  hero: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className="composer-energy"
+      data-energy={energy}
+      data-hero={hero || undefined}
+    >
+      {children}
+    </span>
+  );
+}
+
 const outlineClasses =
   "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-(--chat-composer-outline) dark:after:inset-shadow-2xs dark:after:inset-shadow-(color:--chat-composer-highlight)";
 
-function Host({ className, ...props }: ComponentProps<"div">) {
+function Host({
+  energy,
+  hero = false,
+  className,
+  children,
+  ...props
+}: ComponentProps<"div"> & {
+  /** Same as Shell's; pass both so the glow and the ring agree. */
+  energy?: ComposerEnergy;
+  hero?: boolean;
+}) {
   return (
     <div
       data-slot="composer-host"
@@ -72,7 +96,16 @@ function Host({ className, ...props }: ComponentProps<"div">) {
         className,
       )}
       {...props}
-    />
+    >
+      {energy ? (
+        <EnergyLayer energy={energy} hero={hero}>
+          <span className="composer-energy-ring">
+            <span className="composer-energy-light" />
+          </span>
+        </EnergyLayer>
+      ) : null}
+      {children}
+    </div>
   );
 }
 

@@ -92,9 +92,6 @@ function startClientAppearance(): void {
     if (previous?.backdrop !== settings.backdrop) {
       root.dataset.backdrop = settings.backdrop;
     }
-    if (previous?.backdropIntensity !== settings.backdropIntensity) {
-      root.dataset.backdropIntensity = settings.backdropIntensity;
-    }
     if (previous?.chatWidth !== settings.chatWidth) {
       root.dataset.chatWidth = settings.chatWidth;
     }

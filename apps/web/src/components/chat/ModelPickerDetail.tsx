@@ -130,7 +130,7 @@ export function ModelPickerInspector(props: {
       aria-label={gt`Model details`}
       className="shrink-0 border-b border-border/70 max-sm:hidden"
     >
-      <div className="relative isolate h-20 overflow-hidden">
+      <div className="relative isolate h-14 overflow-hidden">
         <ModelAura seed={model.key} hints={hints} />
         <span className="absolute top-2 right-2 flex gap-1">
           {isFavorite ? (
@@ -151,8 +151,8 @@ export function ModelPickerInspector(props: {
           ) : null}
         </span>
       </div>
-      <div className="relative px-3.5 pb-3">
-        <span className="-mt-5 mb-2 grid size-10 place-items-center rounded-lg border border-border/80 bg-popover shadow-sm/5">
+      <div className="relative px-3.5 pb-2.5">
+        <span className="-mt-4 mb-1.5 grid size-9 place-items-center rounded-lg border border-border/80 bg-popover shadow-sm/5">
           <ProviderInstanceIcon
             driverKind={model.driverKind}
             displayName={model.instanceDisplayName}
@@ -174,7 +174,7 @@ export function ModelPickerInspector(props: {
         <p className="mt-0.5 truncate font-mono text-2xs text-muted-foreground">{model.slug}</p>
         {hints && SpeedIcon ? (
           <>
-            <dl className="mt-3 flex flex-col gap-1.5 text-xs">
+            <dl className="mt-2 flex flex-col gap-1 text-xs">
               <div className="flex items-center gap-3">
                 <dt className="w-16 shrink-0 text-muted-foreground">
                   {gt({ context: "model hint label" })`Speed`}
@@ -204,22 +204,16 @@ export function ModelPickerInspector(props: {
                 </div>
               ) : null}
             </dl>
-            <p className="mt-2.5 flex items-center gap-1.5 text-xs leading-snug text-foreground">
+            <p className="mt-2 flex items-center gap-1.5 text-xs leading-snug text-foreground">
               <SpeedIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
               {labels.strength[hints.strength]}
             </p>
           </>
         ) : (
-          <p className="mt-3 text-xs leading-snug text-muted-foreground">
+          <p className="mt-2 text-xs leading-snug text-muted-foreground">
             {gt`No speed or cost hints for this model yet.`}
           </p>
         )}
-        {!isCurrent && !model.isUnavailable ? (
-          <p className="mt-2.5 flex items-center gap-1 text-2xs text-muted-foreground">
-            <Kbd>↵</Kbd>
-            {gt`Switch to this model`}
-          </p>
-        ) : null}
       </div>
     </section>
   );

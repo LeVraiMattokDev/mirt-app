@@ -2839,6 +2839,8 @@ code {
    ribbon gradient that small brand surfaces (picker header, empty states) reuse. */
 @layer components {
   .mirt-backdrop[data-fallback="true"] {
+    /* The shader guards the header strip itself; the fallback gradient fades in below it. */
+    mask-image: linear-gradient(to bottom, transparent 56px, #000 120px);
     background:
       radial-gradient(
         60% 45% at 92% 22%,
@@ -2917,7 +2919,8 @@ code {
       linear-gradient(#000 0 0) content-box exclude,
       linear-gradient(#000 0 0);
   }
-  /* Under the composer's glass (the shell isolates), so it lights the page, not the text. */
+  /* Under the composer's glass (the shell isolates), so it lights the page, not the text. The
+     ring lives on the card (composer-host) so it follows the rounded edge, not the context row. */
   .composer-energy-glow {
     z-index: -1;
     inset: -22px;
@@ -2929,6 +2932,14 @@ code {
       var(--mirt-signal) 0%,
       var(--mirt-energy-magenta) 45%,
       transparent 78%
+    );
+  }
+  /* The context row's muted text sits on translucent glass; the glow stops above it. */
+  [data-slot="composer-shell"][data-context-row] > .composer-energy > .composer-energy-glow {
+    mask-image: linear-gradient(
+      to bottom,
+      #000 calc(100% - 5rem),
+      transparent calc(100% - 3.25rem)
     );
   }
   /* The travelling light, only while the agent works. */
@@ -2956,18 +2967,20 @@ code {
     --energy-ring: 0.55;
     --energy-glow: 0.22;
   }
-  [data-slot="composer-shell"]:focus-within > .composer-energy {
+  :is([data-slot="composer-shell"], [data-slot="composer-host"]):focus-within > .composer-energy {
     --energy-ring: 1;
     --energy-glow: 0.5;
   }
   .composer-energy[data-energy="thinking"],
-  [data-slot="composer-shell"]:focus-within > .composer-energy[data-energy="thinking"] {
+  :is([data-slot="composer-shell"], [data-slot="composer-host"]):focus-within
+    > .composer-energy[data-energy="thinking"] {
     --energy-ring: 0.7;
     --energy-glow: 0.5;
     --energy-travel: 1;
   }
   .composer-energy[data-energy="answering"],
-  [data-slot="composer-shell"]:focus-within > .composer-energy[data-energy="answering"] {
+  :is([data-slot="composer-shell"], [data-slot="composer-host"]):focus-within
+    > .composer-energy[data-energy="answering"] {
     --energy-ring: 1;
     --energy-glow: 0.7;
     --energy-travel: 1;
