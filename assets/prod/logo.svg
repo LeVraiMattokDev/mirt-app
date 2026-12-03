@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Mirt">
 <rect width="1024" height="1024" fill="#F2EEE6"/>
-<g transform="translate(-0.334 0.167) scale(1.00065)">
-<defs><clipPath id="mirt-mark-clip"><rect x="205" y="255" width="614" height="513"/></clipPath></defs>
-<g clip-path="url(#mirt-mark-clip)" fill="#171813"><rect x="205" y="255" width="120" height="513"/><rect x="699" y="255" width="120" height="513"/><polygon points="171,255 340,255 597,512 428,512"/><polygon points="852,255 683,255 426,512 595,512"/></g>
-<rect x="427" y="427" width="170" height="170" fill="#D42418"/>
+<g transform="translate(143.360 97.280) scale(30.72000)">
+<path d="M2 22V11A6 6 0 0 1 14 11V22H10V11A2 2 0 0 0 6 11V22ZM10 11A6 6 0 0 1 22 11V15.5H18V11A2 2 0 0 0 14 11Z" fill="#171813"/>
+<path d="M18 17H22V22H18Z" fill="#D42418"/>
 </g>
 </svg>

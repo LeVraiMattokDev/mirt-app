@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 
 // @effect-diagnostics nodeBuiltinImport:off globalConsole:off - plain Node script that renders images with sharp.
-// Renders every tracked Mirt icon from the vector rebuild in lib/mirt-brand.ts
-// (traced from brand/mirt-logo-source.png). `--check` verifies the tracked files
-// still match without writing anything.
+// Renders every tracked Mirt icon from the vector mark in lib/mirt-brand.ts.
+// `--check` verifies the tracked files still match without writing anything.
 
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
@@ -13,7 +12,10 @@ import sharp from "sharp";
 import { BRAND_ASSET_PATHS, DEVELOPMENT_PUBLIC_ICON_OVERRIDES } from "./lib/brand-assets.ts";
 import { encodePngIco, WINDOWS_ICON_SIZES } from "./lib/icon-export.ts";
 import {
+  faviconSvg,
   logoSvg,
+  MARK_CURSOR_PATH,
+  MARK_LETTER_PATH,
   androidMarkDrawable,
   macTileSvg,
   MIRT_COLORS,
@@ -35,8 +37,8 @@ interface Variant {
 const VARIANTS: ReadonlyArray<Variant> = [
   {
     name: "production",
-    background: MIRT_COLORS.cream,
-    palette: { letter: MIRT_COLORS.ink, square: MIRT_COLORS.red },
+    background: MIRT_COLORS.red,
+    palette: { letter: MIRT_COLORS.cream, square: MIRT_COLORS.ink },
   },
   {
     name: "nightly",
@@ -45,8 +47,8 @@ const VARIANTS: ReadonlyArray<Variant> = [
   },
   {
     name: "development",
-    background: MIRT_COLORS.red,
-    palette: { letter: MIRT_COLORS.cream, square: MIRT_COLORS.ink },
+    background: MIRT_COLORS.cream,
+    palette: { letter: MIRT_COLORS.ink, square: MIRT_COLORS.red },
   },
 ];
 
@@ -77,6 +79,7 @@ interface VariantPaths {
   readonly linux: string;
   readonly windowsIco: string;
   readonly faviconIco: string;
+  readonly faviconSvg: string;
   readonly favicon16: string;
   readonly favicon32: string;
   readonly appleTouch: string;
@@ -91,6 +94,7 @@ const PATHS: Record<Variant["name"], VariantPaths> = {
     linux: BRAND_ASSET_PATHS.productionLinuxIconPng,
     windowsIco: BRAND_ASSET_PATHS.productionWindowsIconIco,
     faviconIco: BRAND_ASSET_PATHS.productionWebFaviconIco,
+    faviconSvg: BRAND_ASSET_PATHS.productionWebFaviconSvg,
     favicon16: BRAND_ASSET_PATHS.productionWebFavicon16Png,
     favicon32: BRAND_ASSET_PATHS.productionWebFavicon32Png,
     appleTouch: BRAND_ASSET_PATHS.productionWebAppleTouchIconPng,
@@ -103,6 +107,7 @@ const PATHS: Record<Variant["name"], VariantPaths> = {
     linux: BRAND_ASSET_PATHS.nightlyLinuxIconPng,
     windowsIco: BRAND_ASSET_PATHS.nightlyWindowsIconIco,
     faviconIco: BRAND_ASSET_PATHS.nightlyWebFaviconIco,
+    faviconSvg: BRAND_ASSET_PATHS.nightlyWebFaviconSvg,
     favicon16: BRAND_ASSET_PATHS.nightlyWebFavicon16Png,
     favicon32: BRAND_ASSET_PATHS.nightlyWebFavicon32Png,
     appleTouch: BRAND_ASSET_PATHS.nightlyWebAppleTouchIconPng,
@@ -115,6 +120,7 @@ const PATHS: Record<Variant["name"], VariantPaths> = {
     linux: BRAND_ASSET_PATHS.developmentUniversalIconPng,
     windowsIco: BRAND_ASSET_PATHS.developmentWindowsIconIco,
     faviconIco: BRAND_ASSET_PATHS.developmentWebFaviconIco,
+    faviconSvg: BRAND_ASSET_PATHS.developmentWebFaviconSvg,
     favicon16: BRAND_ASSET_PATHS.developmentWebFavicon16Png,
     favicon32: BRAND_ASSET_PATHS.developmentWebFavicon32Png,
     appleTouch: BRAND_ASSET_PATHS.developmentWebAppleTouchIconPng,
@@ -135,6 +141,7 @@ async function renderVariant(variant: Variant, outputs: Outputs) {
     ),
   );
   outputs.set(paths.linux, await png(tile(variant, 1024, 0.6, 0.225)));
+  outputs.set(paths.faviconSvg, Buffer.from(faviconSvg(variant.background, variant.palette)));
   outputs.set(paths.favicon16, await favicon(variant, 16));
   outputs.set(paths.favicon32, await favicon(variant, 32));
   outputs.set(paths.faviconIco, await icoFrom(FAVICON_ICO_SIZES, (size) => favicon(variant, size)));
@@ -188,8 +195,9 @@ async function renderAndroid(outputs: Outputs) {
 }
 
 function widgetMarkSvg() {
-  return `<svg width="120" height="100" viewBox="205 255 614 513" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path fill="#000" d="M205 255H341L512 426L683 255H819V768H699V410L597 512V597H427V512L325 410V768H205Z"/>
+  return `<svg width="120" height="102" viewBox="2 5 20 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path fill="#000" d="${MARK_LETTER_PATH}"/>
+<path fill="#000" d="${MARK_CURSOR_PATH}"/>
 </svg>
 `;
 }
@@ -203,6 +211,10 @@ async function renderSites(outputs: Outputs) {
     Buffer.from(androidMarkDrawable()),
   );
   outputs.set("apps/marketing/public/apple-touch-icon.png", await png(tile(production, 180, 0.6)));
+  outputs.set(
+    "apps/marketing/public/favicon.svg",
+    Buffer.from(faviconSvg(production.background, production.palette)),
+  );
   outputs.set("apps/marketing/public/favicon-16x16.png", await favicon(production, 16));
   outputs.set("apps/marketing/public/favicon-32x32.png", await favicon(production, 32));
   outputs.set(

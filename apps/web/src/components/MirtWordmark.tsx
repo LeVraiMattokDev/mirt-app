@@ -2,13 +2,15 @@ import type { SVGProps } from "react";
 
 import { cn } from "../lib/utils";
 
-const MARK_VIEW_BOX = "205 255 614 513";
+// Kept in sync with scripts/lib/mirt-brand.ts, which renders the icons from the same paths.
+const MARK_VIEW_BOX = "2 5 20 17";
 const LETTER_PATH =
-  "M205 255H341L512 426L683 255H819V768H699V410L597 512V597H427V512L325 410V768H205Z";
+  "M2 22V11A6 6 0 0 1 14 11V22H10V11A2 2 0 0 0 6 11V22ZM10 11A6 6 0 0 1 22 11V15.5H18V11A2 2 0 0 0 14 11Z";
+const CURSOR_PATH = "M18 17H22V22H18Z";
 
 /**
- * The Mirt mark: an M locked onto a square. `signal` paints the square in the
- * brand red over the letter; the default is a single-color glyph.
+ * The Mirt mark: a lowercase m whose last leg ends in a typing cursor. `signal` paints the
+ * cursor in the brand red; the default is a single-color glyph.
  */
 export function MirtMark({
   tone = "mono",
@@ -17,31 +19,33 @@ export function MirtMark({
   return (
     <svg {...props} viewBox={MARK_VIEW_BOX} xmlns="http://www.w3.org/2000/svg">
       <path d={LETTER_PATH} fill="currentColor" />
-      {tone === "signal" ? (
-        <rect x="427" y="427" width="170" height="170" fill="var(--mirt-signal)" />
-      ) : null}
+      <path d={CURSOR_PATH} fill={tone === "signal" ? "var(--mirt-signal)" : "currentColor"} />
     </svg>
   );
 }
 
-/** The lockup: two-tone mark and the "Mirt" name, sized by the parent's font size. */
+/** The lockup: the mark and the lowercase name, sized by the parent's font size. */
 export function MirtWordmark({
   className,
   tone = "signal",
 }: {
   readonly className?: string;
-  /** mono over artwork, where the red square would lose contrast. */
+  /** mono over artwork, where the red cursor would lose contrast. */
   readonly tone?: "mono" | "signal";
 }) {
   return (
     <span
+      role="img"
+      aria-label="Mirt"
       className={cn(
-        "inline-flex items-center gap-1.5 leading-none font-semibold tracking-display",
+        "inline-flex items-baseline gap-[0.3em] leading-none font-semibold tracking-display",
         className,
       )}
     >
-      <MirtMark tone={tone} aria-hidden className="h-[0.86em] w-auto shrink-0" />
-      <span>Mirt</span>
+      <MirtMark tone={tone} aria-hidden className="h-[0.78em] w-auto shrink-0 self-center" />
+      <span aria-hidden="true" className="-translate-y-[0.04em]">
+        mirt
+      </span>
     </span>
   );
 }

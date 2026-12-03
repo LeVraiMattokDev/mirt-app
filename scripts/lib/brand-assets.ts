@@ -7,6 +7,7 @@ export const BRAND_ASSET_PATHS = {
   productionLinuxIconPng: "assets/prod/black-universal-1024.png",
   productionWindowsIconIco: "assets/prod/mirt-windows.ico",
   productionWebFaviconIco: "assets/prod/mirt-web-favicon.ico",
+  productionWebFaviconSvg: "assets/prod/mirt-web-favicon.svg",
   productionWebFavicon16Png: "assets/prod/mirt-web-favicon-16x16.png",
   productionWebFavicon32Png: "assets/prod/mirt-web-favicon-32x32.png",
   productionWebAppleTouchIconPng: "assets/prod/mirt-web-apple-touch-180.png",
@@ -18,6 +19,7 @@ export const BRAND_ASSET_PATHS = {
   nightlyLinuxIconPng: "assets/nightly/nightly-universal-1024.png",
   nightlyWindowsIconIco: "assets/nightly/nightly-windows.ico",
   nightlyWebFaviconIco: "assets/nightly/nightly-web-favicon.ico",
+  nightlyWebFaviconSvg: "assets/nightly/nightly-web-favicon.svg",
   nightlyWebFavicon16Png: "assets/nightly/nightly-web-favicon-16x16.png",
   nightlyWebFavicon32Png: "assets/nightly/nightly-web-favicon-32x32.png",
   nightlyWebAppleTouchIconPng: "assets/nightly/nightly-web-apple-touch-180.png",
@@ -27,6 +29,7 @@ export const BRAND_ASSET_PATHS = {
   developmentDesktopIconPng: "assets/dev/blueprint-macos-1024.png",
   developmentWindowsIconIco: "assets/dev/blueprint-windows.ico",
   developmentWebFaviconIco: "assets/dev/blueprint-web-favicon.ico",
+  developmentWebFaviconSvg: "assets/dev/blueprint-web-favicon.svg",
   developmentWebFavicon16Png: "assets/dev/blueprint-web-favicon-16x16.png",
   developmentWebFavicon32Png: "assets/dev/blueprint-web-favicon-32x32.png",
   developmentWebAppleTouchIconPng: "assets/dev/blueprint-web-apple-touch-180.png",
@@ -51,6 +54,7 @@ export interface IconOverride {
 
 const WEB_ICON_TARGET_FILENAMES = {
   faviconIco: "favicon.ico",
+  faviconSvg: "favicon.svg",
   favicon16Png: "favicon-16x16.png",
   favicon32Png: "favicon-32x32.png",
   appleTouchIconPng: "apple-touch-icon.png",
@@ -61,6 +65,7 @@ const WEB_ICON_TARGET_FILENAMES = {
 const WEB_ICON_SOURCE_PATHS_BY_BRAND = {
   development: {
     faviconIco: BRAND_ASSET_PATHS.developmentWebFaviconIco,
+    faviconSvg: BRAND_ASSET_PATHS.developmentWebFaviconSvg,
     favicon16Png: BRAND_ASSET_PATHS.developmentWebFavicon16Png,
     favicon32Png: BRAND_ASSET_PATHS.developmentWebFavicon32Png,
     appleTouchIconPng: BRAND_ASSET_PATHS.developmentWebAppleTouchIconPng,
@@ -69,6 +74,7 @@ const WEB_ICON_SOURCE_PATHS_BY_BRAND = {
   },
   nightly: {
     faviconIco: BRAND_ASSET_PATHS.nightlyWebFaviconIco,
+    faviconSvg: BRAND_ASSET_PATHS.nightlyWebFaviconSvg,
     favicon16Png: BRAND_ASSET_PATHS.nightlyWebFavicon16Png,
     favicon32Png: BRAND_ASSET_PATHS.nightlyWebFavicon32Png,
     appleTouchIconPng: BRAND_ASSET_PATHS.nightlyWebAppleTouchIconPng,
@@ -77,6 +83,7 @@ const WEB_ICON_SOURCE_PATHS_BY_BRAND = {
   },
   production: {
     faviconIco: BRAND_ASSET_PATHS.productionWebFaviconIco,
+    faviconSvg: BRAND_ASSET_PATHS.productionWebFaviconSvg,
     favicon16Png: BRAND_ASSET_PATHS.productionWebFavicon16Png,
     favicon32Png: BRAND_ASSET_PATHS.productionWebFavicon32Png,
     appleTouchIconPng: BRAND_ASSET_PATHS.productionWebAppleTouchIconPng,
@@ -94,6 +101,10 @@ export function resolveWebIconOverrides(
     {
       sourceRelativePath: sourcePaths.faviconIco,
       targetRelativePath: `${targetDirectory}/${WEB_ICON_TARGET_FILENAMES.faviconIco}`,
+    },
+    {
+      sourceRelativePath: sourcePaths.faviconSvg,
+      targetRelativePath: `${targetDirectory}/${WEB_ICON_TARGET_FILENAMES.faviconSvg}`,
     },
     {
       sourceRelativePath: sourcePaths.favicon16Png,
