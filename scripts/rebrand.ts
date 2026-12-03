@@ -218,6 +218,12 @@ const RULES: ReadonlyArray<Rule> = [
     replacement: 'NodePath.join(release, "t3", "mirt")',
     only: /^packages\/ssh\/src\/tunnel\.test\.ts$/,
   },
+  // The server package is named `mirt`, so the dev runner must filter on that name.
+  {
+    pattern: /"--filter=t3"/g,
+    replacement: '"--filter=mirt"',
+    only: /^scripts\/dev-runner(\.test)?\.ts$/,
+  },
   // "Mirt Connect" is two characters longer than "T3 Connect", which pushes this row past the 200-character limit.
   {
     pattern: new RegExp(SHORTENED_MESSAGE_SEARCH, "g"),
