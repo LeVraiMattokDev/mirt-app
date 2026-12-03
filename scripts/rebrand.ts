@@ -38,15 +38,40 @@ const REPOSITORY_RAW_URL = "https://raw.githubusercontent.com/LeVraiMattokDev/mi
 const KEEP_UPSTREAM_REFERENCES =
   /^(evals\/|packaging\/|patches\/|apps\/(mobile|web)\/deps\/|apps\/server\/src\/provider\/ModelManifest\.ts$|scripts\/lib\/linux-arm64-sea\.ts$)/;
 
-const KEEP_UPSTREAM_REFERENCES_AND_TESTS = new RegExp(`${KEEP_UPSTREAM_REFERENCES.source}|${TEST_FILES.source}`);
+const KEEP_UPSTREAM_REFERENCES_AND_TESTS = new RegExp(
+  `${KEEP_UPSTREAM_REFERENCES.source}|${TEST_FILES.source}`,
+);
 
 const INSTALL_IDENTITY_PATHS =
   /^(apps\/desktop\/(scripts\/electron-launcher\.mjs|src\/(electron\/ElectronProtocol|app\/DesktopUserData|compileCache|snapShot\/(GnomeCaptureSetup|HyprlandSnapShot|KdeSnapShot))\.ts)|apps\/server\/src\/(cliCompileCache|serviceLauncher|cloud\/bootService)\.ts|packages\/shared\/src\/(codexAuthHandoff|promptLinks|managedPolicyFile)\.ts|apps\/mobile\/src\/features\/agent-awareness\/androidNotifications\.ts|scripts\/build-desktop-artifact\.ts)$/;
 
 const CLI_SUBCOMMANDS = [
-  "service", "workflow", "connect", "update", "up", "triage", "auth", "browser", "thread", "serve",
-  "pair", "doctor", "policy", "feedback", "theme", "install", "environment", "uninstall", "trace",
-  "status", "app", "project", "release", "session", "start", "issue",
+  "service",
+  "workflow",
+  "connect",
+  "update",
+  "up",
+  "triage",
+  "auth",
+  "browser",
+  "thread",
+  "serve",
+  "pair",
+  "doctor",
+  "policy",
+  "feedback",
+  "theme",
+  "install",
+  "environment",
+  "uninstall",
+  "trace",
+  "status",
+  "app",
+  "project",
+  "release",
+  "session",
+  "start",
+  "issue",
 ].join("|");
 
 const CLI_BINARY_PATHS =
@@ -64,29 +89,59 @@ const SHORTENED_MESSAGE_REPLACEMENT = "watches live in a browser";
 
 // Order matters: specific ids before the generic product-name rules.
 const RULES: ReadonlyArray<Rule> = [
-  { pattern: /com\.t3tools\.t3code(?=\.(?:dev|preview)\b)/g, replacement: "app.mirt.mobile", only: MOBILE_PATHS },
+  {
+    pattern: /com\.t3tools\.t3code(?=\.(?:dev|preview)\b)/g,
+    replacement: "app.mirt.mobile",
+    only: MOBILE_PATHS,
+  },
   { pattern: /com\.t3tools\.t3code\b/g, replacement: "app.mirt.mobile", only: MOBILE_PATHS },
   { pattern: /com\.t3tools\.t3code\b/g, replacement: "app.mirt.desktop" },
   { pattern: /com\.t3tools\.T3Code\b/g, replacement: "app.mirt.Mirt" },
   { pattern: /com\.t3tools\.(?=SnapShot|KdeCapture)/g, replacement: "app.mirt." },
-  { pattern: /\bT3Code(Dev|Nightly|Beta)?(?=\.(?:app|AppImage|xcworkspace)\b)/g, replacement: "Mirt$1" },
+  {
+    pattern: /\bT3Code(Dev|Nightly|Beta)?(?=\.(?:app|AppImage|xcworkspace)\b)/g,
+    replacement: "Mirt$1",
+  },
   { pattern: /\bT3-Code\b/g, replacement: "Mirt" },
   { pattern: /<strong>T3<\/strong> Code\b/g, replacement: "<strong>Mirt</strong>" },
   { pattern: /\bT3 Code\b/g, replacement: "Mirt" },
   { pattern: /\bT3 Connect\b/g, replacement: "Mirt Connect" },
-  { pattern: /\bT3 (thread|threads|home|session|sessions|team|server|Desktop|Account)\b/g, replacement: "Mirt $1" },
+  {
+    pattern: /\bT3 (thread|threads|home|session|sessions|team|server|Desktop|Account)\b/g,
+    replacement: "Mirt $1",
+  },
   // T3-operated hosts are not Mirt's. `.invalid` never resolves (RFC 6761), so these are inert placeholders.
-  { pattern: /https:\/\/(nightly\.|latest\.)?app\.t3\.codes/g, replacement: "https://$1app.mirt.invalid" },
-  { pattern: /(?<![A-Za-z0-9.-])((?:nightly\.|latest\.)?app)\.t3\.codes/g, replacement: "$1.mirt.invalid" },
+  {
+    pattern: /https:\/\/(nightly\.|latest\.)?app\.t3\.codes/g,
+    replacement: "https://$1app.mirt.invalid",
+  },
+  {
+    pattern: /(?<![A-Za-z0-9.-])((?:nightly\.|latest\.)?app)\.t3\.codes/g,
+    replacement: "$1.mirt.invalid",
+  },
   { pattern: /https:\/\/relay\.t3\.codes/g, replacement: "https://relay.mirt.invalid" },
   { pattern: /https:\/\/t3\.codes\/schema\//g, replacement: "https://mirt.invalid/schema/" },
-  { pattern: /https:\/\/t3\.codes\/install\.(sh|ps1)/g, replacement: `${REPOSITORY_RAW_URL}/scripts/install.$1` },
-  { pattern: /https:\/\/t3\.codes\/(?:download|mobile)\b/g, replacement: `${REPOSITORY_URL}/releases` },
+  {
+    pattern: /https:\/\/t3\.codes\/install\.(sh|ps1)/g,
+    replacement: `${REPOSITORY_RAW_URL}/scripts/install.$1`,
+  },
+  {
+    pattern: /https:\/\/t3\.codes\/(?:download|mobile)\b/g,
+    replacement: `${REPOSITORY_URL}/releases`,
+  },
   { pattern: /https:\/\/t3\.codes(?=[\s"'`)<\]]|$)/g, replacement: REPOSITORY_URL },
-  { pattern: /\bpingdotgg\/t3code\b/g, replacement: "LeVraiMattokDev/mirt-app", except: KEEP_UPSTREAM_REFERENCES_AND_TESTS },
+  {
+    pattern: /\bpingdotgg\/t3code\b/g,
+    replacement: "LeVraiMattokDev/mirt-app",
+    except: KEEP_UPSTREAM_REFERENCES_AND_TESTS,
+  },
   // Test fixtures name upstream repositories on purpose; the few tests that mirror a real constant are updated by hand.
   { pattern: /\bsnap-shot@t3\.codes\b/g, replacement: "snap-shot@mirt.invalid" },
-  { pattern: /\b([A-Za-z0-9._-]+)@t3\.codes\b/g, replacement: "$1@mirt.invalid", except: /^(SECURITY\.md|TRADEMARK\.md)$/ },
+  {
+    pattern: /\b([A-Za-z0-9._-]+)@t3\.codes\b/g,
+    replacement: "$1@mirt.invalid",
+    except: /^(SECURITY\.md|TRADEMARK\.md)$/,
+  },
   { pattern: /\bT3 CODE\b/g, replacement: "MIRT" },
   // Managed-policy locations: the macOS and Windows paths and the registry key follow the product name like the Linux one.
   { pattern: /Application Support\/T3Code\b/g, replacement: "Application Support/Mirt" },
@@ -96,7 +151,8 @@ const RULES: ReadonlyArray<Rule> = [
   // code token: a hyphenated wire name (`T3-Head-Moved-At`, `X-T3-Digest`), a member or namespace
   // (`T3.workflow`, `-Namespace T3`), an object key, or an encoded name. Test files keep their fixtures.
   {
-    pattern: /(?<![.\w-])(?<!Namespace )T3(?![\w-]|\.\w| Chat| Tools| Screens| Pierre|:\s*\{|\+|%20)/g,
+    pattern:
+      /(?<![.\w-])(?<!Namespace )T3(?![\w-]|\.\w| Chat| Tools| Screens| Pierre|:\s*\{|\+|%20)/g,
     replacement: "Mirt",
     only: /^(?!apps\/mobile\/scripts\/generate-device-stream\.mts$)/,
     except: TEST_FILES,
@@ -111,7 +167,7 @@ const RULES: ReadonlyArray<Rule> = [
     except: TEST_FILES,
   },
   {
-    pattern: /"t3\/(?=[A-Za-z0-9\/-]+\.test\/)/g,
+    pattern: /"t3\/(?=[A-Za-z0-9/-]+\.test\/)/g,
     replacement: '"mirt/',
     only: /^apps\/server\/src\/.*\.test\.ts$/,
   },
@@ -157,7 +213,11 @@ const RULES: ReadonlyArray<Rule> = [
     replacement: SHORTENED_MESSAGE_REPLACEMENT,
     only: /^apps\/web\/src\/components\/settings\/LabsSettingsPanel\.tsx$/,
   },
-  { pattern: /\.t3\b/g, replacement: ".mirt-app", only: /^scripts\/(install\.(sh|ps1)|npm-launcher\/mirt\.mjs)$/ },
+  {
+    pattern: /\.t3\b/g,
+    replacement: ".mirt-app",
+    only: /^scripts\/(install\.(sh|ps1)|npm-launcher\/mirt\.mjs)$/,
+  },
   // Installers and the npm launcher name the executable and the home directory. Archive stems
   // (`t3-<version>-<platform>`) keep their name; see docs/FORK.md.
   {
@@ -175,7 +235,10 @@ const RULES: ReadonlyArray<Rule> = [
   { pattern: /\bnpx t3\b/g, replacement: "npx mirt" },
   { pattern: /\bt3@(?=latest|nightly|\$\{|\d)/g, replacement: "mirt@" },
   {
-    pattern: new RegExp(`(?<![/\\w.-])t3 (?=(?:${CLI_SUBCOMMANDS})\\b|--help|--version|\\./|<)`, "g"),
+    pattern: new RegExp(
+      `(?<![/\\w.-])t3 (?=(?:${CLI_SUBCOMMANDS})\\b|--help|--version|\\./|<)`,
+      "g",
+    ),
     replacement: "mirt ",
   },
   { pattern: /\bt3(?= (?:command|CLI|launcher)\b)/g, replacement: "mirt" },
@@ -196,7 +259,8 @@ const RULES: ReadonlyArray<Rule> = [
   },
   // Default data directory. Linked-worktree dev homes keep `.t3` (see packages/shared/src/devHome.ts).
   {
-    pattern: /(homedir\(\)|HomeDirectory\)?|home|homeDirectory|\$HOME|~)(["',/ ]+)\.t3(?=["'/\s`)\]])/g,
+    pattern:
+      /(homedir\(\)|HomeDirectory\)?|home|homeDirectory|\$HOME|~)(["',/ ]+)\.t3(?=["'/\s`)\]])/g,
     replacement: "$1$2.mirt-app",
     only: HOME_DIRECTORY_PATHS,
   },
@@ -206,18 +270,39 @@ const RULES: ReadonlyArray<Rule> = [
   { pattern: /~\\\.t3(?=[\\\s`)\]"'.,;:]|$)/g, replacement: "~\\.mirt-app" },
   // Names that decide where state lives or which URL scheme the OS routes here must not collide
   // with an installed T3 Code. Telemetry namespaces and message attributions keep their values.
-  { pattern: /(["'`])t3code(-dev|-v2|-preview)?(:?)\1/g, replacement: "$1mirt$2$3$1", only: INSTALL_IDENTITY_PATHS },
+  {
+    pattern: /(["'`])t3code(-dev|-v2|-preview)?(:?)\1/g,
+    replacement: "$1mirt$2$3$1",
+    only: INSTALL_IDENTITY_PATHS,
+  },
   { pattern: /(?<=\/(?:etc|share\/doc))\/t3code\b/g, replacement: "/mirt" },
-  { pattern: /--t3code-dev-root/g, replacement: "--mirt-dev-root", only: /^apps\/desktop\/scripts\// },
-  { pattern: /t3code\.service\b/g, replacement: "mirt.service", only: /^apps\/server\/src\/cli\/update/ },
-  { pattern: /\/com\/t3tools\//g, replacement: "/app/mirt/", only: /^(apps\/desktop\/src\/snapShot\/|native\/)/ },
+  {
+    pattern: /--t3code-dev-root/g,
+    replacement: "--mirt-dev-root",
+    only: /^apps\/desktop\/scripts\//,
+  },
+  {
+    pattern: /t3code\.service\b/g,
+    replacement: "mirt.service",
+    only: /^apps\/server\/src\/cli\/update/,
+  },
+  {
+    pattern: /\/com\/t3tools\//g,
+    replacement: "/app/mirt/",
+    only: /^(apps\/desktop\/src\/snapShot\/|native\/)/,
+  },
   { pattern: /\bt3code:\/\//g, replacement: "mirt://" },
   { pattern: /\bt3code-dev:\/\//g, replacement: "mirt-dev://" },
   { pattern: /\bt3code-preview:\/\//g, replacement: "mirt-preview://" },
   // Schemes spelled as a protocol string or a protocol-matching regular expression.
   { pattern: /(["'`])t3code(-dev|-preview)?:\1/g, replacement: "$1mirt$2:$1" },
   { pattern: /\^t3code(?=\(\?:-\[a-z\]\+\)\?:\$)/g, replacement: "^mirt" },
-  { pattern: /(["'])t3code-dev\1/g, replacement: "$1mirt-dev$1", only: MOBILE_PATHS, except: /\.kt$/ },
+  {
+    pattern: /(["'])t3code-dev\1/g,
+    replacement: "$1mirt-dev$1",
+    only: MOBILE_PATHS,
+    except: /\.kt$/,
+  },
   { pattern: /\bt3-thread:\/\//g, replacement: "mirt-thread://" },
   // The scheme as a bare constant, or inside a regular expression where the slashes are escaped.
   { pattern: /(?<![\w-])t3-thread(?=:\\\/|")/g, replacement: "mirt-thread" },
@@ -233,8 +318,9 @@ export const EXCLUDED = [
   /^apps\/web\/src\/markdown-clipboard(\.browser)?\.test\.ts$/,
   // Fixtures that search, spell or match the old names on purpose.
   /^packages\/shared\/src\/(paletteSearch|speech|t3McpToolPresentation)\.test\.ts$/,
-  // Mirt's own backend: it names T3 Code only when it means the upstream project.
+  // Mirt's own backend and provider driver: they name T3 only when they mean the upstream project.
   /^apps\/mirtd\//,
+  /^packages\/provider-mirt\//,
   /^scripts\/rebrand\.ts$/,
   /^patches\//,
   /^third-party-licenses\//,
@@ -266,9 +352,15 @@ const mapStrings = (value: unknown, map: (text: string) => string): unknown =>
       : value;
 
 function trackedFiles() {
-  return NodeChildProcess.execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 })
+  return NodeChildProcess.execFileSync("git", ["ls-files", "-z"], {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: 1 << 28,
+  })
     .split("\0")
-    .filter((file) => file && INCLUDED.test(file) && !EXCLUDED.some((pattern) => pattern.test(file)));
+    .filter(
+      (file) => file && INCLUDED.test(file) && !EXCLUDED.some((pattern) => pattern.test(file)),
+    );
 }
 
 const CATALOG_APPS = ["apps/web", "apps/mobile", "apps/desktop"] as const;
@@ -280,7 +372,10 @@ function readCatalogs(app: string) {
   const catalogs = new Map<string, Catalog>();
   for (const name of NodeFS.readdirSync(directory)) {
     if (name.endsWith(".json")) {
-      catalogs.set(name, JSON.parse(NodeFS.readFileSync(NodePath.join(directory, name), "utf8")) as Catalog);
+      catalogs.set(
+        name,
+        JSON.parse(NodeFS.readFileSync(NodePath.join(directory, name), "utf8")) as Catalog,
+      );
     }
   }
   return catalogs;
@@ -303,11 +398,16 @@ function rewriteSources() {
 }
 
 function regenerateCatalog(app: string) {
-  const result = NodeChildProcess.spawnSync(process.execPath, ["node_modules/gt/bin/main.js", "generate"], {
-    cwd: NodePath.join(root, app),
-    encoding: "utf8",
-  });
-  if (result.status !== 0) throw new Error(`gt generate failed in ${app}\n${result.stdout}${result.stderr}`);
+  const result = NodeChildProcess.spawnSync(
+    process.execPath,
+    ["node_modules/gt/bin/main.js", "generate"],
+    {
+      cwd: NodePath.join(root, app),
+      encoding: "utf8",
+    },
+  );
+  if (result.status !== 0)
+    throw new Error(`gt generate failed in ${app}\n${result.stdout}${result.stderr}`);
 }
 
 function carryTranslations(app: string, before: Map<string, Catalog>) {
@@ -349,7 +449,10 @@ function carryTranslations(app: string, before: Map<string, Catalog>) {
       }
     }
     if (touched) {
-      NodeFS.writeFileSync(NodePath.join(catalogDirectory(app), name), `${JSON.stringify(catalog, null, 2)}\n`);
+      NodeFS.writeFileSync(
+        NodePath.join(catalogDirectory(app), name),
+        `${JSON.stringify(catalog, null, 2)}\n`,
+      );
     }
   }
   return carried;
@@ -365,7 +468,9 @@ if (import.meta.main) {
   } else {
     for (const app of CATALOG_APPS) {
       regenerateCatalog(app);
-      console.log(`${app}: carried ${carryTranslations(app, before.get(app)!)} translations to new keys.`);
+      console.log(
+        `${app}: carried ${carryTranslations(app, before.get(app)!)} translations to new keys.`,
+      );
     }
   }
 }
