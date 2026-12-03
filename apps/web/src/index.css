@@ -731,37 +731,37 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     background-color: color-mix(in oklab, var(--primary) 45%, transparent);
   }
   :root {
-    /* Stage artwork (dev and nightly builds) is drawn in the Signal and
-       Carbon pigments. Built-in themes override these in the components layer. */
-    --stage-art-top: oklch(0.7 0.12 28);
-    --stage-art-mid: oklch(0.585 0.15 23);
-    --stage-art-bottom: oklch(0.38 0.12 20);
-    --stage-art-highlight: oklch(0.965 0.025 75);
-    --stage-art-secondary: oklch(0.78 0.12 55);
-    --stage-art-tertiary: oklch(0.62 0.17 16);
-    --stage-art-line: oklch(0.97 0.02 75);
-    --stage-art-celeste-highlight: oklch(0.96 0.03 80);
-    --stage-art-celeste-secondary: oklch(0.8 0.11 70);
-    --stage-art-violet-highlight: oklch(0.92 0.04 50);
-    --stage-art-grid-line: oklch(0.96 0.02 70);
-    --stage-night-base-top: oklch(0.3 0.04 33);
-    --stage-night-base-mid: oklch(0.23 0.025 50);
-    --stage-night-base-bottom: oklch(0.18 0.012 70);
+    /* Stage artwork (dev and nightly builds) is graphite with one warm glint, so the
+       channel reads without a red wash. Built-in themes override these in the components layer. */
+    --stage-art-top: oklch(0.46 0.006 70);
+    --stage-art-mid: oklch(0.36 0.005 70);
+    --stage-art-bottom: oklch(0.24 0.004 70);
+    --stage-art-highlight: oklch(0.94 0.01 75);
+    --stage-art-secondary: oklch(0.62 0.01 70);
+    --stage-art-tertiary: oklch(0.6 0.12 30);
+    --stage-art-line: oklch(0.92 0.008 75);
+    --stage-art-celeste-highlight: oklch(0.9 0.01 75);
+    --stage-art-celeste-secondary: oklch(0.58 0.008 70);
+    --stage-art-violet-highlight: oklch(0.86 0.03 40);
+    --stage-art-grid-line: oklch(0.9 0.006 75);
+    --stage-night-base-top: oklch(0.27 0.004 70);
+    --stage-night-base-mid: oklch(0.21 0.003 70);
+    --stage-night-base-bottom: oklch(0.17 0.003 70);
     --stage-night-top: var(--stage-night-base-top);
     --stage-night-mid: var(--stage-night-base-mid);
     --stage-night-bottom: var(--stage-night-base-bottom);
-    --stage-night-highlight: oklch(0.72 0.16 28);
-    --stage-night-secondary: oklch(0.6 0.15 23);
-    --stage-night-tertiary: oklch(0.68 0.12 70);
-    --stage-night-line: oklch(0.93 0.03 70);
-    --stage-night-glow-highlight: oklch(0.56 0.17 23);
-    --stage-night-glow-secondary: oklch(0.33 0.07 28);
-    --stage-night-sparkle: oklch(0.9 0.05 70);
+    --stage-night-highlight: oklch(0.66 0.1 32);
+    --stage-night-secondary: oklch(0.5 0.01 70);
+    --stage-night-tertiary: oklch(0.62 0.01 70);
+    --stage-night-line: oklch(0.9 0.008 75);
+    --stage-night-glow-highlight: oklch(0.42 0.06 30);
+    --stage-night-glow-secondary: oklch(0.3 0.005 70);
+    --stage-night-sparkle: oklch(0.9 0.01 75);
 
     @variant dark {
-      --stage-art-top: oklch(0.56 0.15 26);
-      --stage-art-mid: oklch(0.43 0.13 22);
-      --stage-art-bottom: oklch(0.24 0.05 18);
+      --stage-art-top: oklch(0.36 0.005 70);
+      --stage-art-mid: oklch(0.28 0.004 70);
+      --stage-art-bottom: oklch(0.2 0.003 70);
     }
   }
 
@@ -787,7 +787,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     background-color: var(--app-chrome-background);
   }
   body {
-    @apply text-foreground relative surface-grain;
+    @apply text-foreground relative;
     /* Inter with a tailed l and a serifed I, so Il1 never collide in paths,
        ids and model names. The opsz axis turns large sizes into Inter Display. */
     font-feature-settings: "cv05", "cv08";
@@ -1175,25 +1175,6 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   padding-right: max(env(safe-area-inset-right), 0px);
 }
 
-/* Grain for chrome surfaces that float above the body (see the --surface-grain note). The element
-   must be positioned; isolate keeps the grain layer behind its content and gives the blend the
-   element's own (opaque) background as its backdrop. */
-@utility surface-grain {
-  isolation: isolate;
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    background: var(--surface-grain) 0 0 / var(--surface-grain-size) repeat;
-    mix-blend-mode: overlay;
-    opacity: var(--grain-opacity);
-  }
-}
-
 /* Suppress all transitions during theme changes */
 .no-transitions,
 .no-transitions *,
@@ -1228,6 +1209,22 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --mirt-signal-hover: #b31a10;
   --mirt-signal-ink: #b31a10;
   --mirt-signal-bright: #ff5b47;
+  /* The signal ramp, hue-shifted by hand: the red slides toward a warm pink as it
+     lightens and toward oxblood as it darkens. Mirrored in scripts/lib/mirt-brand.ts. */
+  --mirt-signal-50: #fff1f0;
+  --mirt-signal-100: #ffdcd8;
+  --mirt-signal-200: #ffb8b5;
+  --mirt-signal-300: #ff8a93;
+  --mirt-signal-400: #f7566a;
+  --mirt-signal-500: #ea3341;
+  --mirt-signal-600: #d42418;
+  --mirt-signal-700: #a8180f;
+  --mirt-signal-800: #7a110c;
+  --mirt-signal-900: #4a0b0a;
+  /* Energy: the luminous companions of the signal, for glows and the backdrop only. */
+  --mirt-energy-ember: #ff5a3d;
+  --mirt-energy-magenta: #e0307a;
+  --mirt-energy-glow: #ffc2ae;
   --mirt-moss: #3d6838;
   --mirt-ochre: #855408;
   --mirt-raspberry: #9e1a5c;
@@ -1311,8 +1308,24 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --terminal-foreground: var(--foreground);
   --terminal-cursor: var(--mirt-signal);
   --terminal-selection-background: rgb(212 36 24 / 18%);
+  /* The mark on paper: the overlap prints deeper, like two inks laid on each other. */
+  --mirt-mark-left-top: #d42418;
+  --mirt-mark-left-bottom: #da2a3a;
+  --mirt-mark-right-top: #f0482f;
+  --mirt-mark-right-bottom: #f36581;
+  --mirt-mark-overlap-top: #8e0f0b;
+  --mirt-mark-overlap-bottom: #a0122b;
+  --mirt-mark-cursor: var(--mirt-ink);
 
   @variant dark {
+    /* The mark on carbon: the overlap glows. */
+    --mirt-mark-left-top: #d42418;
+    --mirt-mark-left-bottom: #e1323f;
+    --mirt-mark-right-top: #ff5a3d;
+    --mirt-mark-right-bottom: #ff7896;
+    --mirt-mark-overlap-top: #ffc2ae;
+    --mirt-mark-overlap-bottom: #fff0e8;
+    --mirt-mark-cursor: var(--mirt-chalk);
     color-scheme: dark;
     /* Carbon, not black: a warm near-black canvas, a sunk sidebar, and raised
        surfaces one step up. Hairlines carry the structure. */
@@ -1888,19 +1901,6 @@ body {
 
 .electron-windows {
   --desktop-window-right-resize-inset: 6px;
-}
-
-/* App-chrome grain: the CC0 film-grain tile in public/textures (docs/DESIGN.md, Texture), drawn by
-   the surface-grain utility as a layer behind each surface's content rather than a fixed overlay on
-   top: a full-viewport overlay forces the compositor to re-blend every frame any animation
-   produces, which multiplied idle GPU cost. Surfaces that float over the body (e.g. the inset main
-   card) carry the utility too. The tile is mid-grey and overlay-blended, so it shades any theme
-   without tinting it; --grain-opacity is its strength, capped so muted text keeps 4.5:1 on the
-   darkest speck. */
-:root {
-  --surface-grain: url("/textures/film-grain.webp");
-  --surface-grain-size: 256px 256px;
-  --grain-opacity: 0.4;
 }
 
 pre,
@@ -2834,150 +2834,238 @@ code {
   outline: none;
 }
 
-/* Texture: decorative risograph fields from the CC0 tiles in public/textures (docs/DESIGN.md,
-   Texture). The halftone and dust tiles are white-ink alpha masks, so a field paints its color
-   through them: a faint ink screen with dust, and a coarser red screen that dissolves from one
-   corner, over a soft red glow. Nothing animates and text never sits on a field.
-   html[data-texture] (Settings → Appearance → Texture) picks off, subtle (default) or rich.
-   Off, reduced transparency, more contrast and forced colors drop every url(): surface grain
-   resolves to none at opacity 0 and fields are display: none, so their pseudo-elements never exist and no
-   tile is requested. */
-:root {
-  --texture-ink: color-mix(in srgb, var(--foreground) 12%, transparent);
-  --texture-spot: color-mix(in srgb, #d42418 34%, transparent);
-  --texture-glow: color-mix(in srgb, #d42418 10%, transparent);
-
-  @variant dark {
-    --texture-ink: color-mix(in srgb, #ff5b47 12%, transparent);
-    --texture-spot: color-mix(in srgb, #ff5b47 18%, transparent);
-    --texture-glow: color-mix(in srgb, #ff5b47 12%, transparent);
-  }
-}
-
-html[data-texture="rich"] {
-  --grain-opacity: 0.55;
-  --texture-ink: color-mix(in srgb, var(--foreground) 20%, transparent);
-  --texture-spot: color-mix(in srgb, #d42418 55%, transparent);
-  --texture-glow: color-mix(in srgb, #d42418 18%, transparent);
-
-  @variant dark {
-    --grain-opacity: 0.6;
-    --texture-ink: color-mix(in srgb, #ff5b47 20%, transparent);
-    --texture-spot: color-mix(in srgb, #ff5b47 32%, transparent);
-    --texture-glow: color-mix(in srgb, #ff5b47 22%, transparent);
-  }
-}
-
-/* Important, so off beats the rich and dark-mode selectors above, whatever their weight. */
-html[data-texture="off"] {
-  --surface-grain: none !important;
-  --grain-opacity: 0 !important;
-}
-
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  :root {
-    --surface-grain: none !important;
-    --grain-opacity: 0 !important;
-  }
-}
-
+/* Backdrop: the luminous field behind the chat column (components/backdrop, docs/DESIGN.md).
+   The shader draws it; this is the static fallback when WebGL is unavailable, and the shared
+   ribbon gradient that small brand surfaces (picker header, empty states) reuse. */
 @layer components {
-  /* The parent sets relative and isolate; data-origin moves the corner (top-right by default).
-     Every fade is an ellipse sized to the box's far sides, so it ends before the opposite edges. */
-  .texture-field {
-    --texture-origin: 100% 0%;
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    pointer-events: none;
-    contain: strict;
-    background: radial-gradient(
-      ellipse farthest-side at var(--texture-origin),
-      var(--texture-glow),
-      transparent
-    );
-    -webkit-mask-image: radial-gradient(
-      ellipse farthest-side at var(--texture-origin),
-      black 10%,
-      transparent 88%
-    );
-    mask-image: radial-gradient(
-      ellipse farthest-side at var(--texture-origin),
-      black 10%,
-      transparent 88%
-    );
+  .mirt-backdrop[data-fallback="true"] {
+    /* The shader guards the header strip itself; the fallback gradient fades in below it. */
+    mask-image: linear-gradient(to bottom, transparent 56px, #000 120px);
+    background:
+      radial-gradient(
+        60% 45% at 92% 22%,
+        color-mix(in srgb, #ff7a2b 38%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        70% 40% at 30% 96%,
+        color-mix(in srgb, #d42418 48%, transparent),
+        transparent 72%
+      ),
+      radial-gradient(
+        55% 35% at 70% 100%,
+        color-mix(in srgb, #c21c72 36%, transparent),
+        transparent 70%
+      );
   }
-  .texture-field::before,
-  .texture-field::after {
-    content: "";
-    position: absolute;
-    inset: 0;
+  .mirt-backdrop[data-fallback="true"][data-emphasis="ambient"] {
+    opacity: 0.25;
   }
-  /* The fine screen and dust, united (a mask layer composites against the layers after it). */
-  .texture-field::before {
-    background-color: var(--texture-ink);
-    -webkit-mask-image: url("/textures/halftone-dots.webp"), url("/textures/dust-speckle.webp");
-    mask-image: url("/textures/halftone-dots.webp"), url("/textures/dust-speckle.webp");
-    -webkit-mask-size:
-      512px 512px,
-      768px 768px;
-    mask-size:
-      512px 512px,
-      768px 768px;
-    -webkit-mask-composite: source-over;
-    mask-composite: add;
-  }
-  /* The coarse red screen, cut by a tighter fade from the corner. */
-  .texture-field::after {
-    background-color: var(--texture-spot);
-    -webkit-mask-image:
-      radial-gradient(ellipse farthest-side at var(--texture-origin), black, transparent 60%),
-      url("/textures/halftone-dots.webp");
-    mask-image:
-      radial-gradient(ellipse farthest-side at var(--texture-origin), black, transparent 60%),
-      url("/textures/halftone-dots.webp");
-    -webkit-mask-size:
-      100% 100%,
-      768px 768px;
-    mask-size:
-      100% 100%,
-      768px 768px;
-    -webkit-mask-repeat: no-repeat, repeat;
-    mask-repeat: no-repeat, repeat;
-    -webkit-mask-composite: source-in;
-    mask-composite: intersect;
-  }
-  /* Behind text-bearing chrome (the sidebar foot). On paper any ink dot would pull muted text under
-     4.5:1, so the dots are lighter than the surface there and only ever raise contrast. */
-  .texture-field[data-tone="faint"] {
-    --texture-ink: color-mix(in srgb, white 55%, transparent);
-    --texture-spot: transparent;
-    --texture-glow: transparent;
-
-    @variant dark {
-      --texture-ink: color-mix(in srgb, #ff5b47 10%, transparent);
-      --texture-glow: color-mix(in srgb, #ff5b47 6%, transparent);
-    }
-  }
-  .texture-field[data-origin="bottom-left"] {
-    --texture-origin: 0% 100%;
-  }
-  .texture-field[data-origin="top-left"] {
-    --texture-origin: 0% 0%;
-  }
-  .texture-field[data-origin="bottom-right"] {
-    --texture-origin: 100% 100%;
-  }
-  .texture-field[data-origin="center"] {
-    --texture-origin: 50% 50%;
-  }
-  html[data-texture="off"] .texture-field {
+  .mirt-backdrop[data-fallback="true"] canvas {
     display: none;
   }
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-    .texture-field {
+    .mirt-backdrop {
       display: none;
+    }
+  }
+}
+
+@utility ribbon-band {
+  background:
+    radial-gradient(120% 140% at 100% 0%, #ffd7b8 0%, transparent 32%),
+    radial-gradient(90% 160% at 88% 10%, #ff7a2b 0%, transparent 55%),
+    radial-gradient(120% 180% at 40% 120%, #c21c72 0%, transparent 60%),
+    linear-gradient(100deg, #3a0a2a 0%, #d42418 55%, #ff5b2e 100%);
+}
+
+/* Composer energy (docs/DESIGN.md, Thinking states): a light that runs along the composer's
+   edge. Calm while idle, gathers while the composer has focus, travels while the agent thinks,
+   warms while it answers, and fades out over a beat once the answer is ready. Only the
+   ring's transform animates, and only while the agent works. */
+@layer components {
+  .composer-energy {
+    --energy-ring: 0;
+    --energy-glow: 0;
+    --energy-travel: 0;
+    --energy-turn: 4.8s;
+    position: absolute;
+    inset: -2px;
+    border-radius: calc(var(--radius-2xl) + 2px);
+    pointer-events: none;
+  }
+  .composer-energy-ring,
+  .composer-energy-glow {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    transition: opacity 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  /* The resting light: brightest on the left end, trailing off along both long edges. */
+  .composer-energy-ring {
+    z-index: 0;
+    padding: 2px;
+    opacity: var(--energy-ring);
+    background: linear-gradient(
+      90deg,
+      var(--mirt-energy-glow) 0%,
+      var(--mirt-signal) 6%,
+      var(--mirt-energy-magenta) 22%,
+      color-mix(in srgb, var(--mirt-energy-magenta) 35%, transparent) 48%,
+      transparent 78%
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  /* Under the composer's glass (the shell isolates), so it lights the page, not the text. The
+     ring lives on the card (composer-host) so it follows the rounded edge, not the context row. */
+  /* The light is painted in the content box (22px around the shell); the padding gives the
+     blur three deviations to fade to nothing inside the box, so the mask below never cuts it. */
+  .composer-energy-glow {
+    --energy-glow-room: 72px;
+    z-index: -1;
+    inset: calc(-22px - var(--energy-glow-room));
+    padding: var(--energy-glow-room);
+    border-radius: calc(2.5rem + var(--energy-glow-room));
+    overflow: visible;
+    opacity: var(--energy-glow);
+    filter: blur(24px);
+    background: radial-gradient(
+        55% 85% at 0% 50%,
+        var(--mirt-signal) 0%,
+        var(--mirt-energy-magenta) 45%,
+        transparent 78%
+      )
+      content-box;
+  }
+  /* The context row's muted text sits on translucent glass; the glow stops above it. */
+  [data-slot="composer-shell"][data-context-row] > .composer-energy > .composer-energy-glow {
+    mask-image: linear-gradient(
+      to bottom,
+      #000 calc(100% - 5rem - var(--energy-glow-room)),
+      transparent calc(100% - 3.25rem - var(--energy-glow-room))
+    );
+  }
+  /* The travelling light, only while the agent works. */
+  .composer-energy-light {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(150%, 60rem);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    rotate: 0.62turn;
+    opacity: var(--energy-travel);
+    transition: opacity 600ms ease-out;
+    background: conic-gradient(
+      from 0turn,
+      transparent 0 0.6turn,
+      var(--mirt-energy-magenta) 0.74turn,
+      var(--mirt-signal) 0.84turn,
+      var(--mirt-energy-ember) 0.92turn,
+      var(--mirt-energy-glow) 0.97turn,
+      transparent 1turn
+    );
+  }
+  .composer-energy[data-hero] {
+    --energy-ring: 0.55;
+    --energy-glow: 0.22;
+  }
+  :is([data-slot="composer-shell"], [data-slot="composer-host"]):focus-within > .composer-energy {
+    --energy-ring: 1;
+    --energy-glow: 0.5;
+  }
+  .composer-energy[data-energy="thinking"],
+  :is([data-slot="composer-shell"], [data-slot="composer-host"]):focus-within
+    > .composer-energy[data-energy="thinking"] {
+    --energy-ring: 0.7;
+    --energy-glow: 0.5;
+    --energy-travel: 1;
+  }
+  .composer-energy[data-energy="answering"],
+  :is([data-slot="composer-shell"], [data-slot="composer-host"]):focus-within
+    > .composer-energy[data-energy="answering"] {
+    --energy-ring: 1;
+    --energy-glow: 0.7;
+    --energy-travel: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .composer-energy:is([data-energy="thinking"], [data-energy="answering"])
+      .composer-energy-light {
+      will-change: rotate;
+      animation: composer-energy-turn var(--energy-turn) linear infinite;
+    }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    .composer-energy {
+      display: none;
+    }
+  }
+}
+
+@keyframes composer-energy-turn {
+  from {
+    rotate: 0.62turn;
+  }
+  to {
+    rotate: 1.62turn;
+  }
+}
+
+/* The model picker inspector's header art (ModelPickerDetail). Static between highlights; the
+   discs glide to their new spots when the highlight moves. Screen blending makes the overlap the
+   brightest color, the "1 + 1 = 3" of docs/DESIGN.md. */
+@layer components {
+  .model-aura {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(120% 140% at 0% 100%, #3a0a1e 0%, transparent 60%),
+      linear-gradient(160deg, #1d0c0a 0%, #120707 100%);
+  }
+  .model-aura::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.22;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .model-aura-disc {
+    position: absolute;
+    width: 11rem;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 9999px;
+    mix-blend-mode: screen;
+    transition:
+      left 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      top 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .model-aura-a {
+    background: radial-gradient(
+      circle,
+      var(--mirt-signal-500) 0%,
+      color-mix(in srgb, var(--mirt-signal) 85%, transparent) 34%,
+      color-mix(in srgb, var(--mirt-energy-magenta) 40%, transparent) 54%,
+      transparent 70%
+    );
+  }
+  .model-aura-b {
+    background: radial-gradient(
+      circle,
+      var(--mirt-energy-glow) 0%,
+      color-mix(in srgb, var(--mirt-energy-ember) 85%, transparent) 30%,
+      color-mix(in srgb, var(--mirt-signal-400) 40%, transparent) 52%,
+      transparent 70%
+    );
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .model-aura-disc {
+      transition: none;
     }
   }
 }

@@ -189,7 +189,7 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   return (
     <MirtWordmark
       className={cn("text-base", onBackdrop && "text-white/90")}
-      tone={onBackdrop ? "mono" : "signal"}
+      tone={onBackdrop ? "mono" : "color"}
     />
   );
 }
@@ -307,14 +307,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
 
 export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
   return (
-    <SidebarFooter className="relative">
-      {/* Below the sidebar's content in its stacking context, under the grain. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32"
-      >
-        <div className="texture-field" data-origin="bottom-left" data-tone="faint" />
-      </div>
+    <SidebarFooter>
       {/* Half the footer's gap: the icon buttons below already have space above their icons. */}
       <div className="-mb-1 flex flex-col gap-2 empty:hidden">
         <SidebarHostPressureWarning />

@@ -57,7 +57,7 @@ Where conflicts show up:
 
 - **Name and artwork.** The product is "Mirt" everywhere a user can see it: UI strings, translation catalogs (all
   locales), docs, window titles, manifest, HTML title and meta description, desktop and mobile app names. Icons are
-  rendered from [`brand/mirt-logo-source.png`](../brand/mirt-logo-source.png) by
+  rendered from the vector mark in [scripts/lib/mirt-brand.ts](../scripts/lib/mirt-brand.ts) by
   [scripts/export-brand-icons.ts](../scripts/export-brand-icons.ts) (`vp run icons:check` verifies them). The T3
   wordmark and logo components were replaced by `MirtWordmark` / `MirtMark` / `MirtAppIcon`.
 - **Description.** "One workspace for all your AI coding agents. Switch between any model or agent without losing

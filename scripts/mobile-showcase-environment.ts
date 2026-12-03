@@ -5,7 +5,7 @@ import * as NodePath from "node:path";
 import * as NodeSqlite from "node:sqlite";
 import * as NodeUtil from "node:util";
 
-import { MIRT_COLORS, tileSvg } from "./lib/mirt-brand.ts";
+import { MARK_PALETTES, tileSvg } from "./lib/mirt-brand.ts";
 
 const execFile = NodeUtil.promisify(NodeChildProcess.execFile);
 
@@ -86,8 +86,8 @@ export function RemoteHandoffCard(props: { machine: string; latencyMs: number })
 
 const PROJECT_FAVICONS = {
   t3code: tileSvg(128, {
-    background: MIRT_COLORS.ink,
-    palette: { letter: MIRT_COLORS.cream, square: MIRT_COLORS.red },
+    background: "carbon-glow",
+    palette: MARK_PALETTES.carbon,
     widthFraction: 0.6,
     radiusFraction: 10 / 128,
   }),

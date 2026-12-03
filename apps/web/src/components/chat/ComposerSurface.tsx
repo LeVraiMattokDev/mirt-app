@@ -1,12 +1,24 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
 
+/** What the agent is doing, shown as light along the composer's edge (see .composer-energy). */
+export type ComposerEnergy = "idle" | "thinking" | "answering";
+
 function Shell({
   contextRow = false,
+  energy,
+  hero = false,
   className,
+  children,
   ...props
-}: ComponentProps<"div"> & { contextRow?: boolean }) {
+}: ComponentProps<"div"> & {
+  contextRow?: boolean;
+  /** Draws the energy edge; omitted on composers that never talk to an agent. */
+  energy?: ComposerEnergy;
+  /** The new-thread hero, where the edge keeps a faint light even at rest. */
+  hero?: boolean;
+}) {
   return (
     <div
       data-slot="composer-shell"
@@ -26,14 +38,53 @@ function Shell({
         className,
       )}
       {...props}
-    />
+    >
+      {energy ? (
+        <EnergyLayer energy={energy} hero={hero}>
+          <span className="composer-energy-glow" />
+        </EnergyLayer>
+      ) : null}
+      {children}
+    </div>
+  );
+}
+
+/** The soft glow lights the page under the whole shell; the ring traces the rounded card only. */
+function EnergyLayer({
+  energy,
+  hero,
+  children,
+}: {
+  energy: ComposerEnergy;
+  hero: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className="composer-energy"
+      data-energy={energy}
+      data-hero={hero || undefined}
+    >
+      {children}
+    </span>
   );
 }
 
 const outlineClasses =
   "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-(--chat-composer-outline) dark:after:inset-shadow-2xs dark:after:inset-shadow-(color:--chat-composer-highlight)";
 
-function Host({ className, ...props }: ComponentProps<"div">) {
+function Host({
+  energy,
+  hero = false,
+  className,
+  children,
+  ...props
+}: ComponentProps<"div"> & {
+  /** Same as Shell's; pass both so the glow and the ring agree. */
+  energy?: ComposerEnergy;
+  hero?: boolean;
+}) {
   return (
     <div
       data-slot="composer-host"
@@ -45,7 +96,16 @@ function Host({ className, ...props }: ComponentProps<"div">) {
         className,
       )}
       {...props}
-    />
+    >
+      {energy ? (
+        <EnergyLayer energy={energy} hero={hero}>
+          <span className="composer-energy-ring">
+            <span className="composer-energy-light" />
+          </span>
+        </EnergyLayer>
+      ) : null}
+      {children}
+    </div>
   );
 }
 

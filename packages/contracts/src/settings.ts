@@ -217,10 +217,14 @@ export const EnvironmentIdentificationMode = Schema.Literals([
 export type EnvironmentIdentificationMode = typeof EnvironmentIdentificationMode.Type;
 export const DEFAULT_ENVIRONMENT_IDENTIFICATION_MODE: EnvironmentIdentificationMode = "artwork";
 
-/** Grain and halftone texture behind decorative surfaces; `off` draws none. */
-export const TextureLevel = Schema.Literals(["off", "subtle", "rich"]);
-export type TextureLevel = typeof TextureLevel.Type;
-const DEFAULT_TEXTURE_LEVEL: TextureLevel = "subtle";
+/** The luminous field behind the chat canvas; `off` draws none. */
+export const Backdrop = Schema.Literals(["ribbon", "aurora", "halftone", "off"]);
+export type Backdrop = typeof Backdrop.Type;
+const DEFAULT_BACKDROP: Backdrop = "ribbon";
+
+export const BackdropIntensity = Schema.Literals(["subtle", "rich"]);
+export type BackdropIntensity = typeof BackdropIntensity.Type;
+const DEFAULT_BACKDROP_INTENSITY: BackdropIntensity = "subtle";
 
 export const SnapShotKeyChord = KeybindingShortcut.check(
   Schema.makeFilter(
@@ -508,7 +512,12 @@ export const ClientSettingsSchema = Schema.Struct({
   glassOpacity: GlassOpacity.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_GLASS_OPACITY)),
   ),
-  texture: TextureLevel.pipe(Schema.withDecodingDefault(Effect.succeed(DEFAULT_TEXTURE_LEVEL))),
+  backdrop: Backdrop.pipe(Schema.withDecodingDefault(Effect.succeed(DEFAULT_BACKDROP))),
+  backdropIntensity: BackdropIntensity.pipe(
+    Schema.withDecodingDefault(Effect.succeed(DEFAULT_BACKDROP_INTENSITY)),
+  ),
+  /** Off by default: a moving field repaints every frame. */
+  backdropMotion: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   fontSizeInterface: InterfaceFontSize.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_INTERFACE_FONT_SIZE)),
   ),
@@ -2204,7 +2213,9 @@ export const ClientSettingsPatch = Schema.Struct({
   diffLayout: Schema.optionalKey(DiffLayout),
   environmentIdentificationMode: Schema.optionalKey(EnvironmentIdentificationMode),
   glassOpacity: Schema.optionalKey(GlassOpacity),
-  texture: Schema.optionalKey(TextureLevel),
+  backdrop: Schema.optionalKey(Backdrop),
+  backdropIntensity: Schema.optionalKey(BackdropIntensity),
+  backdropMotion: Schema.optionalKey(Schema.Boolean),
   onboardingCompletedAt: Schema.optionalKey(Schema.NullOr(Schema.String)),
   fontSizeInterface: Schema.optionalKey(InterfaceFontSize),
   fontSizePrompt: Schema.optionalKey(PromptFontSize),

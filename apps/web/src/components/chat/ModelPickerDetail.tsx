@@ -6,6 +6,7 @@ import { Kbd } from "../ui/kbd";
 import { cn } from "~/lib/utils";
 import { getDisplayModelName } from "./providerIconUtils";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
+import { ModelHintMeter, SPEED_LEVEL } from "./ModelHintMeter";
 import { providerModelKey } from "../../modelOrdering";
 import {
   formatContextTokens,
@@ -101,22 +102,10 @@ function HintPill(props: { children: ReactNode; className?: string }) {
   );
 }
 
-function CostMarks(props: { cost: ModelCost; label: string }) {
-  return (
-    <>
-      <span aria-hidden="true">{"$".repeat(props.cost)}</span>
-      <span className="text-muted-foreground/45" aria-hidden="true">
-        {"$".repeat(3 - props.cost)}
-      </span>
-      <span className="sr-only">{props.label}</span>
-    </>
-  );
-}
-
 /**
  * The inspector: a preview of the highlighted model (or the one in use when nothing is
  * highlighted), above the effort column. Text sits on the solid surface; only the band at the
- * top carries texture.
+ * top carries the ribbon gradient.
  */
 export function ModelPickerInspector(props: {
   store: ModelPickerHighlightStore;
@@ -141,19 +130,8 @@ export function ModelPickerInspector(props: {
       aria-label={gt`Model details`}
       className="shrink-0 border-b border-border/70 max-sm:hidden"
     >
-      <div className="relative isolate h-9 border-b border-border/50">
-        <div className="texture-field" aria-hidden="true" />
-        <span className="absolute -bottom-3.5 left-3 grid size-7 place-items-center rounded-md border border-border/80 bg-popover shadow-xs/5">
-          <ProviderInstanceIcon
-            driverKind={model.driverKind}
-            displayName={model.instanceDisplayName}
-            accentColor={model.instanceAccentColor}
-            acpRegistryAgentId={model.acpRegistryAgentId}
-            acpRegistryIconUrl={model.acpRegistryIconUrl}
-            className="size-4"
-            iconClassName="size-4"
-          />
-        </span>
+      <div className="relative isolate h-14 overflow-hidden">
+        <ModelAura seed={model.key} hints={hints} />
         <span className="absolute top-2 right-2 flex gap-1">
           {isFavorite ? (
             <HintPill>
@@ -166,53 +144,107 @@ export function ModelPickerInspector(props: {
               context: "badge on a model that cannot be selected",
             })`Unavailable`}</HintPill>
           ) : isCurrent ? (
-            <HintPill className="border-primary/40 text-update-foreground">
+            <HintPill>
+              <span className="size-1.5 bg-primary" aria-hidden="true" />
               {gt({ context: "badge on the model the thread uses" })`In use`}
             </HintPill>
           ) : null}
         </span>
       </div>
-      <div className="px-3 pt-4 pb-2.5">
+      <div className="relative px-3.5 pb-2.5">
+        <span className="-mt-4 mb-1.5 grid size-9 place-items-center rounded-lg border border-border/80 bg-popover shadow-sm/5">
+          <ProviderInstanceIcon
+            driverKind={model.driverKind}
+            displayName={model.instanceDisplayName}
+            accentColor={model.instanceAccentColor}
+            acpRegistryAgentId={model.acpRegistryAgentId}
+            acpRegistryIconUrl={model.acpRegistryIconUrl}
+            className="size-5"
+            iconClassName="size-5"
+          />
+        </span>
         <p className="truncate text-2xs text-muted-foreground">
           {model.subProvider
             ? `${model.instanceDisplayName} · ${model.subProvider}`
             : model.instanceDisplayName}
         </p>
-        <h3 className="mt-0.5 line-clamp-2 text-base leading-tight font-semibold tracking-tight text-foreground">
+        <h3 className="mt-0.5 line-clamp-2 text-lg leading-tight font-semibold tracking-tight text-foreground">
           {getDisplayModelName(model)}
         </h3>
         <p className="mt-0.5 truncate font-mono text-2xs text-muted-foreground">{model.slug}</p>
         {hints && SpeedIcon ? (
           <>
-            <div className="mt-2.5 flex flex-wrap gap-1">
-              <HintPill>
-                <SpeedIcon className="size-3" aria-hidden="true" />
-                {labels.speed[hints.speed]}
-              </HintPill>
-              <HintPill>
-                <CostMarks cost={hints.cost} label={labels.cost[hints.cost]} />
-              </HintPill>
+            <dl className="mt-2 flex flex-col gap-1 text-xs">
+              <div className="flex items-center gap-3">
+                <dt className="w-16 shrink-0 text-muted-foreground">
+                  {gt({ context: "model hint label" })`Speed`}
+                </dt>
+                <dd className="flex items-center gap-1.5 text-foreground">
+                  <ModelHintMeter level={SPEED_LEVEL[hints.speed]} size="md" tone="signal" />
+                  {labels.speed[hints.speed]}
+                </dd>
+              </div>
+              <div className="flex items-center gap-3">
+                <dt className="w-16 shrink-0 text-muted-foreground">
+                  {gt({ context: "model hint label" })`Cost`}
+                </dt>
+                <dd className="flex items-center gap-1.5 text-foreground">
+                  <ModelHintMeter level={hints.cost} size="md" tone="signal" />
+                  {labels.cost[hints.cost]}
+                </dd>
+              </div>
               {hints.contextTokens ? (
-                <HintPill>{labels.context(hints.contextTokens)}</HintPill>
+                <div className="flex items-center gap-3">
+                  <dt className="w-16 shrink-0 text-muted-foreground">
+                    {gt({ context: "model hint label: context window" })`Context`}
+                  </dt>
+                  <dd className="text-foreground tabular-nums">
+                    {formatContextTokens(hints.contextTokens)}
+                  </dd>
+                </div>
               ) : null}
-            </div>
-            <p className="mt-2 text-xs leading-snug text-foreground">
+            </dl>
+            <p className="mt-2 flex items-center gap-1.5 text-xs leading-snug text-foreground">
+              <SpeedIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
               {labels.strength[hints.strength]}
             </p>
           </>
         ) : (
-          <p className="mt-2.5 text-xs leading-snug text-muted-foreground">
-            {gt`No speed or cost hints for this model yet. Its own options are below once you pick it.`}
+          <p className="mt-2 text-xs leading-snug text-muted-foreground">
+            {gt`No speed or cost hints for this model yet.`}
           </p>
         )}
-        {!isCurrent && !model.isUnavailable ? (
-          <p className="mt-2 flex items-center gap-1 text-2xs text-muted-foreground">
-            <Kbd>↵</Kbd>
-            {gt`Switch to this model`}
-          </p>
-        ) : null}
       </div>
     </section>
+  );
+}
+
+function seededUnit(seed: string, salt: number) {
+  let hash = 2166136261 ^ salt;
+  for (let index = 0; index < seed.length; index += 1) {
+    hash = Math.imul(hash ^ seed.charCodeAt(index), 16777619);
+  }
+  return ((hash >>> 0) % 1000) / 1000;
+}
+
+/**
+ * The inspector's header art: two translucent discs whose overlap blooms into a brighter third
+ * color. Each model gets its own arrangement, and faster models pull the discs closer together,
+ * so moving the highlight slides the layers into a new meeting point.
+ */
+function ModelAura(props: { seed: string; hints: ModelHints | null }) {
+  const reach = props.hints
+    ? { fast: 0.12, balanced: 0.22, thorough: 0.32 }[props.hints.speed]
+    : 0.22;
+  const ax = 18 + seededUnit(props.seed, 1) * 34;
+  const ay = 20 + seededUnit(props.seed, 2) * 50;
+  const bx = ax + 22 + reach * 60;
+  const by = 30 + seededUnit(props.seed, 3) * 50;
+  return (
+    <div className="model-aura" aria-hidden="true">
+      <span className="model-aura-disc model-aura-a" style={{ left: `${ax}%`, top: `${ay}%` }} />
+      <span className="model-aura-disc model-aura-b" style={{ left: `${bx}%`, top: `${by}%` }} />
+    </div>
   );
 }
 

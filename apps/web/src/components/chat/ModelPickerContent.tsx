@@ -226,12 +226,11 @@ function modelJumpLabelsByKey(
 function ModelPickerEmptyState(props: { icon: ReactNode; title: string; hint: string }) {
   return (
     <div className="flex flex-col items-center gap-1 px-4 py-5">
-      {/* The texture stays inside the disc, so the text below sits on the plain surface. */}
       <span
         className="relative isolate mb-1 grid size-16 place-items-center rounded-full text-muted-foreground [&_svg]:size-4"
         aria-hidden="true"
       >
-        <span className="texture-field rounded-full" data-origin="center" />
+        <span className="absolute inset-0 -z-10 rounded-full ribbon-band opacity-70" />
         <span className="grid size-8 place-items-center rounded-md border border-border/80 bg-popover">
           {props.icon}
         </span>
@@ -1144,7 +1143,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
       <div
         ref={pickerContentRef}
         className={cn(
-          "relative flex w-screen max-w-90 flex-row overflow-hidden",
+          "relative flex w-screen max-w-96 flex-row overflow-hidden",
           props.docked ? "max-sm:h-56 max-sm:w-full max-sm:max-w-none" : "max-h-86.5",
         )}
         // Docked, the popup sets the height; a minimum here would overflow short windows.
@@ -1230,7 +1229,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
         >
           <div
             className={cn(
-              "relative flex min-h-0 flex-1 flex-col overflow-hidden bg-popover bg-linear-to-b from-muted/40 to-muted/40 surface-grain",
+              "flex min-h-0 flex-1 flex-col overflow-hidden bg-muted/40",
               showSidebar && "border-l border-border/70",
             )}
           >

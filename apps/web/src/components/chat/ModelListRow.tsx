@@ -1,7 +1,7 @@
 import { type ProviderDriverKind, type ProviderInstanceId } from "@t3tools/contracts";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
-import { BrainIcon, CheckIcon, GaugeIcon, StarIcon, ZapIcon } from "lucide-react";
+import { BrainIcon, GaugeIcon, StarIcon, ZapIcon } from "lucide-react";
 import { getDisplayModelName } from "./providerIconUtils";
 import { ComboboxItem } from "../ui/combobox";
 import { Button } from "../ui/button";
@@ -18,6 +18,7 @@ import {
   splitByMatchRanges,
 } from "./modelPickerMatch";
 import { formatContextTokens, getModelHints } from "./modelPickerHints";
+import { ModelHintMeter } from "./ModelHintMeter";
 
 const SPEED_ICON = { fast: ZapIcon, balanced: GaugeIcon, thorough: BrainIcon } as const;
 
@@ -123,7 +124,10 @@ export const ModelListRow = memo(function ModelListRow(props: {
           {/* The logo is decorative, so name the provider for screen readers. */}
           <span className="sr-only">, {props.providerDisplayName}</span>
         </div>
-        {props.isSelected ? <CheckIcon className="size-3.5 shrink-0" aria-hidden="true" /> : null}
+        {props.isSelected ? (
+          // The logo's cursor block marks the model in use.
+          <span className="size-1.5 shrink-0 translate-y-1 bg-primary" aria-hidden="true" />
+        ) : null}
         {props.subProvider ? (
           <span className="min-w-0 shrink truncate text-xs text-muted-foreground">
             <MatchedText
@@ -153,14 +157,17 @@ export const ModelListRow = memo(function ModelListRow(props: {
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
-        {/* Fixed slots, so speed and context line up down the list. */}
+        {/* Fixed slots, so context, speed and cost line up down the list. */}
         <span
-          className="flex w-10 items-center justify-end gap-1 text-3xs tabular-nums text-muted-foreground"
+          className="flex w-14 items-center justify-end gap-1.5 text-3xs tabular-nums text-muted-foreground"
           aria-hidden="true"
         >
           {hints?.contextTokens ? formatContextTokens(hints.contextTokens) : null}
           <span className="grid size-3 place-items-center">
             {SpeedIcon ? <SpeedIcon className="size-3" /> : null}
+          </span>
+          <span className="grid w-2 place-items-center">
+            {hints ? <ModelHintMeter level={hints.cost} /> : null}
           </span>
         </span>
         <SharedTooltipTrigger

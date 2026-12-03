@@ -506,7 +506,13 @@ export function useSettingsRestore(onRestored?: () => void) {
       ? [gt`Contrast`]
       : []),
     ...(settings.glassOpacity !== DEFAULT_UNIFIED_SETTINGS.glassOpacity ? [gt`Glass opacity`] : []),
-    ...(settings.texture !== DEFAULT_UNIFIED_SETTINGS.texture ? [gt`Texture`] : []),
+    ...(settings.backdrop !== DEFAULT_UNIFIED_SETTINGS.backdrop ? [gt`Background`] : []),
+    ...(settings.backdropIntensity !== DEFAULT_UNIFIED_SETTINGS.backdropIntensity
+      ? [gt`Background intensity`]
+      : []),
+    ...(settings.backdropMotion !== DEFAULT_UNIFIED_SETTINGS.backdropMotion
+      ? [gt`Background motion`]
+      : []),
     ...(settings.diffColorScheme !== DEFAULT_UNIFIED_SETTINGS.diffColorScheme
       ? [gt`Diff colors`]
       : []),
@@ -732,7 +738,9 @@ export function useSettingsRestore(onRestored?: () => void) {
       screenReaderWindowTitle: DEFAULT_UNIFIED_SETTINGS.screenReaderWindowTitle,
       environmentIdentificationMode: DEFAULT_UNIFIED_SETTINGS.environmentIdentificationMode,
       glassOpacity: DEFAULT_UNIFIED_SETTINGS.glassOpacity,
-      texture: DEFAULT_UNIFIED_SETTINGS.texture,
+      backdrop: DEFAULT_UNIFIED_SETTINGS.backdrop,
+      backdropIntensity: DEFAULT_UNIFIED_SETTINGS.backdropIntensity,
+      backdropMotion: DEFAULT_UNIFIED_SETTINGS.backdropMotion,
       panelAnimationDurationMs: DEFAULT_UNIFIED_SETTINGS.panelAnimationDurationMs,
       sidebarProjectGroupingMode: DEFAULT_UNIFIED_SETTINGS.sidebarProjectGroupingMode,
       sidebarProjectSortOrder: DEFAULT_UNIFIED_SETTINGS.sidebarProjectSortOrder,
