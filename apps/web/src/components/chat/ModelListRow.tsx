@@ -11,6 +11,8 @@ import { cn } from "~/lib/utils";
 import { modelPickerModelKey } from "./modelPickerKeys";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { modelPickerMatchRanges, splitByMatchRanges } from "./modelPickerMatch";
+import { formatContextTokens, getModelHints } from "./modelPickerHints";
 
 export const ModelListRow = memo(function ModelListRow(props: {
   index: number;
@@ -32,6 +34,8 @@ export const ModelListRow = memo(function ModelListRow(props: {
   showNewBadge?: boolean;
   unavailable?: boolean;
   jumpLabel?: string | null;
+  /** The search text, so the row can mark what matched. */
+  query?: string;
   disabledReason?: string | null;
   onToggleFavorite: (instanceId: ProviderInstanceId, slug: string) => void;
 }) {
@@ -41,6 +45,10 @@ export const ModelListRow = memo(function ModelListRow(props: {
     name: props.name,
     subProvider: props.subProvider,
   };
+
+  const displayName = getDisplayModelName(model);
+  const matchRanges = props.query ? modelPickerMatchRanges(displayName, props.query) : [];
+  const contextTokens = getModelHints(props.slug)?.contextTokens;
 
   const row = (
     <ComboboxItem
@@ -74,10 +82,24 @@ export const ModelListRow = memo(function ModelListRow(props: {
           // Names the row in full on hover only when it is cut off.
           onPointerEnter={(event) => {
             const name = event.currentTarget;
-            name.title = name.scrollWidth > name.clientWidth ? getDisplayModelName(model) : "";
+            name.title = name.scrollWidth > name.clientWidth ? displayName : "";
           }}
         >
-          {getDisplayModelName(model)}
+          {matchRanges.length === 0
+            ? displayName
+            : splitByMatchRanges(displayName, matchRanges).map((segment, index) =>
+                segment.match ? (
+                  <mark
+                    // oxlint-disable-next-line react/no-array-index-key -- segments have no identity
+                    key={index}
+                    className="bg-transparent font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-3"
+                  >
+                    {segment.text}
+                  </mark>
+                ) : (
+                  segment.text
+                ),
+              )}
           {/* The logo is decorative, so name the provider for screen readers. */}
           <span className="sr-only">, {props.providerDisplayName}</span>
         </div>
@@ -103,6 +125,11 @@ export const ModelListRow = memo(function ModelListRow(props: {
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
+        {contextTokens ? (
+          <span className="text-3xs tabular-nums text-muted-foreground" aria-hidden="true">
+            {formatContextTokens(contextTokens)}
+          </span>
+        ) : null}
         <SharedTooltipTrigger
           render={
             <Button

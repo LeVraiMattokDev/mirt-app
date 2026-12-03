@@ -27,9 +27,10 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon, SearchXIcon, StarIcon } from "lucide-react";
 import { ModelListRow } from "./ModelListRow";
 import { ModelPickerSidebar } from "./ModelPickerSidebar";
+import { createModelPickerHighlightStore, ModelPickerDetail } from "./ModelPickerDetail";
 import { useProviderWorkspaceSnapshotRefresh } from "./useProviderWorkspaceSnapshotRefresh";
 import { getProviderStatusMessage, hasProviderSetup } from "./ProviderStatusBanner";
 import {
@@ -174,10 +175,11 @@ function adjacentModelPickerProvider(input: {
 
 const EMPTY_MODEL_JUMP_LABELS = new Map<string, string>();
 const MODEL_LIST_ESTIMATED_ITEM_SIZE = 32;
-// Rendered heights in `--spacing` units. Chrome is the search box and list padding, plus a 1px border.
+// Rendered heights in `--spacing` units. Chrome is the search box, list padding and detail strip,
+// plus a 1px border.
 const ROW_UNITS = 8;
 const ROW_SEPARATOR_UNITS = 0.5;
-const LIST_CHROME_UNITS = 15.5;
+const LIST_CHROME_UNITS = 24.5;
 
 function ModelListSeparator() {
   return <div className="h-0.5" />;
@@ -203,6 +205,18 @@ function modelJumpLabelsByKey(
   return mapping.size > 0 ? mapping : EMPTY_MODEL_JUMP_LABELS;
 }
 
+function ModelPickerEmptyState(props: { icon: ReactNode; title: string; hint: string }) {
+  return (
+    <div className="flex flex-col items-center gap-1 px-4 py-6">
+      <span className="mb-1 text-muted-foreground/70 [&_svg]:size-4" aria-hidden="true">
+        {props.icon}
+      </span>
+      <p className="text-sm text-foreground">{props.title}</p>
+      <p className="max-w-60 text-xs leading-snug">{props.hint}</p>
+    </div>
+  );
+}
+
 function ModelPickerProviderNotices({
   setupEntries,
   updateRequiredNotices,
@@ -211,7 +225,7 @@ function ModelPickerProviderNotices({
   onOpenProviderSetup,
 }: {
   setupEntries: ReadonlyArray<ProviderInstanceEntry>;
-  emptyLabel: string;
+  emptyLabel: ReactNode;
   updateRequiredNotices: ReadonlyArray<{
     instanceId: ProviderInstanceId;
     notice: string;
@@ -391,6 +405,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes this picker's mount to global keydown handlers
   useLayoutEffect(() => registerModelPickerContent(), []);
   const highlightedModelKeyRef = useRef<string | null>(null);
+  const [highlightStore] = useState(createModelPickerHighlightStore);
   const { favorites } = useEnvironmentModelPreferences(props.environmentId);
   const activeEntry = props.instanceEntries.find(
     (entry) => entry.instanceId === props.activeInstanceId,
@@ -897,6 +912,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     modelJumpLabelByKey,
     activeModelKey,
     selectedModelKeySet,
+    searchQuery,
   };
 
   const onWindowKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -1007,6 +1023,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
           value={onToggleModel ? [...selectedModelKeySet] : activeModelKey}
           onItemHighlighted={(modelKey, eventDetails) => {
             highlightedModelKeyRef.current = typeof modelKey === "string" ? modelKey : null;
+            highlightStore.set(highlightedModelKeyRef.current);
             if (eventDetails.reason === "keyboard" && eventDetails.index >= 0) {
               void modelListRef.current?.scrollIndexIntoView?.({
                 index: eventDetails.index,
@@ -1086,6 +1103,11 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                 if (e.key === "Escape") {
                   e.preventDefault();
                   e.stopPropagation();
+                  // Like a launcher: the first Escape clears the search, the next one closes.
+                  if (searchQuery.length > 0) {
+                    setSearchQuery("");
+                    return;
+                  }
                   onRequestClose?.();
                   return;
                 }
@@ -1236,6 +1258,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                     showNewBadge={model.badge === "new"}
                     unavailable={model.isUnavailable === true}
                     jumpLabel={modelJumpLabelByKey.get(modelKey) ?? null}
+                    query={searchQuery}
                     disabledReason={disabledReason}
                     onToggleFavorite={toggleFavorite}
                   />
@@ -1246,14 +1269,31 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
               setupEntries={providerSetupEntries}
               updateRequiredNotices={updateRequiredNotices}
               emptyLabel={
-                selectedInstanceId === "favorites" && !isSearching
-                  ? gt`No favorites yet`
-                  : workspaceModelsScanning
-                    ? gt`Searching project models...`
-                    : gt`No models found`
+                selectedInstanceId === "favorites" && !isSearching ? (
+                  <ModelPickerEmptyState
+                    icon={<StarIcon />}
+                    title={gt`No favorites yet`}
+                    hint={gt`Point at a model and press its star to keep it here.`}
+                  />
+                ) : workspaceModelsScanning ? (
+                  gt`Searching project models...`
+                ) : isSearching ? (
+                  <ModelPickerEmptyState
+                    icon={<SearchXIcon />}
+                    title={gt`No models match “${{ query: searchQuery.trim() }}”`}
+                    hint={gt`Try a provider or a version, like “opus” or “5.5”. Esc clears the search.`}
+                  />
+                ) : (
+                  gt`No models found`
+                )
               }
               onRequestClose={onRequestClose}
               onOpenProviderSetup={onOpenProviderSetup}
+            />
+            <ModelPickerDetail
+              store={highlightStore}
+              resolve={(modelKey) => filteredModelByKey.get(modelKey)}
+              multiple={onToggleModel !== undefined}
             />
             {props.listFooter}
           </div>
