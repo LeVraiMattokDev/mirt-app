@@ -1,16 +1,16 @@
 import { request } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
-import { ClaudeCodeAdapter } from '../src/agents/claude-code.js';
-import { MockAdapter } from '../src/agents/mock.js';
-import { stubAdapters } from '../src/agents/stubs.js';
-import { createApiServer, listen, parseHostHeader, type RunningServer } from '../src/api/http.js';
-import { MirtCore } from '../src/app.js';
-import type { ContextBundle, ContextLimits } from '../src/context/bundle.js';
-import type { Project, Session, Task } from '../src/core/types.js';
-import type { MirtEvent } from '../src/events/types.js';
-import { buildOpenApi } from '../src/api/openapi.js';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { ClaudeCodeAdapter } from '../src/agents/claude-code.ts';
+import { MockAdapter } from '../src/agents/mock.ts';
+import { stubAdapters } from '../src/agents/stubs.ts';
+import { createApiServer, listen, parseHostHeader, type RunningServer } from '../src/api/http.ts';
+import { MirtCore } from '../src/app.ts';
+import type { ContextBundle, ContextLimits } from '../src/context/bundle.ts';
+import type { Project, Session, Task } from '../src/core/types.ts';
+import type { MirtEvent } from '../src/events/types.ts';
+import { buildOpenApi } from '../src/api/openapi.ts';
 import {
   AgentInfoSchema,
   ContextResponseSchema,
@@ -21,8 +21,8 @@ import {
   ProjectSchema,
   SessionSchema,
   TaskSchema,
-} from '../src/api/resources.js';
-import { FAKE_CLAUDE, tmpDir, waitFor } from './helpers.js';
+} from '../src/api/resources.ts';
+import { FAKE_CLAUDE, tmpDir, waitFor } from './helpers.ts';
 
 const TOKEN = 'test-token-0123456789abcdef0123456789abcdef';
 

@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { ClaudeStreamParser } from '../src/agents/claude-stream.js';
-import type { AgentEvent } from '../src/agents/types.js';
-import { FIXTURES } from './helpers.js';
+import { describe, expect, it } from 'vite-plus/test';
+import { ClaudeStreamParser } from '../src/agents/claude-stream.ts';
+import type { AgentEvent } from '../src/agents/types.ts';
+import { FIXTURES } from './helpers.ts';
 
 function parseFixture(name: string): { events: AgentEvent[]; parser: ClaudeStreamParser } {
   const parser = new ClaudeStreamParser();

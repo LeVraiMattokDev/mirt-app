@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { defaultAdapters } from './app.js';
-import { AgentRegistry } from './agents/registry.js';
-import { ensureToken, loadConfig } from './config.js';
-import { startMirt } from './server.js';
+import { defaultAdapters } from './app.ts';
+import { AgentRegistry } from './agents/registry.ts';
+import { ensureToken, loadConfig } from './config.ts';
+import { startMirt } from './server.ts';
 
 const USAGE = `mirtd: the Mirt backend daemon (local API for the Mirt app)
 

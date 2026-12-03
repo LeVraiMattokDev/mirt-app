@@ -1,9 +1,9 @@
 import { stat } from 'node:fs/promises';
-import { buildContextBundle, renderContextBundle, type ContextBundle } from '../context/bundle.js';
-import { ConflictError } from '../core/util.js';
-import type { MirtEvent } from '../events/types.js';
-import { buildOpenApi } from './openapi.js';
-import { HttpError, Reply, type RequestContext, type Route } from './types.js';
+import { buildContextBundle, renderContextBundle, type ContextBundle } from '../context/bundle.ts';
+import { ConflictError } from '../core/util.ts';
+import type { MirtEvent } from '../events/types.ts';
+import { buildOpenApi } from './openapi.ts';
+import { HttpError, Reply, type RequestContext, type Route } from './types.ts';
 import {
   ContextPreviewQuery,
   CreateMemoryBody,
@@ -17,7 +17,7 @@ import {
   UpdateMemoryBody,
   UpdateProjectBody,
   UpdateSessionBody,
-} from './schemas.js';
+} from './schemas.ts';
 
 const q = (ctx: RequestContext) => Object.fromEntries(ctx.query.entries());
 

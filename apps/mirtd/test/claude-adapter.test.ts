@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { ClaudeCodeAdapter } from '../src/agents/claude-code.js';
-import type { AgentEvent, AgentRunInput } from '../src/agents/types.js';
-import type { ContextBundle } from '../src/context/bundle.js';
-import { FAKE_CLAUDE, FIXTURES, tmpDir } from './helpers.js';
+import { describe, expect, it } from 'vite-plus/test';
+import { ClaudeCodeAdapter } from '../src/agents/claude-code.ts';
+import type { AgentEvent, AgentRunInput } from '../src/agents/types.ts';
+import type { ContextBundle } from '../src/context/bundle.ts';
+import { FAKE_CLAUDE, FIXTURES, tmpDir } from './helpers.ts';
 
 const context = { version: 1 } as unknown as ContextBundle;
 

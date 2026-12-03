@@ -1,5 +1,5 @@
-import type { ContextBundle } from '../context/bundle.js';
-import type { FileAction } from '../core/types.js';
+import type { ContextBundle } from '../context/bundle.ts';
+import type { FileAction } from '../core/types.ts';
 
 /** Normalized events every adapter emits, whatever the underlying agent's wire format. */
 export type AgentEvent =

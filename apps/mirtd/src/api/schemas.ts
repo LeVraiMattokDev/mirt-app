@@ -1,6 +1,6 @@
 import { isAbsolute } from 'node:path';
 import { z } from 'zod';
-import { MEMORY_KINDS, MEMORY_SOURCES } from '../core/types.js';
+import { MEMORY_KINDS, MEMORY_SOURCES } from '../core/types.ts';
 
 const nonEmpty = (max: number) => z.string().trim().min(1).max(max);
 const absolutePath = z

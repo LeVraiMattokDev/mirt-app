@@ -1,5 +1,5 @@
-import type { FileAction } from '../core/types.js';
-import type { AgentEvent } from './types.js';
+import type { FileAction } from '../core/types.ts';
+import type { AgentEvent } from './types.ts';
 
 /**
  * Parser for Claude Code's `--output-format stream-json` (JSON Lines) output.

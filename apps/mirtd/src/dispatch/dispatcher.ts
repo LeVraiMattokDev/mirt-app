@@ -1,12 +1,12 @@
-import type { AgentRegistry } from '../agents/registry.js';
-import type { AgentEvent } from '../agents/types.js';
-import { buildContextBundle, renderContextBundle, type ContextLimits } from '../context/bundle.js';
-import type { Task, TaskStatus } from '../core/types.js';
-import { TERMINAL_TASK_STATUSES } from '../core/types.js';
-import { nowIso } from '../core/util.js';
-import type { EventBus } from '../events/bus.js';
-import type { PersistedEventType } from '../events/types.js';
-import type { Store } from '../storage/store.js';
+import type { AgentRegistry } from '../agents/registry.ts';
+import type { AgentEvent } from '../agents/types.ts';
+import { buildContextBundle, renderContextBundle, type ContextLimits } from '../context/bundle.ts';
+import type { Task, TaskStatus } from '../core/types.ts';
+import { TERMINAL_TASK_STATUSES } from '../core/types.ts';
+import { nowIso } from '../core/util.ts';
+import type { EventBus } from '../events/bus.ts';
+import type { PersistedEventType } from '../events/types.ts';
+import type { Store } from '../storage/store.ts';
 
 export class DispatchError extends Error {
   constructor(message: string) {
@@ -49,12 +49,16 @@ export class Dispatcher {
   private readonly running = new Map<string, RunningTask>();
   private stopped = false;
 
-  constructor(
-    private readonly store: Store,
-    private readonly bus: EventBus,
-    private readonly registry: AgentRegistry,
-    private readonly opts: DispatcherOptions = {},
-  ) {
+  private readonly store: Store;
+  private readonly bus: EventBus;
+  private readonly registry: AgentRegistry;
+  private readonly opts: DispatcherOptions;
+
+  constructor(store: Store, bus: EventBus, registry: AgentRegistry, opts: DispatcherOptions = {}) {
+    this.store = store;
+    this.bus = bus;
+    this.registry = registry;
+    this.opts = opts;
     this.maxConcurrency = Math.max(1, Math.floor(opts.maxConcurrency ?? 2));
   }
 

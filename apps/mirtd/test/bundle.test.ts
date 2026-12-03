@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { buildContextBundle, renderContextBundle, renderContextPreamble } from '../src/context/bundle.js';
-import { Store } from '../src/storage/store.js';
+import { describe, expect, it } from 'vite-plus/test';
+import { buildContextBundle, renderContextBundle, renderContextPreamble } from '../src/context/bundle.ts';
+import { Store } from '../src/storage/store.ts';
 
 function setup() {
   const store = new Store(':memory:');

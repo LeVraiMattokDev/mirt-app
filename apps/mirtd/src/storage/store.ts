@@ -12,10 +12,10 @@ import type {
   Session,
   Task,
   TaskStatus,
-} from '../core/types.js';
-import { newId, NotFoundError, nowIso } from '../core/util.js';
-import type { PersistedEvent, PersistedEventType } from '../events/types.js';
-import { MIGRATIONS } from './migrations.js';
+} from '../core/types.ts';
+import { newId, NotFoundError, nowIso } from '../core/util.ts';
+import type { PersistedEvent, PersistedEventType } from '../events/types.ts';
+import { MIGRATIONS } from './migrations.ts';
 
 type Row = Record<string, unknown>;
 
@@ -370,9 +370,18 @@ export class Store {
   listEvents(q: ListEventsQuery): PersistedEvent[] {
     const where: string[] = ['seq > ?'];
     const params: SQLInputValue[] = [q.afterSeq ?? 0];
-    if (q.projectId) (where.push('project_id = ?'), params.push(q.projectId));
-    if (q.sessionId) (where.push('session_id = ?'), params.push(q.sessionId));
-    if (q.taskId) (where.push('task_id = ?'), params.push(q.taskId));
+    if (q.projectId) {
+      where.push('project_id = ?');
+      params.push(q.projectId);
+    }
+    if (q.sessionId) {
+      where.push('session_id = ?');
+      params.push(q.sessionId);
+    }
+    if (q.taskId) {
+      where.push('task_id = ?');
+      params.push(q.taskId);
+    }
     // Internal safety cap; the API validates its own page size (≤ 10000) and asks for one extra row.
     const limit = Math.min(Math.max(Math.floor(q.limit ?? 1000), 1), 100_000);
     return this.all(`SELECT * FROM events WHERE ${where.join(' AND ')} ORDER BY seq LIMIT ?`, ...params, limit).map(
@@ -413,7 +422,10 @@ export class Store {
   listMemory(projectId: string, opts: { kind?: MemoryKind | undefined; query?: string | undefined } = {}): MemoryEntry[] {
     const where = ['project_id = ?'];
     const params: SQLInputValue[] = [projectId];
-    if (opts.kind) (where.push('kind = ?'), params.push(opts.kind));
+    if (opts.kind) {
+      where.push('kind = ?');
+      params.push(opts.kind);
+    }
     if (opts.query) {
       // TODO: replace with FTS5 / embeddings for semantic retrieval.
       where.push("content LIKE ? ESCAPE '\\'");
@@ -475,8 +487,14 @@ export class Store {
   listFileSummaries(q: { projectId: string; sessionId?: string | undefined; taskId?: string | undefined }): FileSummary[] {
     const where = ['project_id = ?'];
     const params: SQLInputValue[] = [q.projectId];
-    if (q.sessionId) (where.push('session_id = ?'), params.push(q.sessionId));
-    if (q.taskId) (where.push('task_id = ?'), params.push(q.taskId));
+    if (q.sessionId) {
+      where.push('session_id = ?');
+      params.push(q.sessionId);
+    }
+    if (q.taskId) {
+      where.push('task_id = ?');
+      params.push(q.taskId);
+    }
     const rows = this.all(
       `SELECT path,
               COUNT(*) AS touch_count,

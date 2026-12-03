@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { join } from 'node:path';
-import { Store } from '../src/storage/store.js';
-import { NotFoundError } from '../src/core/util.js';
-import { MIGRATIONS } from '../src/storage/migrations.js';
-import { tmpDir } from './helpers.js';
+import { Store } from '../src/storage/store.ts';
+import { NotFoundError } from '../src/core/util.ts';
+import { MIGRATIONS } from '../src/storage/migrations.ts';
+import { tmpDir } from './helpers.ts';
 
 function seed(store = new Store(':memory:')) {
   const project = store.createProject({ name: 'Demo', rootPath: '/work/demo' });

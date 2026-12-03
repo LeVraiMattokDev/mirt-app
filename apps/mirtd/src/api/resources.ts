@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import type { AgentAvailability, AgentCapabilities } from '../agents/types.js';
-import type { ContextBundle } from '../context/bundle.js';
+import type { AgentAvailability, AgentCapabilities } from '../agents/types.ts';
+import type { ContextBundle } from '../context/bundle.ts';
 import {
   FILE_ACTIONS,
   MEMORY_KINDS,
@@ -11,7 +11,7 @@ import {
   type Project,
   type Session,
   type Task,
-} from '../core/types.js';
+} from '../core/types.ts';
 
 /**
  * Response-side schemas of the public API (resources and events), in zod so they can be exported

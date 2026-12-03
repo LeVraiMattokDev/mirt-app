@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 // `mirt` is the user-facing app's command; the backend daemon must not install a binary with that name.
 const root = join(import.meta.dirname, '..');
@@ -13,7 +13,7 @@ describe('cli name', () => {
   });
 
   it('documents mirtd commands in its usage text', () => {
-    const out = execFileSync(process.execPath, ['--import', 'tsx', join(root, 'src/cli.ts'), 'help'], {
+    const out = execFileSync(process.execPath, [join(root, 'src/cli.ts'), 'help'], {
       cwd: root,
       encoding: 'utf8',
     });

@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterEach } from 'vitest';
+import { afterEach } from 'vite-plus/test';
 
 export const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
 export const FAKE_CLAUDE = join(FIXTURES, 'fake-claude.mjs');
@@ -40,7 +40,7 @@ export function isAlive(pid: number): boolean {
   }
   try {
     process.kill(pid, 0);
-    return existsSync('/proc') ? false : true;
+    return !existsSync('/proc');
   } catch {
     return false;
   }

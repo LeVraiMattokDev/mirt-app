@@ -1,5 +1,5 @@
-import { captureOutput, findExecutable } from './process.js';
-import type { AgentAdapter, AgentAvailability, AgentCapabilities, AgentEvent } from './types.js';
+import { captureOutput, findExecutable } from './process.ts';
+import type { AgentAdapter, AgentAvailability, AgentCapabilities, AgentEvent } from './types.ts';
 
 /**
  * Placeholder adapters: they detect their binary so a UI can show what is installed, but
@@ -17,12 +17,17 @@ class StubCliAdapter implements AgentAdapter {
     models: [],
   };
 
-  constructor(
-    readonly id: string,
-    readonly displayName: string,
-    private readonly binary: string,
-    private readonly todo: string,
-  ) {}
+  readonly id: string;
+  readonly displayName: string;
+  private readonly binary: string;
+  private readonly todo: string;
+
+  constructor(id: string, displayName: string, binary: string, todo: string) {
+    this.id = id;
+    this.displayName = displayName;
+    this.binary = binary;
+    this.todo = todo;
+  }
 
   async detect(): Promise<AgentAvailability> {
     const path = await findExecutable(this.binary);
@@ -31,6 +36,7 @@ class StubCliAdapter implements AgentAdapter {
     return { available: false, path, version, reason: 'adapter not implemented yet' };
   }
 
+  // oxlint-disable-next-line eslint/require-yield -- run() must stay an async generator to match AgentAdapter.
   async *run(): AsyncGenerator<AgentEvent> {
     throw new Error(`${this.displayName} adapter is not implemented yet (${this.todo})`);
   }

@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { buildOpenApi, OPERATIONS } from '../src/api/openapi.js';
-import { buildRoutes } from '../src/api/routes.js';
+import { describe, expect, it } from 'vite-plus/test';
+import { buildOpenApi, OPERATIONS } from '../src/api/openapi.ts';
+import { buildRoutes } from '../src/api/routes.ts';
 
 const spec = buildOpenApi() as {
   openapi: string;

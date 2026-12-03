@@ -1,8 +1,8 @@
 import { isAbsolute, relative, sep } from 'node:path';
-import type { FileAction, MemoryKind, MemorySource, Project, Session, Task, TaskStatus } from '../core/types.js';
-import { TERMINAL_TASK_STATUSES } from '../core/types.js';
-import { truncate } from '../core/util.js';
-import type { Store } from '../storage/store.js';
+import type { FileAction, MemoryKind, MemorySource, Project, Session, Task, TaskStatus } from '../core/types.ts';
+import { TERMINAL_TASK_STATUSES } from '../core/types.ts';
+import { truncate } from '../core/util.ts';
+import type { Store } from '../storage/store.ts';
 
 /**
  * Context handoff bundle (format version 1).

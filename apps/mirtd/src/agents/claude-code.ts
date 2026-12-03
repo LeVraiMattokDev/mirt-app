@@ -1,6 +1,6 @@
-import { captureOutput, findExecutable, streamProcessLines } from './process.js';
-import { ClaudeStreamParser } from './claude-stream.js';
-import type { AgentAdapter, AgentAvailability, AgentCapabilities, AgentEvent, AgentRunInput } from './types.js';
+import { captureOutput, findExecutable, streamProcessLines } from './process.ts';
+import { ClaudeStreamParser } from './claude-stream.ts';
+import type { AgentAdapter, AgentAvailability, AgentCapabilities, AgentEvent, AgentRunInput } from './types.ts';
 
 export interface ClaudeCodeAdapterOptions {
   /** Executable name or path. Default: `claude` (looked up on PATH). */
@@ -36,7 +36,11 @@ export class ClaudeCodeAdapter implements AgentAdapter {
     models: ['opus', 'sonnet', 'haiku'],
   };
 
-  constructor(private readonly opts: ClaudeCodeAdapterOptions = {}) {}
+  private readonly opts: ClaudeCodeAdapterOptions;
+
+  constructor(opts: ClaudeCodeAdapterOptions = {}) {
+    this.opts = opts;
+  }
 
   private get binary(): string {
     return this.opts.binary ?? 'claude';

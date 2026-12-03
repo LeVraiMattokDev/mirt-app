@@ -14,7 +14,7 @@ import {
   ProjectSchema,
   SessionSchema,
   TaskSchema,
-} from './resources.js';
+} from './resources.ts';
 import {
   CreateMemoryBody,
   CreateProjectBody,
@@ -23,7 +23,7 @@ import {
   UpdateMemoryBody,
   UpdateProjectBody,
   UpdateSessionBody,
-} from './schemas.js';
+} from './schemas.ts';
 
 /**
  * OpenAPI 3.1 description of the local API, generated from the same zod schemas the server uses

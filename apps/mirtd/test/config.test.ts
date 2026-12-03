@@ -1,8 +1,8 @@
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { ensureToken, loadConfig } from '../src/config.js';
-import { tmpDir } from './helpers.js';
+import { describe, expect, it } from 'vite-plus/test';
+import { ensureToken, loadConfig } from '../src/config.ts';
+import { tmpDir } from './helpers.ts';
 
 describe('config', () => {
   it('defaults to loopback with data outside the repo', () => {

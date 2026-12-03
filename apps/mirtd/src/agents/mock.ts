@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import type { AgentAdapter, AgentAvailability, AgentCapabilities, AgentEvent, AgentRunInput } from './types.js';
+import type { AgentAdapter, AgentAvailability, AgentCapabilities, AgentEvent, AgentRunInput } from './types.ts';
 
 /**
  * Deterministic mock agent, used by tests and for trying the API without any real agent.
@@ -27,10 +27,13 @@ export class MockAdapter implements AgentAdapter {
   /** Every input this adapter was run with (test introspection). */
   readonly runs: AgentRunInput[] = [];
 
-  constructor(
-    readonly id = 'mock',
-    readonly displayName = 'Mock agent (deterministic, for testing)',
-  ) {}
+  readonly id: string;
+  readonly displayName: string;
+
+  constructor(id = 'mock', displayName = 'Mock agent (deterministic, for testing)') {
+    this.id = id;
+    this.displayName = displayName;
+  }
 
   async detect(): Promise<AgentAvailability> {
     return { available: true, version: 'mock' };

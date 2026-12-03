@@ -1,4 +1,4 @@
-import type { AgentAdapter, AgentAvailability, AgentCapabilities } from './types.js';
+import type { AgentAdapter, AgentAvailability, AgentCapabilities } from './types.ts';
 
 export interface AgentInfo {
   id: string;

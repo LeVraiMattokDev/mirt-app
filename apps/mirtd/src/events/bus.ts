@@ -1,4 +1,4 @@
-import type { MirtEvent } from './types.js';
+import type { MirtEvent } from './types.ts';
 
 export interface EventFilter {
   projectId?: string | undefined;
@@ -31,7 +31,7 @@ export class EventBus {
   }
 
   publish(event: MirtEvent): void {
-    for (const { fn, filter } of [...this.listeners]) {
+    for (const { fn, filter } of Array.from(this.listeners)) {
       if (!matchesFilter(event, filter)) continue;
       try {
         fn(event);

@@ -1,14 +1,14 @@
-import { describe, expect, it } from 'vitest';
-import { MockAdapter } from '../src/agents/mock.js';
-import { AgentRegistry } from '../src/agents/registry.js';
-import { stubAdapters } from '../src/agents/stubs.js';
-import type { AgentEvent } from '../src/agents/types.js';
-import type { ContextBundle } from '../src/context/bundle.js';
-import { Dispatcher, DispatchError } from '../src/dispatch/dispatcher.js';
-import { EventBus } from '../src/events/bus.js';
-import type { MirtEvent } from '../src/events/types.js';
-import { Store } from '../src/storage/store.js';
-import { waitFor } from './helpers.js';
+import { describe, expect, it } from 'vite-plus/test';
+import { MockAdapter } from '../src/agents/mock.ts';
+import { AgentRegistry } from '../src/agents/registry.ts';
+import { stubAdapters } from '../src/agents/stubs.ts';
+import type { AgentEvent } from '../src/agents/types.ts';
+import type { ContextBundle } from '../src/context/bundle.ts';
+import { Dispatcher, DispatchError } from '../src/dispatch/dispatcher.ts';
+import { EventBus } from '../src/events/bus.ts';
+import type { MirtEvent } from '../src/events/types.ts';
+import { Store } from '../src/storage/store.ts';
+import { waitFor } from './helpers.ts';
 
 function setup(maxConcurrency = 2) {
   const store = new Store(':memory:');

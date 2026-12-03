@@ -1,15 +1,15 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { ClaudeCodeAdapter } from '../src/agents/claude-code.js';
-import { streamProcessLines } from '../src/agents/process.js';
-import { AgentRegistry } from '../src/agents/registry.js';
-import type { AgentEvent, AgentRunInput } from '../src/agents/types.js';
-import type { ContextBundle } from '../src/context/bundle.js';
-import { Dispatcher } from '../src/dispatch/dispatcher.js';
-import { EventBus } from '../src/events/bus.js';
-import { Store } from '../src/storage/store.js';
-import { FAKE_CLAUDE, isAlive, tmpDir, waitFor } from './helpers.js';
+import { describe, expect, it } from 'vite-plus/test';
+import { ClaudeCodeAdapter } from '../src/agents/claude-code.ts';
+import { streamProcessLines } from '../src/agents/process.ts';
+import { AgentRegistry } from '../src/agents/registry.ts';
+import type { AgentEvent, AgentRunInput } from '../src/agents/types.ts';
+import type { ContextBundle } from '../src/context/bundle.ts';
+import { Dispatcher } from '../src/dispatch/dispatcher.ts';
+import { EventBus } from '../src/events/bus.ts';
+import { Store } from '../src/storage/store.ts';
+import { FAKE_CLAUDE, isAlive, tmpDir, waitFor } from './helpers.ts';
 
 // Regression tests for agent child-process lifecycle (PR #1 review, blocker 1).
 const posix = process.platform !== 'win32';

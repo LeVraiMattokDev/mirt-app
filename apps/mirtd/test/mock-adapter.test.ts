@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { MockAdapter } from '../src/agents/mock.js';
-import type { AgentEvent, AgentRunInput } from '../src/agents/types.js';
-import type { ContextBundle } from '../src/context/bundle.js';
+import { describe, expect, it } from 'vite-plus/test';
+import { MockAdapter } from '../src/agents/mock.ts';
+import type { AgentEvent, AgentRunInput } from '../src/agents/types.ts';
+import type { ContextBundle } from '../src/context/bundle.ts';
 
 const context: ContextBundle = {
   version: 1,

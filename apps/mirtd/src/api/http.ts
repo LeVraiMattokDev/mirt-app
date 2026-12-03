@@ -2,11 +2,11 @@ import { timingSafeEqual, createHash } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { ZodError } from 'zod';
-import type { MirtCore } from '../app.js';
-import { ConflictError, NotFoundError } from '../core/util.js';
-import { DispatchError } from '../dispatch/dispatcher.js';
-import { buildRoutes } from './routes.js';
-import { HttpError, Reply, type Route } from './types.js';
+import type { MirtCore } from '../app.ts';
+import { ConflictError, NotFoundError } from '../core/util.ts';
+import { DispatchError } from '../dispatch/dispatcher.ts';
+import { buildRoutes } from './routes.ts';
+import { HttpError, Reply, type Route } from './types.ts';
 
 interface CompiledRoute extends Route {
   regex: RegExp;

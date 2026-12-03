@@ -1,15 +1,15 @@
-import { ClaudeCodeAdapter } from './agents/claude-code.js';
-import { MockAdapter } from './agents/mock.js';
-import { AgentRegistry } from './agents/registry.js';
-import { stubAdapters } from './agents/stubs.js';
-import type { AgentAdapter } from './agents/types.js';
-import type { MirtConfig } from './config.js';
-import type { ContextLimits } from './context/bundle.js';
-import { newId, nowIso } from './core/util.js';
-import { Dispatcher } from './dispatch/dispatcher.js';
-import { EventBus } from './events/bus.js';
-import type { NotificationEventType } from './events/types.js';
-import { Store } from './storage/store.js';
+import { ClaudeCodeAdapter } from './agents/claude-code.ts';
+import { MockAdapter } from './agents/mock.ts';
+import { AgentRegistry } from './agents/registry.ts';
+import { stubAdapters } from './agents/stubs.ts';
+import type { AgentAdapter } from './agents/types.ts';
+import type { MirtConfig } from './config.ts';
+import type { ContextLimits } from './context/bundle.ts';
+import { newId, nowIso } from './core/util.ts';
+import { Dispatcher } from './dispatch/dispatcher.ts';
+import { EventBus } from './events/bus.ts';
+import type { NotificationEventType } from './events/types.ts';
+import { Store } from './storage/store.ts';
 
 export interface MirtCoreOptions {
   /** SQLite path, or `:memory:`. */
