@@ -107,12 +107,20 @@ void main() {
 
   vec3 col;
   if (uDark > 0.5) {
-    col = mix(uBase, violet, edge * 0.55);
-    vec3 band = mix(magenta, red, smoothstep(0.15, 0.6, field + hue * 0.3));
-    band = mix(band, orange, smoothstep(0.5, 0.95, field) * smoothstep(0.3, 0.7, hue + 0.2));
-    band = mix(band, cream, clamp(spark, 0.0, 1.0) * 0.8);
-    col = mix(col, band, clamp(field, 0.0, 1.0));
-    col = mix(col, mix(orange, cream, 0.3), strand);
+    // Carbon: the ribbon is light, not paint. Colors add onto the canvas, so the halo reads as a
+    // violet haze, the body as hot pink to red, and the core burns orange to peach-white.
+    vec3 haze = vec3(0.32, 0.04, 0.40);
+    vec3 hotPink = vec3(0.95, 0.12, 0.48);
+    vec3 signal = vec3(0.92, 0.13, 0.07);
+    vec3 ember = vec3(1.0, 0.42, 0.10);
+    vec3 peach = vec3(1.0, 0.86, 0.72);
+    vec3 body = mix(hotPink, signal, smoothstep(0.08, 0.55, field + hue * 0.28));
+    body = mix(body, ember, smoothstep(0.55, 0.95, field) * smoothstep(0.25, 0.75, hue + 0.15));
+    vec3 light = haze * edge * 0.5 + body * field * 1.05 + peach * clamp(spark, 0.0, 1.0) * 0.85;
+    light += mix(ember, peach, 0.35) * strand * 0.75;
+    col = uBase + light;
+    // Roll off highlights instead of clipping them flat.
+    col = col - max(col - 0.82, 0.0) * 0.55;
   } else {
     // Paper: watercolor tints around a lighter, glowing core.
     vec3 blush = vec3(0.97, 0.78, 0.83);
@@ -144,14 +152,16 @@ void main() {
   col += grain * (uDark > 0.5 ? 0.05 : 0.035) * (0.55 + 0.45 * clamp(field + edge, 0.0, 1.0));
 
   // Keep text legible: inside the safe rectangle, and everywhere in ambient mode.
-  vec2 feather = vec2(0.06, 0.05);
+  vec2 feather = vec2(0.14, 0.12);
   float inSafe = smoothstep(uSafe.x - feather.x, uSafe.x, uv.x) * smoothstep(uSafe.z + feather.x, uSafe.z, uv.x)
                * smoothstep(uSafe.y - feather.y, uSafe.y, uv.y) * smoothstep(uSafe.w + feather.y, uSafe.w, uv.y);
   float guard = max(inSafe, uAmbient);
   float lb = luminance(uBase);
   float lc = luminance(col);
   if (uDark > 0.5) {
-    float cap = 0.03;
+    // Chalk text keeps 4.5:1 up to a luminance of about 0.14; 0.1 leaves headroom. Behind the
+    // thread (ambient) the field stays much quieter.
+    float cap = mix(0.1, 0.03, uAmbient);
     if (lc > cap && lc > lb + 0.0001) {
       float k = clamp((cap - lb) / (lc - lb), 0.0, 1.0);
       col = mix(col, mix(uBase, col, k), guard);

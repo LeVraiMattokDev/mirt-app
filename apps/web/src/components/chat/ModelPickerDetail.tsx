@@ -130,8 +130,8 @@ export function ModelPickerInspector(props: {
       aria-label={gt`Model details`}
       className="shrink-0 border-b border-border/70 max-sm:hidden"
     >
-      <div className="relative isolate h-14 overflow-hidden">
-        <div className="absolute inset-0 -z-10 ribbon-band" aria-hidden="true" />
+      <div className="relative isolate h-20 overflow-hidden">
+        <ModelAura seed={model.key} hints={hints} />
         <span className="absolute top-2 right-2 flex gap-1">
           {isFavorite ? (
             <HintPill>
@@ -222,6 +222,35 @@ export function ModelPickerInspector(props: {
         ) : null}
       </div>
     </section>
+  );
+}
+
+function seededUnit(seed: string, salt: number) {
+  let hash = 2166136261 ^ salt;
+  for (let index = 0; index < seed.length; index += 1) {
+    hash = Math.imul(hash ^ seed.charCodeAt(index), 16777619);
+  }
+  return ((hash >>> 0) % 1000) / 1000;
+}
+
+/**
+ * The inspector's header art: two translucent discs whose overlap blooms into a brighter third
+ * color. Each model gets its own arrangement, and faster models pull the discs closer together,
+ * so moving the highlight slides the layers into a new meeting point.
+ */
+function ModelAura(props: { seed: string; hints: ModelHints | null }) {
+  const reach = props.hints
+    ? { fast: 0.12, balanced: 0.22, thorough: 0.32 }[props.hints.speed]
+    : 0.22;
+  const ax = 18 + seededUnit(props.seed, 1) * 34;
+  const ay = 20 + seededUnit(props.seed, 2) * 50;
+  const bx = ax + 22 + reach * 60;
+  const by = 30 + seededUnit(props.seed, 3) * 50;
+  return (
+    <div className="model-aura" aria-hidden="true">
+      <span className="model-aura-disc model-aura-a" style={{ left: `${ax}%`, top: `${ay}%` }} />
+      <span className="model-aura-disc model-aura-b" style={{ left: `${bx}%`, top: `${by}%` }} />
+    </div>
   );
 }
 

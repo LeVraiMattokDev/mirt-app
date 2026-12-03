@@ -2,11 +2,23 @@ import type { ComponentProps } from "react";
 
 import { cn } from "~/lib/utils";
 
+/** What the agent is doing, shown as light along the composer's edge (see .composer-energy). */
+export type ComposerEnergy = "idle" | "thinking" | "answering";
+
 function Shell({
   contextRow = false,
+  energy,
+  hero = false,
   className,
+  children,
   ...props
-}: ComponentProps<"div"> & { contextRow?: boolean }) {
+}: ComponentProps<"div"> & {
+  contextRow?: boolean;
+  /** Draws the energy edge; omitted on composers that never talk to an agent. */
+  energy?: ComposerEnergy;
+  /** The new-thread hero, where the edge keeps a faint light even at rest. */
+  hero?: boolean;
+}) {
   return (
     <div
       data-slot="composer-shell"
@@ -26,7 +38,22 @@ function Shell({
         className,
       )}
       {...props}
-    />
+    >
+      {energy ? (
+        <span
+          aria-hidden="true"
+          className="composer-energy"
+          data-energy={energy}
+          data-hero={hero || undefined}
+        >
+          <span className="composer-energy-glow" />
+          <span className="composer-energy-ring">
+            <span className="composer-energy-light" />
+          </span>
+        </span>
+      ) : null}
+      {children}
+    </div>
   );
 }
 

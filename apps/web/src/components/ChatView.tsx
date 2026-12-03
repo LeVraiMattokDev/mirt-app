@@ -385,7 +385,7 @@ import { useIncrementalTimelineEntries } from "../hooks/useIncrementalTimelineEn
 import { useRightPanelSurfaceClose } from "../hooks/useRightPanelSurfaceClose";
 import { ComposerBannerStack, type ComposerBannerStackItem } from "./chat/ComposerBannerStack";
 import { modelFallbackBannerItem } from "./chat/ComposerUsageLimits";
-import { ComposerSurface } from "./chat/ComposerSurface";
+import { type ComposerEnergy, ComposerSurface } from "./chat/ComposerSurface";
 import { resolveThreadSyncPhase } from "../threadSync";
 import { hasAvailableCompactionProvider } from "./chat/compaction.logic";
 import {
@@ -1729,6 +1729,14 @@ export default function ChatView(props: ChatViewProps) {
     isCompacting,
     runlessWorkStartedAt,
   });
+  const lastServerMessage = serverProjection?.messages.at(-1);
+  // An agent waiting on an approval or an answer is not working; the edge rests with it.
+  const composerEnergy: ComposerEnergy =
+    !isWorking || activeRuntime?.status === "waiting"
+      ? "idle"
+      : lastServerMessage?.role === "assistant" && lastServerMessage.streaming
+        ? "answering"
+        : "thinking";
   const activeContextWindow = deriveLatestContextWindowSnapshot(
     serverVisibleTurnItems ?? [],
     activeThreadLiveTokenUsage,
@@ -4006,7 +4014,11 @@ export default function ChatView(props: ChatViewProps) {
                   >
                     <ChildThreadApprovals threadRef={activeThreadRef} />
                     <div className="relative">
-                      <ComposerSurface.Shell contextRow={showComposerContextStrip}>
+                      <ComposerSurface.Shell
+                        contextRow={showComposerContextStrip}
+                        energy={composerEnergy}
+                        hero={isDraftHeroState}
+                      >
                         <ComposerSurface.Host
                           inert={queuedRunEdit.isSaving}
                           aria-busy={queuedRunEdit.isSaving}

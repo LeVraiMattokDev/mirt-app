@@ -488,10 +488,107 @@
         height: 96px;
       }
 
+      /* The mark draws itself: the arches slide together, their overlap lights up the moment
+         they meet, then the cursor blinks twice. One pass, no loop; reduced motion shows it still. */
       #boot-shell-logo {
-        width: 64px;
-        height: 64px;
-        object-fit: contain;
+        width: 68px;
+        height: auto;
+        overflow: visible;
+      }
+      #boot-shell-logo .boot-l0 {
+        stop-color: #d42418;
+      }
+      #boot-shell-logo .boot-l1 {
+        stop-color: #da2a3a;
+      }
+      #boot-shell-logo .boot-r0 {
+        stop-color: #f0482f;
+      }
+      #boot-shell-logo .boot-r1 {
+        stop-color: #f36581;
+      }
+      #boot-shell-logo .boot-o0 {
+        stop-color: #8e0f0b;
+      }
+      #boot-shell-logo .boot-o1 {
+        stop-color: #a0122b;
+      }
+      #boot-shell-logo .boot-cursor {
+        fill: #171813;
+      }
+      html.dark #boot-shell-logo .boot-l1 {
+        stop-color: #e1323f;
+      }
+      html.dark #boot-shell-logo .boot-r0 {
+        stop-color: #ff5a3d;
+      }
+      html.dark #boot-shell-logo .boot-r1 {
+        stop-color: #ff7896;
+      }
+      html.dark #boot-shell-logo .boot-o0 {
+        stop-color: #ffc2ae;
+      }
+      html.dark #boot-shell-logo .boot-o1 {
+        stop-color: #fff0e8;
+      }
+      html.dark #boot-shell-logo .boot-cursor {
+        fill: #ece9e1;
+      }
+      #boot-shell-logo path {
+        transform-box: view-box;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #boot-shell-logo .boot-left {
+          animation: boot-arch-left 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        }
+        #boot-shell-logo .boot-right {
+          animation: boot-arch-right 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 90ms both;
+        }
+        #boot-shell-logo .boot-overlap {
+          animation: boot-overlap 620ms cubic-bezier(0.2, 0.8, 0.2, 1) 430ms both;
+        }
+        #boot-shell-logo .boot-cursor {
+          animation: boot-cursor 1200ms steps(1, end) 760ms both;
+        }
+      }
+      @keyframes boot-arch-left {
+        from {
+          opacity: 0;
+          transform: translateX(-3px);
+        }
+      }
+      @keyframes boot-arch-right {
+        from {
+          opacity: 0;
+          transform: translateX(3px);
+        }
+      }
+      @keyframes boot-overlap {
+        0% {
+          opacity: 0;
+          filter: brightness(1);
+        }
+        45% {
+          opacity: 1;
+          filter: brightness(1.6);
+        }
+        100% {
+          opacity: 1;
+          filter: brightness(1);
+        }
+      }
+      @keyframes boot-cursor {
+        0%,
+        50% {
+          opacity: 1;
+        }
+        25%,
+        75% {
+          opacity: 0;
+        }
+        100% {
+          opacity: 1;
+        }
       }
 
       #boot-shell-progress {
@@ -745,7 +842,60 @@
     <div id="root">
       <div id="boot-shell">
         <div id="boot-shell-card" aria-label="Mirt splash screen">
-          <img id="boot-shell-logo" src="/apple-touch-icon.png" alt="Mirt" />
+          <!-- The mark from scripts/lib/mirt-brand.ts; it draws itself (docs/DESIGN.md, Logo). -->
+          <svg id="boot-shell-logo" viewBox="2 5 20 17" role="img" aria-label="Mirt">
+            <defs>
+              <linearGradient
+                id="boot-l"
+                x1="0"
+                y1="5"
+                x2="0"
+                y2="22"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0" class="boot-l0" />
+                <stop offset="1" class="boot-l1" />
+              </linearGradient>
+              <linearGradient
+                id="boot-r"
+                x1="0"
+                y1="5"
+                x2="0"
+                y2="22"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0" class="boot-r0" />
+                <stop offset="1" class="boot-r1" />
+              </linearGradient>
+              <linearGradient
+                id="boot-o"
+                x1="0"
+                y1="5"
+                x2="0"
+                y2="22"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0" class="boot-o0" />
+                <stop offset="1" class="boot-o1" />
+              </linearGradient>
+            </defs>
+            <path
+              class="boot-left"
+              fill="url(#boot-l)"
+              d="M2 22V11A6 6 0 0 1 14 11V22H10V11A2 2 0 0 0 6 11V22Z"
+            />
+            <path
+              class="boot-right"
+              fill="url(#boot-r)"
+              d="M10 11A6 6 0 0 1 22 11V15.5H18V11A2 2 0 0 0 14 11V22H10Z"
+            />
+            <path
+              class="boot-overlap"
+              fill="url(#boot-o)"
+              d="M10 22V11A6 6 0 0 1 12 6.528A6 6 0 0 1 14 11V22Z"
+            />
+            <path class="boot-cursor" d="M18 17H22V22H18Z" />
+          </svg>
           <p id="boot-shell-progress" role="status" aria-live="polite"></p>
         </div>
       </div>
