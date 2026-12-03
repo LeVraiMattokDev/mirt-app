@@ -1,10 +1,7 @@
 import { useGT } from "gt-react";
 import { MoonIcon, SunIcon } from "lucide-react";
 import type { CSSProperties } from "react";
-import {
-  STANDARD_THEME_PREVIEW_COLORS as SHARED_STANDARD_THEME_PREVIEW_COLORS,
-  THEME_PREVIEW_RENDER_SPECS,
-} from "@t3tools/shared/themePreview";
+import { THEME_PREVIEW_RENDER_SPECS } from "@t3tools/shared/themePreview";
 import { cn } from "../../lib/utils";
 import {
   getThemeColorsForMode,
@@ -36,23 +33,29 @@ export type ThemeCardDefinition = {
 export type ThemeMode = ThemeAppearance | "system";
 export type ThemeCardPreviewColors = ThemeCardPreview["colors"];
 
+// The web default is the Mirt paper and carbon palette (index.css). Mobile keeps
+// the shared preview colors because its default theme has not moved yet.
 const STANDARD_THEME_PREVIEW_COLORS: Record<
   ThemeAppearance,
   Readonly<Record<ThemePreviewRole, string>>
 > = {
   light: {
-    sidebar: "#fafafa",
-    surface: "#ffffff",
-    accentSurface: "#f4f4f5",
-    messageSurface: "#e4e4e7",
-    ...SHARED_STANDARD_THEME_PREVIEW_COLORS.light,
+    sidebar: "#e9e4d8",
+    canvas: "#f2eee6",
+    surface: "#fbf9f4",
+    accentSurface: "#e4ded1",
+    accent: "#d2401c",
+    messageSurface: "#e4ded1",
+    messageAction: "#d2401c",
   },
   dark: {
-    sidebar: "#0f0f10",
-    surface: "#121212",
-    accentSurface: "#27272a",
-    messageSurface: "#27272a",
-    ...SHARED_STANDARD_THEME_PREVIEW_COLORS.dark,
+    sidebar: "#0f0f0d",
+    canvas: "#151513",
+    surface: "#1c1c19",
+    accentSurface: "#262622",
+    accent: "#d2401c",
+    messageSurface: "#262622",
+    messageAction: "#d2401c",
   },
 };
 
