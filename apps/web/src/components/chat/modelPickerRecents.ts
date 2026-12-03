@@ -4,7 +4,7 @@
  */
 export type ModelPickerRecent = { readonly instanceId: string; readonly slug: string };
 
-export const MODEL_PICKER_RECENTS_LIMIT = 5;
+const MODEL_PICKER_RECENTS_LIMIT = 5;
 const STORAGE_KEY = "mirt:model-picker-recents:v1";
 
 /** Puts `entry` first, drops its older copy, and keeps at most `limit` entries. */
