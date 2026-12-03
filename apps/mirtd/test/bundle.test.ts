@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import {
   buildContextBundle,
   renderContextBundle,
@@ -160,6 +160,18 @@ describe("context bundle", () => {
     expect(b.files.map((f) => f.path)).toEqual(["f4.ts"]);
     expect(b.truncated).toEqual({ memory: 1, history: 3, files: 4 });
     expect(renderContextBundle(b)).toContain("(3 earlier tasks omitted)");
+  });
+
+  it("looks up files only for the history it keeps, however long the session is", () => {
+    const { store, session, finished } = setup();
+    for (let i = 0; i < 30; i++) finished(`Task ${i}`, "mock", null, `Result ${i}`, [`f${i}.ts`]);
+    const task = store.createTask({ sessionId: session.id, prompt: "Next", agentId: "mock" });
+    const listFileSummaries = vi.spyOn(store, "listFileSummaries");
+    const b = buildContextBundle(store, task, { maxHistory: 2 });
+    expect(b.history.map((h) => h.files)).toEqual([["f28.ts"], ["f29.ts"]]);
+    expect(b.truncated.history).toBe(28);
+    // One lookup per kept task, plus the session's own file list.
+    expect(listFileSummaries).toHaveBeenCalledTimes(3);
   });
 
   it("enforces the total character budget: history first, then unpinned memory, never pinned", () => {

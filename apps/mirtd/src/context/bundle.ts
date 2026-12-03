@@ -120,7 +120,10 @@ export function buildContextBundle(
       ? { agentId: last.agentId, model: last.model }
       : null;
 
-  const historyAll: BundleHistoryItem[] = prior.map((t) => ({
+  // Only the kept tasks are projected: listing a task's files is a query each, and a long session
+  // has hundreds of prior tasks.
+  const kept = L.maxHistory > 0 ? prior.slice(-L.maxHistory) : [];
+  let history: BundleHistoryItem[] = kept.map((t) => ({
     taskId: t.id,
     agentId: t.agentId,
     model: t.model,
@@ -137,7 +140,6 @@ export function buildContextBundle(
       .map((f) => displayPath(f.path, project.rootPath)),
     finishedAt: t.finishedAt,
   }));
-  let history = L.maxHistory > 0 ? historyAll.slice(-L.maxHistory) : [];
 
   const memoryAll: BundleMemoryItem[] = store.listMemory(project.id).map((m) => ({
     id: m.id,
@@ -165,7 +167,7 @@ export function buildContextBundle(
     files,
     truncated: {
       memory: memoryAll.length - memory.length,
-      history: historyAll.length - history.length,
+      history: prior.length - history.length,
       files: filesAll.length - files.length,
     },
   });
