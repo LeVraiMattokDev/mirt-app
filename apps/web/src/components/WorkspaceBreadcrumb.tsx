@@ -48,8 +48,10 @@ export function WorkspaceBreadcrumbItem({
     <li
       aria-current={current ? "page" : undefined}
       className={cn(
-        "flex min-w-0 items-center font-medium",
-        current ? "text-foreground" : "shrink-0 text-muted-foreground",
+        "flex min-w-0 items-center",
+        current
+          ? "font-semibold tracking-tight text-foreground"
+          : "shrink-0 font-medium text-muted-foreground",
         className,
       )}
     >
