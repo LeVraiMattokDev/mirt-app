@@ -44,25 +44,27 @@ What each one contributed:
 
 ### Color primitives
 
-| Token           | Light (Paper) | Dark (Carbon) | Role                                 |
-| --------------- | ------------- | ------------- | ------------------------------------ |
-| canvas          | `#F2EEE6`     | `#151513`     | `--background`                       |
-| sunk            | `#E9E4D8`     | `#0F0F0D`     | sidebar, secondary, code (dark)      |
-| raised          | `#FBF9F4`     | `#1C1C19`     | cards, popovers, composer            |
-| press           | `#E4DED1`     | `#262622`     | user message, sidebar controls       |
-| text            | `#171813`     | `#ECE9E1`     | `--foreground`                       |
-| text muted      | `#66625A`     | `#A19D92`     | `--muted-foreground`                 |
-| rule            | `#DBD5C7`     | `#2A2925`     | `--border`                           |
-| rule strong     | `#C6BFAF`     | `#3B3A34`     | `--input`                            |
-| signal          | `#D2401C`     | `#D2401C`     | `--primary`, `--ring`, send, working |
-| signal text     | `#B3330F`     | `#F0714B`     | `--update-foreground`, working label |
-| moss (success)  | `#3D6838`     | `#8CC285`     | `--success-foreground`               |
-| ochre (warning) | `#8F5C0C`     | `#E2B45C`     | `--warning-foreground`               |
-| carmine (error) | `#B42335`     | `#EE7B82`     | `--error-foreground`, destructive    |
-| steel (info)    | `#2F5C85`     | `#8FB4D9`     | `--info-foreground`                  |
+| Token           | Light (Paper) | Dark (Carbon) | Role                                       |
+| --------------- | ------------- | ------------- | ------------------------------------------ |
+| canvas          | `#F2EEE6`     | `#151513`     | `--background`                             |
+| sunk            | `#E9E4D8`     | `#0F0F0D`     | sidebar, secondary, code (dark)            |
+| raised          | `#FBF9F4`     | `#1C1C19`     | cards, popovers, composer                  |
+| press           | `#E4DED1`     | `#262622`     | user message, sidebar controls             |
+| text            | `#171813`     | `#ECE9E1`     | `--foreground`                             |
+| text muted      | `#66625A`     | `#A19D92`     | `--muted-foreground`                       |
+| rule            | `#DBD5C7`     | `#2A2925`     | `--border`                                 |
+| rule strong     | `#C6BFAF`     | `#3B3A34`     | `--input`                                  |
+| signal          | `#D2401C`     | `#D2401C`     | `--primary`, `--ring`, send, working       |
+| signal text     | `#B3330F`     | `#F0714B`     | `--update-foreground`, working label       |
+| moss (success)  | `#3D6838`     | `#8CC285`     | `--success-foreground`                     |
+| ochre (warning) | `#855408`     | `#E2B45C`     | `--warning-foreground`                     |
+| carmine (error) | `#B42335`     | `#EE7B82`     | `--error-foreground`; dark fills `#C43242` |
+| steel (info)    | `#2F5C85`     | `#8FB4D9`     | `--info-foreground`                        |
 
-Contrast (WCAG 2.x): text 15.6:1 and 15.1:1; muted text 5.4:1 on canvas, 4.8:1 on the sidebar, 6.3:1 on dark
-surfaces; white on signal 4.7:1; every semantic text color is at least 4.9:1 on its canvas.
+Contrast (WCAG 2.x): text 15.4:1 (light) and 15.1:1 (dark); muted text 5.2:1 on canvas, 4.8:1 on the sidebar,
+6.3:1 on dark raised surfaces; white on signal 4.7:1, on signal hover 5.7:1; every semantic text color is at least
+5.0:1 on its canvas and on its tinted surface. Destructive fills (`--error`) are darker than error text in dark mode
+(`#C43242`, 5.4:1 under white) so both pass.
 
 The primitives are `--mirt-*` custom properties on `:root`. Semantic roles (`--background`, `--primary`,
 `--sidebar-row-active`, ...) map onto them, and the sidebar scope (`[data-app-sidebar]`) maps the same primitives.

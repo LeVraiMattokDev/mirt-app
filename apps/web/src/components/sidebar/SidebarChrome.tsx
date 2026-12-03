@@ -186,7 +186,12 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
 }
 
 function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
-  return <MirtWordmark className={cn("text-base", onBackdrop && "text-white/90")} />;
+  return (
+    <MirtWordmark
+      className={cn("text-base", onBackdrop && "text-white/90")}
+      tone={onBackdrop ? "mono" : "signal"}
+    />
+  );
 }
 
 function SidebarUtilityItem({

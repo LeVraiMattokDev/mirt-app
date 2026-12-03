@@ -25,7 +25,14 @@ export function MirtMark({
 }
 
 /** The lockup: two-tone mark and the "Mirt" name, sized by the parent's font size. */
-export function MirtWordmark({ className }: { readonly className?: string }) {
+export function MirtWordmark({
+  className,
+  tone = "signal",
+}: {
+  readonly className?: string;
+  /** mono over artwork, where the vermilion square would lose contrast. */
+  readonly tone?: "mono" | "signal";
+}) {
   return (
     <span
       className={cn(
@@ -33,7 +40,7 @@ export function MirtWordmark({ className }: { readonly className?: string }) {
         className,
       )}
     >
-      <MirtMark tone="signal" aria-hidden className="h-[0.86em] w-auto shrink-0" />
+      <MirtMark tone={tone} aria-hidden className="h-[0.86em] w-auto shrink-0" />
       <span>Mirt</span>
     </span>
   );

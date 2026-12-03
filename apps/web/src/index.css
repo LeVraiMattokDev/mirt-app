@@ -795,7 +795,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     text-rendering: optimizeLegibility;
   }
   ::selection {
-    background-color: color-mix(in srgb, var(--mirt-signal) 22%, transparent);
+    background-color: color-mix(in srgb, var(--primary) 22%, transparent);
   }
   :where(h1, h2, h3) {
     letter-spacing: -0.015em;
@@ -1219,7 +1219,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --mirt-signal-ink: #b3330f;
   --mirt-signal-bright: #f0714b;
   --mirt-moss: #3d6838;
-  --mirt-ochre: #8f5c0c;
+  --mirt-ochre: #855408;
   --mirt-carmine: #b42335;
   --mirt-steel: #2f5c85;
 }
@@ -1322,8 +1322,9 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --accent: color-mix(in srgb, var(--mirt-chalk) 6%, transparent);
     --accent-foreground: var(--mirt-chalk);
     --message-surface: var(--mirt-carbon-press);
-    --message-action-hover: #e04a22;
-    --error: #e0525c;
+    --message-action-hover: var(--mirt-signal-hover);
+    /* Fills (destructive buttons) carry white text; error text uses the lighter foreground. */
+    --error: #c43242;
     --error-foreground: #ee7b82;
     --tool-error-icon: #ee7b82;
     --error-surface: color-mix(in srgb, var(--error) 14%, transparent);
