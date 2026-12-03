@@ -20,9 +20,36 @@ carbon mockup had the best dark theme. Both already used the logo's warm accent,
 coherence. The neon mockup's density stays available through Mirt's existing density settings, and the neumorphic
 mockup's soft cards fought the information density an agent workspace needs (large shadows also cost GPU time).
 
-The logo is **mirt-1** (black M locking onto a red square). Its square is the system's one accent. mirt-2's amber
-spine would have introduced a second warm accent. The square started as vermilion (`#DA4622`); it is now **Signal red
-`#D42418`**, a true red (hue about 4°) rather than an orange-red, with white text at 5.2:1.
+Signal red is **`#D42418`**, a true red (hue about 4°) rather than an orange-red, with white text at 5.2:1.
+
+## Logo
+
+**Concept.** Two arches that share their middle leg read as one lowercase m: several agents, one workspace. Where the
+arches overlap, a third and brighter color appears (the "1 + 1 = 3" of Google's AI-era identity). The last leg stops
+short and ends in a typing cursor, the moment Mirt hands the turn back to you.
+
+- **Geometry:** a 24-unit grid, 4-unit legs, 6-unit outer and 2-unit inner arch radii, flat cut ends. Four filled
+  outlines (left arch, right arch, overlap, cursor) in [`scripts/lib/mirt-brand.ts`](../scripts/lib/mirt-brand.ts),
+  mirrored in [`MirtWordmark.tsx`](../apps/web/src/components/MirtWordmark.tsx). No strokes and no blend modes, so
+  sharp, browsers and the Android vector drawable agree. The full silhouette is drawn first in the left color so the
+  antialiased seams between layers never show the ground.
+- **One dominant hue, hand-shifted.** Each layer is a short vertical gradient. On carbon the left arch runs signal
+  red to a pinker red, the right arch ember to warm pink, and the overlap glows peach to near white. On paper the
+  overlap prints deeper (oxblood), like two inks laid on each other. On signal red the layers turn pale and the overlap
+  white. Palettes: `MARK_PALETTES` in `mirt-brand.ts`; in the app the `--mirt-mark-*` tokens follow the theme.
+- **Mono:** one color, one silhouette. It reads at 16 px and is what Android's monochrome and notification icons use.
+- **Wordmark:** "mirt" outlined from [Google Sans Flex](https://github.com/googlefonts/googlesans-flex) at wght 600,
+  opsz 144, ROND 0 (flat terminals, like the mark), then tuned by hand: the i's round dot becomes a square (the
+  cursor again, in signal red in the colored lockup) and the letters are spaced by their outlines, with the r and t
+  pulled apart so the r's arm never touches the t's bar. [`scripts/outline-wordmark.py`](../scripts/outline-wordmark.py)
+  regenerates the outlines. The app ships outlines only, no font file.
+- **Lockup:** the mark stands on the baseline as tall as the word from its dot to the baseline, with a gap of 30% of
+  the mark's width.
+- **App icons:** production is the luminous mark on carbon lit from below by a soft red glow; nightly is the pale mark
+  on signal red; development is the paper mark on cream. The glow is the only gradient in a tile.
+- **Draws itself:** the boot screen ([`apps/web/index.html`](../apps/web/index.html)) slides the arches together,
+  lights the overlap the moment they meet, then blinks the cursor twice. One pass of about 1.3 s, transform and
+  opacity only; with reduced motion the mark is simply there.
 
 ### Why errors are raspberry
 
@@ -119,12 +146,16 @@ animations keep their existing `motion-safe` guards.
 - Errors use `destructive`/`error`, never `primary`.
 - A new status glyph is a small square (`rounded-xs`), not a dot.
 - Use the motion tokens: `duration-(--motion-quick) ease-(--motion-ease)`.
-- Brand artwork comes from [`scripts/lib/mirt-brand.ts`](../scripts/lib/mirt-brand.ts). Change colors there, then run
-  `vp run icons:export` and `vp run icons:check`. In the app, `MirtMark tone="signal"` draws the two-tone mark and
-  `MirtWordmark` the lockup.
+- Brand artwork comes from [`scripts/lib/mirt-brand.ts`](../scripts/lib/mirt-brand.ts). Change it there, then run
+  `vp run icons:export` and `vp run icons:check`. In the app, `MirtMark tone="color"` draws the layered mark,
+  `tone="mono"` (the default) a currentColor silhouette, and `MirtWordmark` the lockup.
+- The signal ramp (`--mirt-signal-50` to `-900`) is hue-shifted by hand: lighter steps slide toward warm pink, darker
+  ones toward oxblood. `--mirt-energy-*` (ember, magenta, glow) exist for light and glows only, never for text or
+  controls.
 
-Not covered yet: the mobile app and the server's HTML render still use the upstream default palette
-(`T3_CODE_*_THEME_COLORS` in `packages/shared`). Moving them means regenerating the mobile themes.
+The mobile default theme and the server's HTML render use the same paper and carbon palette
+(`T3_CODE_*_THEME_COLORS` in [`packages/shared/src/themePalettes.ts`](../packages/shared/src/themePalettes.ts)); after
+changing it, run `node apps/mobile/scripts/generate-uniwind-themes.mts`.
 
 ## Picker
 
@@ -157,7 +188,7 @@ Anatomy:
   provider comes first. Favorites starts with **Recent**: up to five recently picked models that are not favorites,
   kept per environment in this browser's localStorage (presentation state only; it never reaches the server).
 - **Inspector** (docked in the composer, wider screens): a preview of the highlighted model, or of the one in use when
-  nothing is highlighted, with a textured band, the provider tile, name, slug, speed, cost and context pills, and what
+  nothing is highlighted, with an aura band, the provider tile, name, slug, speed, cost and context pills, and what
   it suits. Below it, the effort column still names the model its options apply to, so previewing one model while
   another is in use is never ambiguous; Enter switches.
 - **Footer:** the keys. Move, Choose, Add (multi-select) and Effort (docked) hide when the list is empty; Esc reads
@@ -183,92 +214,76 @@ vendor prefixes and turn dots into dashes (`openai/gpt-5.5` becomes `gpt-5-5`); 
 `(?:$|-)`, so dated and effort suffixes still match. Omit `contextTokens` unless every model in the family shares it.
 Add a case to `modelPickerHints.test.ts`. A new strength needs a label in `ModelPickerDetail.tsx` and translations.
 
-## Texture
+The inspector's **aura** is the picker's one moment of energy: two translucent discs on a dark ground, screen-blended so
+their overlap is the brightest color. Each model gets its own arrangement from its key, and faster models pull the
+discs closer. Moving the highlight glides them (`left`/`top`, 420 ms) to the new meeting point; nothing moves between
+highlights, and reduced motion drops the glide.
 
-A risograph print: grain like uncoated paper, a halftone screen that dissolves from one corner in signal red, and a
-soft red glow under the dots. Visible, never noisy.
+## Energy
 
-**Source and licence.** The three tiles in [`apps/web/public/textures`](../apps/web/public/textures) come from
-MOTION/LAB "Grain & Noise Textures 12" (<https://motionlab.one/assets/grain-noise-textures-12>), released under
-[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). No attribution is required; it is credited in
-[`LICENSES.md`](../apps/web/public/textures/LICENSES.md) anyway. Everything else is CSS.
+The interface stays sober on its neutral base; light appears only where an agent is involved. Following Google's
+AI-era identity, energy is strongest on the empty state and while an agent listens, thinks or answers, and gone
+otherwise.
 
-| File                 | Size     | Processing (from the 1024×1024 seamless sources)                 |
-| -------------------- | -------- | ---------------------------------------------------------------- |
-| `halftone-dots.webp` | 72,394 B | luminance inverted into an alpha mask (white ink), lossy WebP    |
-| `film-grain.webp`    | 28,816 B | from `film-grain-mid`, greyscale, resized to 512×512, lossy WebP |
-| `dust-speckle.webp`  | 41,806 B | luminance turned into an alpha mask (white ink), lossy WebP      |
+### Background
 
-About 140 KB in all, fetched once and cached. They are root-relative (`/textures/…`) like the favicons, which the
-Vite dev server, the server's static handler and the desktop protocol all serve from the web build's root.
+One WebGL fragment shader ([`backdropShader.ts`](../apps/web/src/components/backdrop/backdropShader.ts)) draws a
+procedural field behind the chat column. On carbon it is light, not paint: colors add onto the canvas, so the halo
+reads as a violet haze, the body runs hot pink to signal red, and the core burns ember to peach-white. On paper the
+same shapes are watercolor tints around a lighter core. Fine film grain covers both. No image assets.
 
-**Tinting.** The halftone and dust tiles carry only alpha, so they are used as `mask-image` over a flat
-`background-color`: the color is the ink. `.texture-field` masks the whole field with an ellipse sized to its far
-sides, so every fade ends before the opposite edges. The grain tile is mid-grey and blended with `mix-blend-mode:
-overlay`, which shades any surface without tinting it; `opacity` sets its strength.
+| Variant  | Look                                                                                                |
+| -------- | --------------------------------------------------------------------------------------------------- |
+| Ribbon   | Default. A silky band rising from the bottom left to the top right, with a fainter strand above it. |
+| Aurora   | Three soft lights: a warm sun bottom right, a magenta veil top left, black between.                 |
+| Halftone | The ribbon through a 30° dot screen, solid only in its core.                                        |
+| Off      | The flat canvas.                                                                                    |
 
-The grain is not part of a surface's `background`. A background layer has no opacity, and a translucent surface (the
-picker list's muted wash) gives a background blend almost nothing to blend with, which shows the raw grey tile. Instead
-the `surface-grain` utility draws the tile in an `::after` at `z-index: -1` inside an isolated element. That puts the
-grain behind the content but over the element's own opaque background, which is what it blends with. The element
-must be positioned and opaque. The picker list sits its muted wash on a `bg-popover` base for this reason.
+Settings → Appearance → **Background** picks the variant, **Subtle** or **Rich** strength, and opt-in **Motion**. The
+boot screen reads the same setting and shows a still CSS echo of the ribbon.
 
-| Token                  | Role                                                                    |
-| ---------------------- | ----------------------------------------------------------------------- |
-| `--surface-grain`      | The grain tile (`none` when texture is off)                             |
-| `--surface-grain-size` | 256 px, so the 512 px tile maps 1:1 to device pixels on 2× displays     |
-| `--grain-opacity`      | Grain strength: 0.4 Subtle; 0.55 (paper) or 0.6 (carbon) Rich; 0 Off    |
-| `--texture-ink`        | Fine screen and dust: carbon ink on paper, `#FF5B47` on carbon          |
-| `--texture-spot`       | The coarse corner screen: `#D42418` on paper, `#FF5B47` on carbon       |
-| `--texture-glow`       | The radial glow under the dots                                          |
+**Text safety.** Inside the new-thread headline and composer area the shader caps the field's luminance at 0.1 on
+carbon (chalk text keeps 4.5:1 up to about 0.14), with a wide feather so no box shows. Behind a thread it caps
+everywhere at 0.03, so the timeline reads as if on plain carbon. On paper it floors luminance at 0.74.
 
-| Strength (alpha) | Ink, paper | Spot, paper | Ink, carbon | Spot, carbon | Glow, paper / carbon |
-| ---------------- | ---------- | ----------- | ----------- | ------------ | -------------------- |
-| Subtle           | 12%        | 34%         | 12%         | 18%          | 10% / 12%            |
-| Rich             | 20%        | 55%         | 20%         | 32%          | 18% / 22%            |
+**Cost.** One frame per size, theme or setting change; nothing runs between them unless Motion is on, which renders at
+30 fps and half resolution, pauses in hidden windows and never runs with reduced motion. Without WebGL a static CSS
+gradient stands in. Reduced transparency, more contrast and forced colors hide the field.
 
-`.texture-field` is an absolutely placed element inside a `relative isolate` parent, with `data-origin` (`top-left`,
-`bottom-left`, `bottom-right`, `center`; top-right by default) choosing the corner. Its `::before` is the fine screen
-plus dust (512 px tile) across the field; its `::after` is the coarse red screen (768 px), which fades out by 60% of
-the field. `data-tone="faint"` is for fields behind chrome that carries text. On paper it uses dots lighter than the
-surface, because any ink dot there would pull muted text under 4.5:1 (a 4% ink dot already gives 4.19:1 on the
-sidebar). On carbon it uses red at 10%.
+### Thinking states
 
-Where it appears:
+The composer's edge carries the agent's state ([`ComposerSurface.tsx`](../apps/web/src/components/chat/ComposerSurface.tsx),
+`.composer-energy` in `index.css`):
 
-- the boot screen: a red screen and glow around the mark;
-- the new-thread empty state: a top-right field over 55% × 60% of the canvas, and a smaller bottom-left field under
-  the composer, both faded out before the headline;
-- the picker: grain on the list, the inspector band, and the disc behind the empty-state icons;
-- the sidebar foot (faint);
-- grain on the body, sidebar and main canvas.
+| State     | When                                   | Light                                                         |
+| --------- | -------------------------------------- | ------------------------------------------------------------- |
+| Idle      | Nothing running                        | None in a thread; a faint left-end light on the empty state   |
+| Listening | The composer has focus (typing)        | The left end lights up and trails along both edges; soft glow |
+| Thinking  | A run is live, no answer streaming yet | A light travels around the edge                               |
+| Answering | The assistant's message is streaming   | Same travel, full ring and a stronger glow                    |
+| Done      | The run ends                           | Everything fades out over 900 ms                              |
 
-Everything is static and `contain: strict`; nothing animates and nothing uses `backdrop-filter`. The grain sits behind
-each surface's content rather than in a full-screen overlay, which would make the compositor re-blend every animated
-frame.
+An agent waiting on an approval or a question counts as idle: the light rests with it. State comes from the thread's
+phase and its last message (`ChatView`), so listening needs no React state (`:focus-within`). Only the travelling
+light's `rotate` animates, on its own compositor layer, and only while a run is live; the glow is blurred once and only
+fades. There is no idle pulse: a pulse would repaint forever, which the performance rules forbid. Reduced motion keeps
+the intensities and drops the travel.
 
-**Contrast.** Text never sits on a hero, inspector or empty-state field. Surface grain and the faint sidebar field do
-sit under text. Measured on the tile's darkest and lightest pixels (L 76 and 177 of 255) through the overlay blend at
-the opacities above, the worst muted-text contrast is:
+## Assets and licenses
 
-| Surface                                   | Subtle | Rich | Off  |
-| ----------------------------------------- | ------ | ---- | ---- |
-| Paper                                     | 5.12   | 5.07 | 5.25 |
-| Paper sunk (sidebar)                      | 4.60   | 4.53 | 4.78 |
-| Paper raised                              | 5.72   | 5.70 | 5.77 |
-| Picker list on paper (raised + 40% sunk)  | 5.25   | 5.21 | 5.36 |
-| Carbon                                    | 6.55   | 6.44 | 6.75 |
-| Carbon sunk (sidebar)                     | 6.96   | 6.90 | 7.08 |
-| Carbon raised                             | 6.01   | 5.85 | 6.31 |
-| Picker list on carbon (raised + 1.6% chalk) | 5.74 | 5.56 | 6.08 |
+Everything visual is procedural or drawn here, under the repository's MIT license, except the wordmark's letterforms.
 
-The search placeholder uses muted-foreground, so the picker rows cover it. Paper sunk sets the floor: a grain
-opacity above about 0.6 there drops muted text under 4.5:1, so keep Rich at or below 0.55 on paper.
+| Asset                       | Source                                                                                                                                          | License                                                                             |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Mark, icons, social card    | Hand-authored paths in `scripts/lib/mirt-brand.ts`, rendered by `scripts/export-brand-icons.ts`                                                 | MIT (this repo)                                                                     |
+| Wordmark outlines           | Google Sans Flex (`GoogleSansFlex[ROND,opsz,slnt,wdth,wght].ttf`, google/fonts `ofl/googlesansflex`), outlined by `scripts/outline-wordmark.py` | SIL OFL 1.1 for the font; outlines in a logo are not a font, and no font file ships |
+| Backdrop, aura, energy edge | Shader and CSS in this repo                                                                                                                     | MIT (this repo)                                                                     |
+| Grain                       | Procedural (shader hash; an inline SVG `feTurbulence` in the picker aura)                                                                       | MIT (this repo)                                                                     |
+| UI font                     | Inter Variable (`@fontsource-variable/inter`)                                                                                                   | SIL OFL 1.1                                                                         |
 
-**Switching it.** Settings → Appearance → **Texture** (Off, Subtle by default, Rich), stored with the other client
-appearance settings and applied as `html[data-texture]`; the boot script reads the same value before the first paint.
-Off, reduced transparency, more contrast and forced colors set `--surface-grain` to `none` at opacity 0 and hide every
-field and the boot screen's pseudo-elements, so no tile is requested. Themes share the same grain; the fields keep Mirt's red.
+The earlier texture tiles and the raster logo source are gone. Do not add Pixelbuddha, Grainient or Pixel Surplus
+assets: their free licenses forbid redistribution in a public MIT repository. A paid license kept in a private package
+would be the way to use them later.
 
 ## Seeing each surface
 
@@ -280,7 +295,7 @@ vp run dev
 ```
 
 Open the printed `pairingUrl` once in the browser you screenshot with. Dev builds draw a stage artwork behind the sidebar
-header and the send button; for production-accurate screenshots, set **Settings → Appearance → Environment
+header; for production-accurate screenshots, set **Settings → Appearance → Environment
 identification → None**. Switch light and dark with **Settings → Appearance → Color scheme** (or your OS setting with
 "System"). Then, at 1440×900:
 
