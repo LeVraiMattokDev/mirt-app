@@ -30,6 +30,33 @@ describe("getModelHints", () => {
     });
   });
 
+  it("tolerates dated and effort suffixes", () => {
+    expect(getModelHints("gpt-5-mini-2025-08-07")).toMatchObject({ speed: "fast", cost: 1 });
+    expect(getModelHints("gpt-5.4-mini-high")).toMatchObject({ speed: "fast", cost: 1 });
+    expect(getModelHints("claude-sonnet-4-5-20250929")).toMatchObject({ speed: "balanced" });
+    expect(getModelHints("claude-opus-4-1[1m]")).toMatchObject({ strength: "hardProblems" });
+    expect(getModelHints("gemini-3.1-pro-high")).toMatchObject({ strength: "longContext" });
+  });
+
+  it("treats pro and o-series models as reasoning models", () => {
+    expect(getModelHints("gpt-5-pro")).toMatchObject({ speed: "thorough", cost: 3 });
+    expect(getModelHints("gpt-5.5-pro-2026-01-10")).toMatchObject({ strength: "hardProblems" });
+    expect(getModelHints("o3")).toMatchObject({ speed: "thorough", strength: "hardProblems" });
+    expect(getModelHints("openai/o1-preview")).toMatchObject({ speed: "thorough" });
+    expect(getModelHints("o4-mini")).toMatchObject({ cost: 1, strength: "coding" });
+  });
+
+  it("claims no context size for families that span several windows", () => {
+    expect(getModelHints("claude-opus-5-5")?.contextTokens).toBeUndefined();
+    expect(getModelHints("claude-haiku-5-5")?.contextTokens).toBeUndefined();
+  });
+
+  it("does not match a family name inside another word", () => {
+    expect(getModelHints("claude-sonnetish")).toBeNull();
+    expect(getModelHints("grokker")).toBeNull();
+    expect(getModelHints("gpt-5-ministral")).toMatchObject({ speed: "balanced" });
+  });
+
   it("returns null for unknown models", () => {
     expect(getModelHints("opencode/big-pickle")).toBeNull();
     expect(getModelHints("")).toBeNull();

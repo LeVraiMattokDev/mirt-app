@@ -9,24 +9,13 @@ export type ModelHints = {
   readonly contextTokens?: number;
 };
 
-const OPUS: ModelHints = {
-  speed: "thorough",
-  cost: 3,
-  strength: "hardProblems",
-  contextTokens: 200_000,
-};
-const SONNET: ModelHints = {
-  speed: "balanced",
-  cost: 2,
-  strength: "coding",
-  contextTokens: 200_000,
-};
-const HAIKU: ModelHints = {
-  speed: "fast",
-  cost: 1,
-  strength: "quickEdits",
-  contextTokens: 200_000,
-};
+// Claude families span 200K and 1M context windows, so they carry no count; the effort column shows
+// the selected model's real window when the provider offers a choice.
+const OPUS: ModelHints = { speed: "thorough", cost: 3, strength: "hardProblems" };
+const SONNET: ModelHints = { speed: "balanced", cost: 2, strength: "coding" };
+const HAIKU: ModelHints = { speed: "fast", cost: 1, strength: "quickEdits" };
+const REASONING: ModelHints = { speed: "thorough", cost: 3, strength: "hardProblems" };
+const SMALL: ModelHints = { speed: "fast", cost: 1, strength: "quickEdits" };
 const GEMINI_PRO: ModelHints = {
   speed: "thorough",
   cost: 2,
@@ -43,21 +32,26 @@ const GEMINI_FLASH: ModelHints = {
 /** Exact slugs, checked first. Keys use {@link modelHintKey}'s normal form. */
 const MODEL_HINTS_BY_SLUG: Readonly<Record<string, ModelHints>> = {
   "gpt-5-mini": { speed: "fast", cost: 1, strength: "everyday" },
-  "gpt-5-nano": { speed: "fast", cost: 1, strength: "quickEdits" },
 };
 
-/** Families, first match wins. Hints are indicative, so a new version inherits its family's. */
+/**
+ * Families, first match wins. Hints are indicative, so a new version inherits its family's.
+ * Size words match as whole dash-separated parts, so dated and effort suffixes still match.
+ */
 const MODEL_HINT_FAMILIES: ReadonlyArray<readonly [RegExp, ModelHints]> = [
-  [/^claude-(?:fable|opus)/u, OPUS],
-  [/^claude-sonnet/u, SONNET],
-  [/^claude-haiku/u, HAIKU],
-  [/codex/u, { speed: "balanced", cost: 2, strength: "coding" }],
-  [/^gpt-.*-(?:mini|nano|luna)$/u, { speed: "fast", cost: 1, strength: "quickEdits" }],
+  [/^claude-(?:fable|opus)(?:$|-)/u, OPUS],
+  [/^claude-sonnet(?:$|-)/u, SONNET],
+  [/^claude-haiku(?:$|-)/u, HAIKU],
+  [/^o\d+-(?:mini|nano)(?:$|-)/u, { speed: "balanced", cost: 1, strength: "coding" }],
+  [/^o\d+(?:$|-)/u, REASONING],
+  [/codex(?:$|-)/u, { speed: "balanced", cost: 2, strength: "coding" }],
+  [/^gpt-.*-(?:mini|nano|luna)(?:$|-)/u, SMALL],
+  [/^gpt-.*-pro(?:$|-)/u, REASONING],
   [/^gpt-/u, { speed: "balanced", cost: 2, strength: "coding" }],
-  [/^gemini-.*pro/u, GEMINI_PRO],
-  [/^gemini-.*(?:flash|lite)/u, GEMINI_FLASH],
-  [/^grok/u, { speed: "balanced", cost: 2, strength: "everyday" }],
-  [/^(?:kimi|deepseek|qwen|glm)/u, { speed: "balanced", cost: 1, strength: "coding" }],
+  [/^gemini-.*-pro(?:$|-)/u, GEMINI_PRO],
+  [/^gemini-.*-(?:flash|lite)(?:$|-)/u, GEMINI_FLASH],
+  [/^grok(?:$|-)/u, { speed: "balanced", cost: 2, strength: "everyday" }],
+  [/^(?:kimi|deepseek|qwen|glm)(?:$|-)/u, { speed: "balanced", cost: 1, strength: "coding" }],
 ];
 
 /**

@@ -1,6 +1,6 @@
 # Brand icons
 
-Mirt's icons are rendered from a vector rebuild of [`brand/mirt-logo-source.png`](../brand/mirt-logo-source.png) (a black "M" with a vermilion square, on cream). The geometry and palette live in [`scripts/lib/mirt-brand.ts`](../scripts/lib/mirt-brand.ts); the output paths are listed in [`scripts/lib/brand-assets.ts`](../scripts/lib/brand-assets.ts).
+Mirt's icons are rendered from a vector rebuild of [`brand/mirt-logo-source.png`](../brand/mirt-logo-source.png) (a black "M" with a red square, on cream). The geometry and palette live in [`scripts/lib/mirt-brand.ts`](../scripts/lib/mirt-brand.ts); the output paths are listed in [`scripts/lib/brand-assets.ts`](../scripts/lib/brand-assets.ts).
 
 ```sh
 vp run icons:export   # write every icon
@@ -9,7 +9,7 @@ vp run icons:check    # fail if a tracked icon no longer matches the renderer
 
 `icons:export` needs only `sharp` (already a dependency), so it runs on any OS. It writes:
 
-- `assets/{prod,nightly,dev}/`: iOS, macOS, Linux and Windows app icons plus the web favicon and manifest set. Each channel has its own palette so builds are distinguishable: production is cream, nightly is ink, development is vermilion.
+- `assets/{prod,nightly,dev}/`: iOS, macOS, Linux and Windows app icons plus the web favicon and manifest set. Each channel has its own palette so builds are distinguishable: production is cream, nightly is ink, development is red.
 - `apps/web/public/`: a copy of the development web icons (the hosted web build swaps in the production or nightly set).
 - `apps/mobile/assets/`: Android adaptive foreground, monochrome, notification and splash artwork, plus the iOS widget mark.
 - `apps/marketing/`: favicons, touch icon and social card.
