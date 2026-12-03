@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import { DatabaseSync, type SQLInputValue, type StatementSync } from "node:sqlite";
 import type {
   FileAction,
   FileRef,
@@ -127,17 +127,26 @@ export interface ListEventsQuery {
  */
 export class Store {
   readonly db: DatabaseSync;
+  // Every query text is one of a small fixed set of shapes, so each is compiled once.
+  private readonly statements = new Map<string, StatementSync>();
 
   constructor(path: string) {
     if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
     this.db = new DatabaseSync(path);
     this.db.exec("PRAGMA foreign_keys = ON;");
-    if (path !== ":memory:") this.db.exec("PRAGMA journal_mode = WAL;");
+    if (path !== ":memory:") {
+      this.db.exec("PRAGMA journal_mode = WAL;");
+      // Every agent event is its own commit, and FULL fsyncs each one (milliseconds, with the event
+      // loop blocked). NORMAL fsyncs at WAL checkpoints instead: a crash of mirtd loses nothing and
+      // the file stays consistent; only an OS crash or power loss can drop the last commits.
+      this.db.exec("PRAGMA synchronous = NORMAL;");
+    }
     this.db.exec("PRAGMA busy_timeout = 5000;");
     this.migrate();
   }
 
   close(): void {
+    this.statements.clear();
     if (this.db.isOpen) this.db.close();
   }
 
@@ -167,16 +176,25 @@ export class Store {
     }
   }
 
+  private statement(sql: string): StatementSync {
+    let statement = this.statements.get(sql);
+    if (!statement) {
+      statement = this.db.prepare(sql);
+      this.statements.set(sql, statement);
+    }
+    return statement;
+  }
+
   private get(sql: string, ...params: SQLInputValue[]): Row | undefined {
-    return this.db.prepare(sql).get(...params) as Row | undefined;
+    return this.statement(sql).get(...params) as Row | undefined;
   }
 
   private all(sql: string, ...params: SQLInputValue[]): Row[] {
-    return this.db.prepare(sql).all(...params) as Row[];
+    return this.statement(sql).all(...params) as Row[];
   }
 
   private run(sql: string, ...params: SQLInputValue[]): number {
-    return Number(this.db.prepare(sql).run(...params).changes);
+    return Number(this.statement(sql).run(...params).changes);
   }
 
   // ---------------------------------------------------------------- projects
@@ -372,21 +390,23 @@ export class Store {
     data: Record<string, unknown>;
   }): PersistedEvent {
     const id = newId("evt");
-    const res = this.db
-      .prepare(
-        `INSERT INTO events (id, task_id, session_id, project_id, type, data_json, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      )
-      .run(
-        id,
-        input.taskId,
-        input.sessionId,
-        input.projectId,
-        input.type,
-        JSON.stringify(input.data),
-        nowIso(),
-      );
-    return toEvent(this.get("SELECT * FROM events WHERE seq = ?", res.lastInsertRowid)!);
+    const dataJson = JSON.stringify(input.data);
+    const createdAt = nowIso();
+    const res = this.statement(
+      `INSERT INTO events (id, task_id, session_id, project_id, type, data_json, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    ).run(id, input.taskId, input.sessionId, input.projectId, input.type, dataJson, createdAt);
+    return {
+      seq: Number(res.lastInsertRowid),
+      id,
+      type: input.type,
+      projectId: input.projectId,
+      sessionId: input.sessionId,
+      taskId: input.taskId,
+      // The stored form, as a later read returns it, and never the caller's own object.
+      data: JSON.parse(dataJson) as Record<string, unknown>,
+      createdAt,
+    };
   }
 
   listEvents(q: ListEventsQuery): PersistedEvent[] {

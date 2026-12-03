@@ -16,8 +16,8 @@
   "scripts": {
     "dev": "node --watch src/cli.ts serve",
     "start": "node dist/cli.js serve",
-    "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "effect-tsgo tsrs -p tsconfig.build.json",
+    "typecheck": "effect-tsgo tsrs --noEmit",
     "test": "vp test run",
     "schema": "node scripts/generate-schema.ts"
   },
@@ -26,7 +26,6 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "typescript": "~6.0.3",
     "vite-plus": "catalog:"
   },
   "engines": {

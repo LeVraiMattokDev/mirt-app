@@ -18,12 +18,17 @@ frontend will plug into the local API described in [`api.md`](./api.md).
 - **Storage: Node's built-in `node:sqlite`.** A local SQLite file
   (`~/.mirt/mirt.db`) with no native addon to compile and no extra dependency.
   All storage access sits behind one `Store` class, so moving to
-  `better-sqlite3` later only touches one file.
+  `better-sqlite3` later only touches one file. The file runs in WAL mode with
+  `synchronous = NORMAL`: every agent event is its own commit, and an fsync per
+  commit capped the daemon at tens of events per second while blocking its event
+  loop. A crash of mirtd loses nothing; an OS crash or power loss can drop the
+  last commits but leaves the file consistent.
 - **HTTP: plain `node:http`** with a ~60-line router. **Live streaming: SSE.**
   Neither needs a dependency, and SSE resumes naturally through `Last-Event-ID`.
 - **Validation: `zod`**, the only runtime dependency. Tests run on the
   repository's vite-plus test runner, and development runs the TypeScript
-  sources directly on Node's type stripping; `tsc` builds `dist/`.
+  sources directly on Node's type stripping; the repository's native TypeScript
+  compiler (`effect-tsgo tsrs`) type-checks and builds `dist/`.
 
 ## Components
 
@@ -200,9 +205,10 @@ replays persisted events after `Last-Event-ID` (which takes precedence) or
 ## Non-goals and TODOs
 
 - Not a harness: no LLM calls, no tool execution of its own.
-- No UI in this repository: the frontend will be a separate, rebranded fork of T3 Code
-  that talks to Mirt through this API (see `frontend-integration-t3-fork.md`). No
-  multi-user support, remote access or auth beyond the local token.
+- No UI in this package: the frontend is the Mirt app in the same repository (a rebranded
+  fork of T3 Code), which talks to mirtd through this API from `packages/provider-mirt`
+  (see `frontend-integration-t3-fork.md`). No multi-user support, remote access or auth
+  beyond the local token.
 - TODO: ACP client adapter; real Codex, Gemini, Cursor and OpenCode adapters;
   native session resume when the same agent runs consecutively
   (`agent_session_id` is already recorded).

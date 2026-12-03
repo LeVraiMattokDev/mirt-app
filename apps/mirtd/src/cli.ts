@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
-import { defaultAdapters } from "./app.ts";
-import { AgentRegistry } from "./agents/registry.ts";
 import { ensureToken, loadConfig } from "./config.ts";
-import { startMirt } from "./server.ts";
+
+// The API server (zod, node:http, node:sqlite) loads only for the commands that use it, so
+// `--help` and `token` do not pay for it.
 
 const USAGE = `mirtd: the Mirt backend daemon (local API for the Mirt app)
 
@@ -47,6 +47,7 @@ async function main(argv: string[]): Promise<number> {
           `[mirtd] WARNING: binding to non-loopback host ${config.host}. The API controls coding agents on this machine.`,
         );
       }
+      const { startMirt } = await import("./server.ts");
       const mirt = await startMirt(config);
       console.log(`[mirtd] API listening on ${mirt.http.url}`);
       console.log(`[mirtd] data: ${config.dbPath}`);
@@ -77,6 +78,10 @@ async function main(argv: string[]): Promise<number> {
       return 0;
     }
     case "agents": {
+      const [{ defaultAdapters }, { AgentRegistry }] = await Promise.all([
+        import("./app.ts"),
+        import("./agents/registry.ts"),
+      ]);
       const agents = await new AgentRegistry(defaultAdapters(config)).list();
       for (const a of agents) {
         const state = a.availability.available
