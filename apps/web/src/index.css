@@ -2921,25 +2921,31 @@ code {
   }
   /* Under the composer's glass (the shell isolates), so it lights the page, not the text. The
      ring lives on the card (composer-host) so it follows the rounded edge, not the context row. */
+  /* The light is painted in the content box (22px around the shell); the padding gives the
+     blur three deviations to fade to nothing inside the box, so the mask below never cuts it. */
   .composer-energy-glow {
+    --energy-glow-room: 72px;
     z-index: -1;
-    inset: -22px;
-    border-radius: 2.5rem;
+    inset: calc(-22px - var(--energy-glow-room));
+    padding: var(--energy-glow-room);
+    border-radius: calc(2.5rem + var(--energy-glow-room));
+    overflow: visible;
     opacity: var(--energy-glow);
     filter: blur(24px);
     background: radial-gradient(
-      55% 85% at 0% 50%,
-      var(--mirt-signal) 0%,
-      var(--mirt-energy-magenta) 45%,
-      transparent 78%
-    );
+        55% 85% at 0% 50%,
+        var(--mirt-signal) 0%,
+        var(--mirt-energy-magenta) 45%,
+        transparent 78%
+      )
+      content-box;
   }
   /* The context row's muted text sits on translucent glass; the glow stops above it. */
   [data-slot="composer-shell"][data-context-row] > .composer-energy > .composer-energy-glow {
     mask-image: linear-gradient(
       to bottom,
-      #000 calc(100% - 5rem),
-      transparent calc(100% - 3.25rem)
+      #000 calc(100% - 5rem - var(--energy-glow-room)),
+      transparent calc(100% - 3.25rem - var(--energy-glow-room))
     );
   }
   /* The travelling light, only while the agent works. */
