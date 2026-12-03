@@ -1,11 +1,11 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { afterEach } from 'vite-plus/test';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach } from "vite-plus/test";
 
-export const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
-export const FAKE_CLAUDE = join(FIXTURES, 'fake-claude.mjs');
+export const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
+export const FAKE_CLAUDE = join(FIXTURES, "fake-claude.mjs");
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -13,14 +13,18 @@ afterEach(() => {
 });
 
 /** A fresh temp directory removed after the current test. */
-export function tmpDir(prefix = 'mirt-test-'): string {
+export function tmpDir(prefix = "mirt-test-"): string {
   const d = mkdtempSync(join(tmpdir(), prefix));
   dirs.push(d);
   return d;
 }
 
 /** Poll until `fn` returns a truthy value (or time out). */
-export async function waitFor<T>(fn: () => T | Promise<T>, timeoutMs = 5_000, label = 'condition'): Promise<NonNullable<T>> {
+export async function waitFor<T>(
+  fn: () => T | Promise<T>,
+  timeoutMs = 5_000,
+  label = "condition",
+): Promise<NonNullable<T>> {
   const start = Date.now();
   for (;;) {
     const v = await fn();
@@ -33,14 +37,14 @@ export async function waitFor<T>(fn: () => T | Promise<T>, timeoutMs = 5_000, la
 /** True if `pid` is a live (non-zombie) process. */
 export function isAlive(pid: number): boolean {
   try {
-    const stat = readFileSync(`/proc/${pid}/stat`, 'utf8');
-    return stat.slice(stat.lastIndexOf(')') + 2, stat.lastIndexOf(')') + 3) !== 'Z';
+    const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
+    return stat.slice(stat.lastIndexOf(")") + 2, stat.lastIndexOf(")") + 3) !== "Z";
   } catch {
     // no procfs (macOS) or process gone
   }
   try {
     process.kill(pid, 0);
-    return !existsSync('/proc');
+    return !existsSync("/proc");
   } catch {
     return false;
   }

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-import { parseArgs } from 'node:util';
-import { defaultAdapters } from './app.ts';
-import { AgentRegistry } from './agents/registry.ts';
-import { ensureToken, loadConfig } from './config.ts';
-import { startMirt } from './server.ts';
+import { parseArgs } from "node:util";
+import { defaultAdapters } from "./app.ts";
+import { AgentRegistry } from "./agents/registry.ts";
+import { ensureToken, loadConfig } from "./config.ts";
+import { startMirt } from "./server.ts";
 
 const USAGE = `mirtd: the Mirt backend daemon (local API for the Mirt app)
 
@@ -16,20 +16,20 @@ Environment: MIRT_HOME, MIRT_DB, MIRT_HOST, MIRT_PORT, MIRT_MAX_CONCURRENCY, MIR
 MIRT_ALLOWED_HOSTS, MIRT_TOKEN, MIRT_DISABLE_MOCK_AGENT, MIRT_CLAUDE_BIN, MIRT_CLAUDE_PERMISSION_MODE
 (see .env.example).`;
 
-const LOOPBACK = new Set(['127.0.0.1', 'localhost', '::1']);
+const LOOPBACK = new Set(["127.0.0.1", "localhost", "::1"]);
 
 async function main(argv: string[]): Promise<number> {
   const { values, positionals } = parseArgs({
     args: argv,
     allowPositionals: true,
     options: {
-      host: { type: 'string' },
-      port: { type: 'string' },
-      help: { type: 'boolean', short: 'h' },
+      host: { type: "string" },
+      port: { type: "string" },
+      help: { type: "boolean", short: "h" },
     },
   });
-  const cmd = positionals[0] ?? 'serve';
-  if (values.help || cmd === 'help') {
+  const cmd = positionals[0] ?? "serve";
+  if (values.help || cmd === "help") {
     console.log(USAGE);
     return 0;
   }
@@ -41,14 +41,18 @@ async function main(argv: string[]): Promise<number> {
   });
 
   switch (cmd) {
-    case 'serve': {
+    case "serve": {
       if (!LOOPBACK.has(config.host)) {
-        console.warn(`[mirtd] WARNING: binding to non-loopback host ${config.host}. The API controls coding agents on this machine.`);
+        console.warn(
+          `[mirtd] WARNING: binding to non-loopback host ${config.host}. The API controls coding agents on this machine.`,
+        );
       }
       const mirt = await startMirt(config);
       console.log(`[mirtd] API listening on ${mirt.http.url}`);
       console.log(`[mirtd] data: ${config.dbPath}`);
-      console.log(`[mirtd] token: ${mirt.tokenPath ?? '(from MIRT_TOKEN)'} (send as "Authorization: Bearer <token>")`);
+      console.log(
+        `[mirtd] token: ${mirt.tokenPath ?? "(from MIRT_TOKEN)"} (send as "Authorization: Bearer <token>")`,
+      );
       let stopping = false;
       const shutdown = (sig: string) => {
         if (stopping) return;
@@ -62,22 +66,22 @@ async function main(argv: string[]): Promise<number> {
           },
         );
       };
-      process.on('SIGINT', () => shutdown('SIGINT'));
-      process.on('SIGTERM', () => shutdown('SIGTERM'));
+      process.on("SIGINT", () => shutdown("SIGINT"));
+      process.on("SIGTERM", () => shutdown("SIGTERM"));
       return -1; // keep running
     }
-    case 'token': {
+    case "token": {
       const { token, path } = ensureToken(config.home);
       console.log(token);
-      console.error(path ? `(stored in ${path})` : '(from MIRT_TOKEN)');
+      console.error(path ? `(stored in ${path})` : "(from MIRT_TOKEN)");
       return 0;
     }
-    case 'agents': {
+    case "agents": {
       const agents = await new AgentRegistry(defaultAdapters(config)).list();
       for (const a of agents) {
         const state = a.availability.available
-          ? `available${a.availability.version ? ` (${a.availability.version})` : ''}`
-          : `unavailable: ${a.availability.reason ?? 'unknown'}`;
+          ? `available${a.availability.version ? ` (${a.availability.version})` : ""}`
+          : `unavailable: ${a.availability.reason ?? "unknown"}`;
         console.log(`${a.id.padEnd(14)} ${a.displayName.padEnd(40)} ${state}`);
       }
       return 0;
@@ -93,7 +97,7 @@ main(process.argv.slice(2)).then(
     if (code >= 0) process.exit(code);
   },
   (err: unknown) => {
-    console.error('[mirtd]', err instanceof Error ? err.message : err);
+    console.error("[mirtd]", err instanceof Error ? err.message : err);
     process.exit(1);
   },
 );

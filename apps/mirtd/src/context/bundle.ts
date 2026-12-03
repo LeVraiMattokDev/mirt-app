@@ -1,8 +1,16 @@
-import { isAbsolute, relative, sep } from 'node:path';
-import type { FileAction, MemoryKind, MemorySource, Project, Session, Task, TaskStatus } from '../core/types.ts';
-import { TERMINAL_TASK_STATUSES } from '../core/types.ts';
-import { truncate } from '../core/util.ts';
-import type { Store } from '../storage/store.ts';
+import { isAbsolute, relative, sep } from "node:path";
+import type {
+  FileAction,
+  MemoryKind,
+  MemorySource,
+  Project,
+  Session,
+  Task,
+  TaskStatus,
+} from "../core/types.ts";
+import { TERMINAL_TASK_STATUSES } from "../core/types.ts";
+import { truncate } from "../core/util.ts";
+import type { Store } from "../storage/store.ts";
 
 /**
  * Context handoff bundle (format version 1).
@@ -81,7 +89,7 @@ export const DEFAULT_CONTEXT_LIMITS: ContextLimits = {
 function displayPath(path: string, rootPath: string): string {
   if (!isAbsolute(path)) return path;
   const rel = relative(rootPath, path);
-  return rel && !rel.startsWith('..') && !isAbsolute(rel) ? rel.split(sep).join('/') : path;
+  return rel && !rel.startsWith("..") && !isAbsolute(rel) ? rel.split(sep).join("/") : path;
 }
 
 /**
@@ -90,7 +98,7 @@ function displayPath(path: string, rootPath: string): string {
  */
 export function buildContextBundle(
   store: Store,
-  task: Pick<Task, 'id' | 'sessionId' | 'prompt' | 'agentId' | 'model'>,
+  task: Pick<Task, "id" | "sessionId" | "prompt" | "agentId" | "model">,
   limits: Partial<ContextLimits> = {},
 ): ContextBundle {
   const L = { ...DEFAULT_CONTEXT_LIMITS, ...limits };
@@ -102,7 +110,9 @@ export function buildContextBundle(
   const idx = all.findIndex((t) => t.id === task.id);
   // Tasks cancelled before they ever started have no outcome: they are not part of the history.
   const prior = (idx === -1 ? all : all.slice(0, idx)).filter(
-    (t) => TERMINAL_TASK_STATUSES.includes(t.status) && !(t.status === 'cancelled' && t.startedAt === null),
+    (t) =>
+      TERMINAL_TASK_STATUSES.includes(t.status) &&
+      !(t.status === "cancelled" && t.startedAt === null),
   );
   const last = prior.at(-1);
   const previousAgent =
@@ -116,8 +126,15 @@ export function buildContextBundle(
     model: t.model,
     status: t.status,
     prompt: truncate(t.prompt, L.maxPromptChars),
-    result: t.result === null ? (t.error ? truncate(`ERROR: ${t.error}`, L.maxResultChars) : null) : truncate(t.result, L.maxResultChars),
-    files: store.listFileSummaries({ projectId: project.id, taskId: t.id }).map((f) => displayPath(f.path, project.rootPath)),
+    result:
+      t.result === null
+        ? t.error
+          ? truncate(`ERROR: ${t.error}`, L.maxResultChars)
+          : null
+        : truncate(t.result, L.maxResultChars),
+    files: store
+      .listFileSummaries({ projectId: project.id, taskId: t.id })
+      .map((f) => displayPath(f.path, project.rootPath)),
     finishedAt: t.finishedAt,
   }));
   let history = L.maxHistory > 0 ? historyAll.slice(-L.maxHistory) : [];
@@ -176,7 +193,7 @@ export function buildContextBundle(
 }
 
 function oneLine(text: string): string {
-  return text.replace(/\s*\n\s*/g, ' ').trim();
+  return text.replace(/\s*\n\s*/g, " ").trim();
 }
 
 /**
@@ -191,43 +208,43 @@ export function renderContextBundle(b: ContextBundle): string {
 export function renderContextPreamble(b: ContextBundle): string {
   const out: string[] = [];
   out.push(`<mirt-context version="${b.version}">`);
-  out.push('# Shared context (provided by Mirt)');
-  out.push('');
+  out.push("# Shared context (provided by Mirt)");
+  out.push("");
   out.push(`Project: ${b.project.name} (root: ${b.project.rootPath})`);
   out.push(`Session: ${b.session.title}`);
   if (b.previousAgent) {
     out.push(
       `Handoff: you are continuing work previously done by agent "${b.previousAgent.agentId}"` +
-        `${b.previousAgent.model ? ` (model ${b.previousAgent.model})` : ''}. Build on it; do not redo it.`,
+        `${b.previousAgent.model ? ` (model ${b.previousAgent.model})` : ""}. Build on it; do not redo it.`,
     );
   }
 
   if (b.memory.length > 0) {
-    out.push('', '## Project memory');
+    out.push("", "## Project memory");
     for (const m of b.memory) {
-      const tags = m.tags.length ? ` [${m.tags.join(', ')}]` : '';
-      out.push(`- (${m.kind}${m.pinned ? ', pinned' : ''})${tags} ${oneLine(m.content)}`);
+      const tags = m.tags.length ? ` [${m.tags.join(", ")}]` : "";
+      out.push(`- (${m.kind}${m.pinned ? ", pinned" : ""})${tags} ${oneLine(m.content)}`);
     }
   }
   if (b.truncated.memory > 0) out.push(`- … ${b.truncated.memory} older memory entries omitted`);
 
   if (b.history.length > 0 || b.truncated.history > 0) {
-    out.push('', '## Session history (oldest first)');
+    out.push("", "## Session history (oldest first)");
     if (b.truncated.history > 0) out.push(`(${b.truncated.history} earlier tasks omitted)`);
     b.history.forEach((h, i) => {
-      out.push('', `### ${i + 1}. ${h.agentId}${h.model ? ` / ${h.model}` : ''}: ${h.status}`);
+      out.push("", `### ${i + 1}. ${h.agentId}${h.model ? ` / ${h.model}` : ""}: ${h.status}`);
       out.push(`Request: ${oneLine(h.prompt)}`);
       if (h.result) out.push(`Outcome: ${h.result.trim()}`);
-      if (h.files.length) out.push(`Files: ${h.files.join(', ')}`);
+      if (h.files.length) out.push(`Files: ${h.files.join(", ")}`);
     });
   }
 
   if (b.files.length > 0) {
-    out.push('', '## Files touched in this session (most recent first)');
+    out.push("", "## Files touched in this session (most recent first)");
     for (const f of b.files) out.push(`- ${f.path} (${f.lastAction}, ${f.touchCount}x)`);
     if (b.truncated.files > 0) out.push(`- … ${b.truncated.files} more`);
   }
 
-  out.push('</mirt-context>');
-  return out.join('\n');
+  out.push("</mirt-context>");
+  return out.join("\n");
 }

@@ -7,7 +7,7 @@ changes would make the integration easier. **No T3 Code source is copied into th
 
 All facts about T3 Code come from its public repository at commit `951f1f8` (2026-12-02): the
 `docs/internals/*` pages, `packages/contracts`, and
-`packages/provider-core/src/server/ProviderAdapter.ts`. Statements marked *(inference)* are my
+`packages/provider-core/src/server/ProviderAdapter.ts`. Statements marked _(inference)_ are my
 reading of that material and have not been checked against running code.
 
 ## License and branding
@@ -69,11 +69,11 @@ reading of that material and have not been checked against running code.
 
 ## (a) How a fork should consume Mirt
 
-| Option | Description | Verdict |
-| ------ | ----------- | ------- |
-| **A. Mirt as a provider driver in the fork's server** | Add a `provider-mirt` package that implements `ProviderAdapterV2` by calling Mirt's REST API and following its SSE stream, server to server on loopback. A T3 thread maps to a Mirt session and a T3 run maps to a Mirt task. | **Recommended** |
-| B. Web client talks to Mirt directly | Replace `client-runtime`'s RPC, subscriptions and projections with calls to the Mirt REST/SSE API. | Rejected for now |
-| C. Mirt replaces the fork's server | Re-implement T3's server surface (RPC, auth, projections, remote access) in Mirt. | Rejected |
+| Option                                                | Description                                                                                                                                                                                                                   | Verdict          |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| **A. Mirt as a provider driver in the fork's server** | Add a `provider-mirt` package that implements `ProviderAdapterV2` by calling Mirt's REST API and following its SSE stream, server to server on loopback. A T3 thread maps to a Mirt session and a T3 run maps to a Mirt task. | **Recommended**  |
+| B. Web client talks to Mirt directly                  | Replace `client-runtime`'s RPC, subscriptions and projections with calls to the Mirt REST/SSE API.                                                                                                                            | Rejected for now |
+| C. Mirt replaces the fork's server                    | Re-implement T3's server surface (RPC, auth, projections, remote access) in Mirt.                                                                                                                                             | Rejected         |
 
 **Why A:**
 
@@ -96,7 +96,7 @@ reading of that material and have not been checked against running code.
 - Features Mirt lacks have to be declared off (see the gaps below), which degrades parts of the UI
   until Mirt adds them.
 
-**Driver sketch** *(inference)*:
+**Driver sketch** _(inference)_:
 
 - **Catalog.** `getCapabilities` and the model catalog come from `GET /v1/agents`. Model ids are
   `<agentId>/<model>`, for example `claude-code/sonnet`.
@@ -112,62 +112,62 @@ reading of that material and have not been checked against running code.
 
 ## (b) Concept mapping: T3 → Mirt
 
-| T3 concept | Mirt concept | Gap / note |
-| ---------- | ------------ | ---------- |
-| Environment (one server) | One `mirtd` daemon per machine (127.0.0.1:4317), next to the fork's server | Mirt has no remote access of its own. The fork server provides it. |
-| Project / workspace root | `Project.rootPath` | **Gap:** multi-folder projects |
-| Worktree | none (agents run in the project root) | **Gap:** per-session working directory or git worktree |
-| Thread | `Session` (title ↔ title) | Archive, pin, settle, snooze, tags and unread stay T3-only UI state |
-| Run / turn | `Task` | Status mapping below. **Gap:** queue reorder/edit, steering |
-| `user_message` | `task.prompt` | **Gap:** attachments |
-| `assistant_message` | `agent.message` | **Gap:** no streaming deltas, no message id |
-| `reasoning` | none (Claude thinking blocks are dropped) | **Gap** (could be opt-in) |
-| `command_execution`, `file_search`, `web_search`, `dynamic_tool` | `agent.tool_call` + `agent.tool_result` (paired by `callId`) | Mirt is generic, so the driver classifies items by tool name. **Gap:** live command output |
-| `file_change` | `agent.file_change` (path, action; only after the edit succeeded) | **Gap:** no diff or patch content |
-| Checkpoints, turn/thread diffs, rollback | none | **Gap** |
-| `approval_request`, runtime requests, `user_input_request` | none (Claude runs with `-p` and a permission-mode passthrough) | **Gap:** the biggest one for an interactive UI |
-| Runtime mode (permission policy) | `MIRT_CLAUDE_PERMISSION_MODE` (global) | **Gap:** per task or session |
-| Interaction mode (plan), `proposed_plan`, `todo_list` | none | **Gap** |
-| Provider / driver / provider instance | `AgentAdapter` (`agentId`) | One instance per adapter; no multi-account support |
-| Model selection | `task.model` (free-form; suggestions in `capabilities.models`) | |
-| Provider session / native thread | `task.agentSessionId` (per task) | **Gap:** native resume across tasks |
-| Context transfer (`portable_context`…), `appContext` | `ContextBundle`, built per task and auditable via `/v1/tasks/:id/context`; project memory | Overlapping features. Use one per thread (see "Risks") |
-| Subagents, background work | none | **Gap** |
-| Usage / token accounting | `agent.done.usage`, `costUsd` | **Gap:** usage-limit error classification |
-| Orchestration events and projections | Flat persisted event log (`seq`) + SSE + REST reads | Adequate for a driver: T3 builds its own projections |
-| Scoped auth, pairing, DPoP | One local bearer token | Fine for loopback server-to-server |
+| T3 concept                                                       | Mirt concept                                                                              | Gap / note                                                                                 |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Environment (one server)                                         | One `mirtd` daemon per machine (127.0.0.1:4317), next to the fork's server                | Mirt has no remote access of its own. The fork server provides it.                         |
+| Project / workspace root                                         | `Project.rootPath`                                                                        | **Gap:** multi-folder projects                                                             |
+| Worktree                                                         | none (agents run in the project root)                                                     | **Gap:** per-session working directory or git worktree                                     |
+| Thread                                                           | `Session` (title ↔ title)                                                                 | Archive, pin, settle, snooze, tags and unread stay T3-only UI state                        |
+| Run / turn                                                       | `Task`                                                                                    | Status mapping below. **Gap:** queue reorder/edit, steering                                |
+| `user_message`                                                   | `task.prompt`                                                                             | **Gap:** attachments                                                                       |
+| `assistant_message`                                              | `agent.message`                                                                           | **Gap:** no streaming deltas, no message id                                                |
+| `reasoning`                                                      | none (Claude thinking blocks are dropped)                                                 | **Gap** (could be opt-in)                                                                  |
+| `command_execution`, `file_search`, `web_search`, `dynamic_tool` | `agent.tool_call` + `agent.tool_result` (paired by `callId`)                              | Mirt is generic, so the driver classifies items by tool name. **Gap:** live command output |
+| `file_change`                                                    | `agent.file_change` (path, action; only after the edit succeeded)                         | **Gap:** no diff or patch content                                                          |
+| Checkpoints, turn/thread diffs, rollback                         | none                                                                                      | **Gap**                                                                                    |
+| `approval_request`, runtime requests, `user_input_request`       | none (Claude runs with `-p` and a permission-mode passthrough)                            | **Gap:** the biggest one for an interactive UI                                             |
+| Runtime mode (permission policy)                                 | `MIRT_CLAUDE_PERMISSION_MODE` (global)                                                    | **Gap:** per task or session                                                               |
+| Interaction mode (plan), `proposed_plan`, `todo_list`            | none                                                                                      | **Gap**                                                                                    |
+| Provider / driver / provider instance                            | `AgentAdapter` (`agentId`)                                                                | One instance per adapter; no multi-account support                                         |
+| Model selection                                                  | `task.model` (free-form; suggestions in `capabilities.models`)                            |                                                                                            |
+| Provider session / native thread                                 | `task.agentSessionId` (per task)                                                          | **Gap:** native resume across tasks                                                        |
+| Context transfer (`portable_context`…), `appContext`             | `ContextBundle`, built per task and auditable via `/v1/tasks/:id/context`; project memory | Overlapping features. Use one per thread (see "Risks")                                     |
+| Subagents, background work                                       | none                                                                                      | **Gap**                                                                                    |
+| Usage / token accounting                                         | `agent.done.usage`, `costUsd`                                                             | **Gap:** usage-limit error classification                                                  |
+| Orchestration events and projections                             | Flat persisted event log (`seq`) + SSE + REST reads                                       | Adequate for a driver: T3 builds its own projections                                       |
+| Scoped auth, pairing, DPoP                                       | One local bearer token                                                                    | Fine for loopback server-to-server                                                         |
 
 Run status mapping:
 
-| Mirt task | T3 run |
-| --------- | ------ |
-| `queued` | `queued` |
-| `running` (until `agent.status: started`) | `starting` |
-| `running` (after `agent.status: started`) | `running` |
-| `succeeded` | `completed` |
-| `failed` | `failed` |
-| `cancelled` with `startedAt = null` | `cancelled` |
-| `cancelled` after start | `interrupted` |
+| Mirt task                                 | T3 run        |
+| ----------------------------------------- | ------------- |
+| `queued`                                  | `queued`      |
+| `running` (until `agent.status: started`) | `starting`    |
+| `running` (after `agent.status: started`) | `running`     |
+| `succeeded`                               | `completed`   |
+| `failed`                                  | `failed`      |
+| `cancelled` with `startedAt = null`       | `cancelled`   |
+| `cancelled` after start                   | `interrupted` |
 
 T3's `preparing`, `waiting` and `rolled_back` have no Mirt equivalent.
 
 ## (c) Mirt events → what a T3-style UI needs
 
-| Mirt event (`docs/api.md`) | T3-side translation in the driver *(inference)* |
-| -------------------------- | ----------------------------------------------- |
-| `task.status` `queued` | run queued (queue position = order in the session) |
-| `task.status` `running` | `provider_turn.updated` (turn opened, startup phase) |
-| `agent.status` `started` `{agentSessionId, model}` | `provider_session.updated` / `provider_thread.updated` (native ref); ends the startup phase |
-| `agent.message` | `turn_item.updated` → `assistant_message` (`streaming: false`), `message.updated` |
-| `agent.tool_call` | `turn_item.updated` by tool name: `Bash` → `command_execution`; `Grep`/`Glob` → `file_search`; `WebSearch`/`WebFetch` → `web_search`; `Edit`/`Write`/`MultiEdit` → `file_change` (pending); anything else → `dynamic_tool`; status in progress |
-| `agent.tool_result` | Same item (by `callId`) → completed or failed (`isError`); output attached |
-| `agent.file_change` | `file_change` item paths (no diff yet) |
-| `agent.error` (`fatal: false`) | `system_notice` |
-| `agent.error` (`fatal: true`) | `error` item, then `turn.terminal` failed |
-| `agent.done` | `turn.terminal` completed, with usage; `isError` → failed |
-| `task.status` `cancelled` | `turn.terminal` interrupted or cancelled |
-| `project.*`, `session.*` notifications | Not needed by the driver (T3 owns its threads) |
-| `memory.changed` | Refreshes an optional Mirt memory panel |
+| Mirt event (`docs/api.md`)                         | T3-side translation in the driver _(inference)_                                                                                                                                                                                                |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `task.status` `queued`                             | run queued (queue position = order in the session)                                                                                                                                                                                             |
+| `task.status` `running`                            | `provider_turn.updated` (turn opened, startup phase)                                                                                                                                                                                           |
+| `agent.status` `started` `{agentSessionId, model}` | `provider_session.updated` / `provider_thread.updated` (native ref); ends the startup phase                                                                                                                                                    |
+| `agent.message`                                    | `turn_item.updated` → `assistant_message` (`streaming: false`), `message.updated`                                                                                                                                                              |
+| `agent.tool_call`                                  | `turn_item.updated` by tool name: `Bash` → `command_execution`; `Grep`/`Glob` → `file_search`; `WebSearch`/`WebFetch` → `web_search`; `Edit`/`Write`/`MultiEdit` → `file_change` (pending); anything else → `dynamic_tool`; status in progress |
+| `agent.tool_result`                                | Same item (by `callId`) → completed or failed (`isError`); output attached                                                                                                                                                                     |
+| `agent.file_change`                                | `file_change` item paths (no diff yet)                                                                                                                                                                                                         |
+| `agent.error` (`fatal: false`)                     | `system_notice`                                                                                                                                                                                                                                |
+| `agent.error` (`fatal: true`)                      | `error` item, then `turn.terminal` failed                                                                                                                                                                                                      |
+| `agent.done`                                       | `turn.terminal` completed, with usage; `isError` → failed                                                                                                                                                                                      |
+| `task.status` `cancelled`                          | `turn.terminal` interrupted or cancelled                                                                                                                                                                                                       |
+| `project.*`, `session.*` notifications             | Not needed by the driver (T3 owns its threads)                                                                                                                                                                                                 |
+| `memory.changed`                                   | Refreshes an optional Mirt memory panel                                                                                                                                                                                                        |
 
 **Missing for a full T3 UI** (needed in roughly this order):
 
@@ -233,7 +233,7 @@ T3's `preparing`, `waiting` and `rolled_back` have no Mirt equivalent.
 
 ## Risks and open questions
 
-- **Two context-handoff mechanisms.** *(inference)* If the fork also switches T3 provider instances
+- **Two context-handoff mechanisms.** _(inference)_ If the fork also switches T3 provider instances
   inside one thread, T3's `portable_context` handoff would stack on top of Mirt's bundle. Mirt-backed
   threads should use a single T3 provider instance ("Mirt") and switch agents through model
   selection (`claude-code/sonnet` → `codex/…`). This needs checking in a prototype: does a

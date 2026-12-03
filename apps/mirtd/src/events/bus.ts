@@ -1,4 +1,4 @@
-import type { MirtEvent } from './types.ts';
+import type { MirtEvent } from "./types.ts";
 
 export interface EventFilter {
   projectId?: string | undefined;
@@ -36,7 +36,7 @@ export class EventBus {
       try {
         fn(event);
       } catch (err) {
-        console.error('[mirtd] event listener failed', err);
+        console.error("[mirtd] event listener failed", err);
       }
     }
   }

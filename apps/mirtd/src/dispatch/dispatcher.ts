@@ -1,17 +1,17 @@
-import type { AgentRegistry } from '../agents/registry.ts';
-import type { AgentEvent } from '../agents/types.ts';
-import { buildContextBundle, renderContextBundle, type ContextLimits } from '../context/bundle.ts';
-import type { Task, TaskStatus } from '../core/types.ts';
-import { TERMINAL_TASK_STATUSES } from '../core/types.ts';
-import { nowIso } from '../core/util.ts';
-import type { EventBus } from '../events/bus.ts';
-import type { PersistedEventType } from '../events/types.ts';
-import type { Store } from '../storage/store.ts';
+import type { AgentRegistry } from "../agents/registry.ts";
+import type { AgentEvent } from "../agents/types.ts";
+import { buildContextBundle, renderContextBundle, type ContextLimits } from "../context/bundle.ts";
+import type { Task, TaskStatus } from "../core/types.ts";
+import { TERMINAL_TASK_STATUSES } from "../core/types.ts";
+import { nowIso } from "../core/util.ts";
+import type { EventBus } from "../events/bus.ts";
+import type { PersistedEventType } from "../events/types.ts";
+import type { Store } from "../storage/store.ts";
 
 export class DispatchError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = 'DispatchError';
+    this.name = "DispatchError";
   }
 }
 
@@ -64,19 +64,20 @@ export class Dispatcher {
 
   /** Recover from a previous crash and start processing queued tasks. */
   start(): void {
-    for (const t of this.store.listTasksByStatus('running')) {
-      this.finish(t, 'failed', { error: 'interrupted: Mirt stopped while the task was running' });
+    for (const t of this.store.listTasksByStatus("running")) {
+      this.finish(t, "failed", { error: "interrupted: Mirt stopped while the task was running" });
     }
     this.schedule();
   }
 
   enqueue(input: EnqueueInput): Task {
-    if (this.stopped) throw new DispatchError('dispatcher is stopped');
+    if (this.stopped) throw new DispatchError("dispatcher is stopped");
     const adapter = this.registry.get(input.agentId);
     if (!adapter) throw new DispatchError(`unknown agent: ${input.agentId}`);
-    if (!adapter.capabilities.implemented) throw new DispatchError(`agent not implemented yet: ${input.agentId}`);
+    if (!adapter.capabilities.implemented)
+      throw new DispatchError(`agent not implemented yet: ${input.agentId}`);
     const task = this.store.createTask(input);
-    this.emit(task, 'task.status', this.statusData(task));
+    this.emit(task, "task.status", this.statusData(task));
     this.schedule();
     return this.store.getTask(task.id);
   }
@@ -84,8 +85,8 @@ export class Dispatcher {
   /** Cancel a queued or running task. Returns the task (possibly still `running` until the agent stops). */
   async cancel(taskId: string): Promise<Task> {
     const task = this.store.getTask(taskId);
-    if (task.status === 'queued') {
-      return this.finish(task, 'cancelled', { error: 'cancelled before start' });
+    if (task.status === "queued") {
+      return this.finish(task, "cancelled", { error: "cancelled before start" });
     }
     const run = this.running.get(taskId);
     if (run) {
@@ -118,7 +119,7 @@ export class Dispatcher {
   private schedule(): void {
     if (this.stopped) return;
     const busy = new Set([...this.running.values()].map((r) => r.sessionId));
-    for (const task of this.store.listTasksByStatus('queued')) {
+    for (const task of this.store.listTasksByStatus("queued")) {
       if (this.running.size >= this.maxConcurrency) return;
       if (busy.has(task.sessionId)) continue;
       busy.add(task.sessionId);
@@ -128,11 +129,11 @@ export class Dispatcher {
 
   private launch(queued: Task): void {
     const controller = new AbortController();
-    const task = this.store.updateTask(queued.id, { status: 'running', startedAt: nowIso() });
+    const task = this.store.updateTask(queued.id, { status: "running", startedAt: nowIso() });
     // Register before emitting, so a listener reacting to `running` (e.g. cancel) finds it.
     const entry: RunningTask = { sessionId: task.sessionId, controller, done: Promise.resolve() };
     this.running.set(task.id, entry);
-    this.emit(task, 'task.status', this.statusData(task));
+    this.emit(task, "task.status", this.statusData(task));
     // `execute` only settles once the adapter's iterator has fully returned, which for CLI adapters
     // means the agent process (tree) has exited; only then is the session slot released.
     entry.done = this.execute(task, controller.signal).finally(() => {
@@ -169,14 +170,14 @@ export class Dispatcher {
       for await (const ev of iterator) {
         if (signal.aborted) break;
         this.recordAgentEvent(task, ev);
-        if (ev.type === 'message' && ev.role === 'assistant') lastAssistantText = ev.text;
-        if (ev.type === 'error' && ev.fatal) {
+        if (ev.type === "message" && ev.role === "assistant") lastAssistantText = ev.text;
+        if (ev.type === "error" && ev.fatal) {
           fatal = ev.message;
           break;
         }
-        if (ev.type === 'done') {
+        if (ev.type === "done") {
           if (ev.isError) {
-            fatal = ev.result ?? 'agent reported an error';
+            fatal = ev.result ?? "agent reported an error";
             break;
           }
           gotDone = true;
@@ -187,41 +188,58 @@ export class Dispatcher {
     } catch (err) {
       if (!signal.aborted) {
         fatal = err instanceof Error ? err.message : String(err);
-        this.emit(task, 'agent.error', { message: fatal, fatal: true });
+        this.emit(task, "agent.error", { message: fatal, fatal: true });
       }
     }
 
-    if (signal.aborted) this.finish(task, 'cancelled', { error: 'cancelled', result: lastAssistantText });
-    else if (fatal !== null) this.finish(task, 'failed', { error: fatal, result: lastAssistantText });
-    else if (!gotDone) this.finish(task, 'failed', { error: 'agent finished without a result', result: lastAssistantText });
-    else this.finish(task, 'succeeded', { result });
+    if (signal.aborted)
+      this.finish(task, "cancelled", { error: "cancelled", result: lastAssistantText });
+    else if (fatal !== null)
+      this.finish(task, "failed", { error: fatal, result: lastAssistantText });
+    else if (!gotDone)
+      this.finish(task, "failed", {
+        error: "agent finished without a result",
+        result: lastAssistantText,
+      });
+    else this.finish(task, "succeeded", { result });
   }
 
   private recordAgentEvent(task: Task, ev: AgentEvent): void {
     const { type, ...data } = ev;
-    if (ev.type === 'file_change') {
+    if (ev.type === "file_change") {
       this.store.addFileRef({ taskId: task.id, path: ev.path, action: ev.action });
     }
-    if (ev.type === 'status' && ev.agentSessionId) {
+    if (ev.type === "status" && ev.agentSessionId) {
       this.store.updateTask(task.id, { agentSessionId: ev.agentSessionId });
     }
     this.emit(task, `agent.${type}` as PersistedEventType, data);
   }
 
-  private finish(task: Task, status: TaskStatus, extra: { result?: string | null; error?: string | null }): Task {
-    if (TERMINAL_TASK_STATUSES.includes(this.store.getTask(task.id).status)) return this.store.getTask(task.id);
+  private finish(
+    task: Task,
+    status: TaskStatus,
+    extra: { result?: string | null; error?: string | null },
+  ): Task {
+    if (TERMINAL_TASK_STATUSES.includes(this.store.getTask(task.id).status))
+      return this.store.getTask(task.id);
     const updated = this.store.updateTask(task.id, {
       status,
       result: extra.result ?? null,
-      error: status === 'succeeded' ? null : (extra.error ?? null),
+      error: status === "succeeded" ? null : (extra.error ?? null),
       finishedAt: nowIso(),
     });
-    this.emit(updated, 'task.status', this.statusData(updated));
+    this.emit(updated, "task.status", this.statusData(updated));
     return updated;
   }
 
   private statusData(t: Task): Record<string, unknown> {
-    return { status: t.status, agentId: t.agentId, model: t.model, result: t.result, error: t.error };
+    return {
+      status: t.status,
+      agentId: t.agentId,
+      model: t.model,
+      result: t.result,
+      error: t.error,
+    };
   }
 
   private emit(task: Task, type: PersistedEventType, data: Record<string, unknown>): void {

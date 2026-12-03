@@ -65,13 +65,13 @@ Configuration is read from environment variables, listed in
 
 ## Scripts
 
-| command | what |
-| ------- | ---- |
-| `npm run dev` | start the API with auto-reload (tsx) |
-| `npm run build` / `npm start` | compile to `dist/` / run the compiled server |
-| `npm run typecheck` | strict type-check of sources and tests |
-| `npm test` | vitest: unit and integration tests (no network, no API keys; a fake `claude` binary is used) |
-| `npm run schema` | regenerate `docs/openapi.json` from the zod schemas |
+| command                       | what                                                                                         |
+| ----------------------------- | -------------------------------------------------------------------------------------------- |
+| `npm run dev`                 | start the API with auto-reload (tsx)                                                         |
+| `npm run build` / `npm start` | compile to `dist/` / run the compiled server                                                 |
+| `npm run typecheck`           | strict type-check of sources and tests                                                       |
+| `npm test`                    | vitest: unit and integration tests (no network, no API keys; a fake `claude` binary is used) |
+| `npm run schema`              | regenerate `docs/openapi.json` from the zod schemas                                          |
 
 ## Docs
 

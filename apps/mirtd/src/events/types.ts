@@ -8,25 +8,25 @@
  */
 
 export const PERSISTED_EVENT_TYPES = [
-  'task.status',
-  'agent.message',
-  'agent.tool_call',
-  'agent.tool_result',
-  'agent.file_change',
-  'agent.status',
-  'agent.error',
-  'agent.done',
+  "task.status",
+  "agent.message",
+  "agent.tool_call",
+  "agent.tool_result",
+  "agent.file_change",
+  "agent.status",
+  "agent.error",
+  "agent.done",
 ] as const;
 export type PersistedEventType = (typeof PERSISTED_EVENT_TYPES)[number];
 
 export const NOTIFICATION_EVENT_TYPES = [
-  'project.created',
-  'project.updated',
-  'project.deleted',
-  'session.created',
-  'session.updated',
-  'session.deleted',
-  'memory.changed',
+  "project.created",
+  "project.updated",
+  "project.deleted",
+  "session.created",
+  "session.updated",
+  "session.deleted",
+  "memory.changed",
 ] as const;
 export type NotificationEventType = (typeof NOTIFICATION_EVENT_TYPES)[number];
 

@@ -1,4 +1,4 @@
-import type { AgentAdapter, AgentAvailability, AgentCapabilities } from './types.ts';
+import type { AgentAdapter, AgentAvailability, AgentCapabilities } from "./types.ts";
 
 export interface AgentInfo {
   id: string;
@@ -37,7 +37,9 @@ export class AgentRegistry {
         id: a.id,
         displayName: a.displayName,
         capabilities: a.capabilities,
-        availability: await a.detect().catch((err: unknown) => ({ available: false, reason: String(err) })),
+        availability: await a
+          .detect()
+          .catch((err: unknown) => ({ available: false, reason: String(err) })),
       })),
     );
   }

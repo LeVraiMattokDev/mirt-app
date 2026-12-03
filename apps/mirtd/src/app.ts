@@ -1,15 +1,15 @@
-import { ClaudeCodeAdapter } from './agents/claude-code.ts';
-import { MockAdapter } from './agents/mock.ts';
-import { AgentRegistry } from './agents/registry.ts';
-import { stubAdapters } from './agents/stubs.ts';
-import type { AgentAdapter } from './agents/types.ts';
-import type { MirtConfig } from './config.ts';
-import type { ContextLimits } from './context/bundle.ts';
-import { newId, nowIso } from './core/util.ts';
-import { Dispatcher } from './dispatch/dispatcher.ts';
-import { EventBus } from './events/bus.ts';
-import type { NotificationEventType } from './events/types.ts';
-import { Store } from './storage/store.ts';
+import { ClaudeCodeAdapter } from "./agents/claude-code.ts";
+import { MockAdapter } from "./agents/mock.ts";
+import { AgentRegistry } from "./agents/registry.ts";
+import { stubAdapters } from "./agents/stubs.ts";
+import type { AgentAdapter } from "./agents/types.ts";
+import type { MirtConfig } from "./config.ts";
+import type { ContextLimits } from "./context/bundle.ts";
+import { newId, nowIso } from "./core/util.ts";
+import { Dispatcher } from "./dispatch/dispatcher.ts";
+import { EventBus } from "./events/bus.ts";
+import type { NotificationEventType } from "./events/types.ts";
+import { Store } from "./storage/store.ts";
 
 export interface MirtCoreOptions {
   /** SQLite path, or `:memory:`. */
@@ -39,8 +39,22 @@ export class MirtCore {
   }
 
   /** Broadcast a live-only notification (not persisted). */
-  notify(type: NotificationEventType, projectId: string, data: Record<string, unknown>, sessionId: string | null = null): void {
-    this.bus.publish({ seq: null, id: newId('evt'), type, projectId, sessionId, taskId: null, data, createdAt: nowIso() });
+  notify(
+    type: NotificationEventType,
+    projectId: string,
+    data: Record<string, unknown>,
+    sessionId: string | null = null,
+  ): void {
+    this.bus.publish({
+      seq: null,
+      id: newId("evt"),
+      type,
+      projectId,
+      sessionId,
+      taskId: null,
+      data,
+      createdAt: nowIso(),
+    });
   }
 
   async close(): Promise<void> {
@@ -49,9 +63,14 @@ export class MirtCore {
   }
 }
 
-export function defaultAdapters(config: Pick<MirtConfig, 'enableMockAgent' | 'claude'>): AgentAdapter[] {
+export function defaultAdapters(
+  config: Pick<MirtConfig, "enableMockAgent" | "claude">,
+): AgentAdapter[] {
   const adapters: AgentAdapter[] = [
-    new ClaudeCodeAdapter({ binary: config.claude.binary, permissionMode: config.claude.permissionMode }),
+    new ClaudeCodeAdapter({
+      binary: config.claude.binary,
+      permissionMode: config.claude.permissionMode,
+    }),
     ...stubAdapters(),
   ];
   if (config.enableMockAgent) adapters.push(new MockAdapter());

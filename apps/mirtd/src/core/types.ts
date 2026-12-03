@@ -17,9 +17,9 @@ export interface Session {
   updatedAt: string;
 }
 
-export const TASK_STATUSES = ['queued', 'running', 'succeeded', 'failed', 'cancelled'] as const;
+export const TASK_STATUSES = ["queued", "running", "succeeded", "failed", "cancelled"] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
-export const TERMINAL_TASK_STATUSES: readonly TaskStatus[] = ['succeeded', 'failed', 'cancelled'];
+export const TERMINAL_TASK_STATUSES: readonly TaskStatus[] = ["succeeded", "failed", "cancelled"];
 
 export interface Task {
   id: string;
@@ -41,9 +41,9 @@ export interface Task {
   finishedAt: string | null;
 }
 
-export const MEMORY_KINDS = ['fact', 'decision', 'note', 'summary'] as const;
+export const MEMORY_KINDS = ["fact", "decision", "note", "summary"] as const;
 export type MemoryKind = (typeof MEMORY_KINDS)[number];
-export const MEMORY_SOURCES = ['user', 'agent', 'system'] as const;
+export const MEMORY_SOURCES = ["user", "agent", "system"] as const;
 export type MemorySource = (typeof MEMORY_SOURCES)[number];
 
 export interface MemoryEntry {
@@ -61,7 +61,7 @@ export interface MemoryEntry {
   updatedAt: string;
 }
 
-export const FILE_ACTIONS = ['read', 'write', 'edit', 'create', 'delete', 'unknown'] as const;
+export const FILE_ACTIONS = ["read", "write", "edit", "create", "delete", "unknown"] as const;
 export type FileAction = (typeof FILE_ACTIONS)[number];
 
 export interface FileRef {

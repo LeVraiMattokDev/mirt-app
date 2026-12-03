@@ -4,18 +4,15 @@
   "private": true,
   "description": "One workspace for all your AI coding agents. Switch between any model or agent without losing memory, files or context.",
   "license": "UNLICENSED",
-  "type": "module",
-  "engines": {
-    "node": ">=22.13"
-  },
   "bin": {
     "mirtd": "dist/cli.js"
   },
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
   "files": [
     "dist"
   ],
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "scripts": {
     "dev": "node --watch src/cli.ts serve",
     "start": "node dist/cli.js serve",
@@ -31,5 +28,8 @@
     "@types/node": "catalog:",
     "typescript": "~6.0.3",
     "vite-plus": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }

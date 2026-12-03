@@ -204,6 +204,7 @@ export default defineConfig({
       "**/routeTree.gen.ts",
       "**/*.graphql.ts",
       "packages/source-control-github/schema/**",
+      "apps/mirtd/docs/openapi.json",
       "apps/server/schema/**",
       "apps/mobile/android/**",
       "apps/mobile/ios/**",

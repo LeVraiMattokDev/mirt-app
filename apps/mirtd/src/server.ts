@@ -1,6 +1,6 @@
-import { defaultAdapters, MirtCore } from './app.ts';
-import { createApiServer, listen, type RunningServer } from './api/http.ts';
-import { ensureToken, loadConfig, type MirtConfig } from './config.ts';
+import { defaultAdapters, MirtCore } from "./app.ts";
+import { createApiServer, listen, type RunningServer } from "./api/http.ts";
+import { ensureToken, loadConfig, type MirtConfig } from "./config.ts";
 
 export interface StartedMirt {
   core: MirtCore;

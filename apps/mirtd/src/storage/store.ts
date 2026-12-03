@@ -1,6 +1,6 @@
-import { mkdirSync } from 'node:fs';
-import { dirname } from 'node:path';
-import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
+import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import type {
   FileAction,
   FileRef,
@@ -12,10 +12,10 @@ import type {
   Session,
   Task,
   TaskStatus,
-} from '../core/types.ts';
-import { newId, NotFoundError, nowIso } from '../core/util.ts';
-import type { PersistedEvent, PersistedEventType } from '../events/types.ts';
-import { MIGRATIONS } from './migrations.ts';
+} from "../core/types.ts";
+import { newId, NotFoundError, nowIso } from "../core/util.ts";
+import type { PersistedEvent, PersistedEventType } from "../events/types.ts";
+import { MIGRATIONS } from "./migrations.ts";
 
 type Row = Record<string, unknown>;
 
@@ -97,7 +97,7 @@ export interface CreateTaskInput {
 
 /** Fields left `undefined` are not changed; pass `null` to clear a nullable field. */
 export type TaskPatch = Partial<
-  Pick<Task, 'status' | 'result' | 'error' | 'agentSessionId' | 'startedAt' | 'finishedAt'>
+  Pick<Task, "status" | "result" | "error" | "agentSessionId" | "startedAt" | "finishedAt">
 >;
 
 export interface CreateMemoryInput {
@@ -110,7 +110,7 @@ export interface CreateMemoryInput {
   pinned?: boolean | undefined;
 }
 
-export type MemoryPatch = Partial<Pick<MemoryEntry, 'kind' | 'content' | 'tags' | 'pinned'>>;
+export type MemoryPatch = Partial<Pick<MemoryEntry, "kind" | "content" | "tags" | "pinned">>;
 
 export interface ListEventsQuery {
   projectId?: string | undefined;
@@ -129,11 +129,11 @@ export class Store {
   readonly db: DatabaseSync;
 
   constructor(path: string) {
-    if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
+    if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
     this.db = new DatabaseSync(path);
-    this.db.exec('PRAGMA foreign_keys = ON;');
-    if (path !== ':memory:') this.db.exec('PRAGMA journal_mode = WAL;');
-    this.db.exec('PRAGMA busy_timeout = 5000;');
+    this.db.exec("PRAGMA foreign_keys = ON;");
+    if (path !== ":memory:") this.db.exec("PRAGMA journal_mode = WAL;");
+    this.db.exec("PRAGMA busy_timeout = 5000;");
     this.migrate();
   }
 
@@ -142,7 +142,7 @@ export class Store {
   }
 
   private migrate(): void {
-    const current = Number((this.db.prepare('PRAGMA user_version').get() as Row).user_version);
+    const current = Number((this.db.prepare("PRAGMA user_version").get() as Row).user_version);
     for (let v = current; v < MIGRATIONS.length; v++) {
       this.transaction(() => {
         this.db.exec(MIGRATIONS[v]!);
@@ -152,17 +152,17 @@ export class Store {
   }
 
   get schemaVersion(): number {
-    return Number((this.db.prepare('PRAGMA user_version').get() as Row).user_version);
+    return Number((this.db.prepare("PRAGMA user_version").get() as Row).user_version);
   }
 
   transaction<T>(fn: () => T): T {
-    this.db.exec('BEGIN IMMEDIATE');
+    this.db.exec("BEGIN IMMEDIATE");
     try {
       const out = fn();
-      this.db.exec('COMMIT');
+      this.db.exec("COMMIT");
       return out;
     } catch (err) {
-      this.db.exec('ROLLBACK');
+      this.db.exec("ROLLBACK");
       throw err;
     }
   }
@@ -183,9 +183,9 @@ export class Store {
 
   createProject(input: { name: string; rootPath: string }): Project {
     const now = nowIso();
-    const id = newId('prj');
+    const id = newId("prj");
     this.run(
-      'INSERT INTO projects (id, name, root_path, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+      "INSERT INTO projects (id, name, root_path, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
       id,
       input.name,
       input.rootPath,
@@ -196,24 +196,27 @@ export class Store {
   }
 
   findProject(id: string): Project | undefined {
-    const r = this.get('SELECT * FROM projects WHERE id = ?', id);
+    const r = this.get("SELECT * FROM projects WHERE id = ?", id);
     return r ? toProject(r) : undefined;
   }
 
   getProject(id: string): Project {
     const p = this.findProject(id);
-    if (!p) throw new NotFoundError('project', id);
+    if (!p) throw new NotFoundError("project", id);
     return p;
   }
 
   listProjects(): Project[] {
-    return this.all('SELECT * FROM projects ORDER BY rowid').map(toProject);
+    return this.all("SELECT * FROM projects ORDER BY rowid").map(toProject);
   }
 
-  updateProject(id: string, patch: { name?: string | undefined; rootPath?: string | undefined }): Project {
+  updateProject(
+    id: string,
+    patch: { name?: string | undefined; rootPath?: string | undefined },
+  ): Project {
     const p = this.getProject(id);
     this.run(
-      'UPDATE projects SET name = ?, root_path = ?, updated_at = ? WHERE id = ?',
+      "UPDATE projects SET name = ?, root_path = ?, updated_at = ? WHERE id = ?",
       patch.name ?? p.name,
       patch.rootPath ?? p.rootPath,
       nowIso(),
@@ -223,7 +226,8 @@ export class Store {
   }
 
   deleteProject(id: string): void {
-    if (this.run('DELETE FROM projects WHERE id = ?', id) === 0) throw new NotFoundError('project', id);
+    if (this.run("DELETE FROM projects WHERE id = ?", id) === 0)
+      throw new NotFoundError("project", id);
   }
 
   // ---------------------------------------------------------------- sessions
@@ -231,9 +235,9 @@ export class Store {
   createSession(projectId: string, title: string): Session {
     this.getProject(projectId);
     const now = nowIso();
-    const id = newId('ses');
+    const id = newId("ses");
     this.run(
-      'INSERT INTO sessions (id, project_id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+      "INSERT INTO sessions (id, project_id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
       id,
       projectId,
       title,
@@ -244,39 +248,47 @@ export class Store {
   }
 
   findSession(id: string): Session | undefined {
-    const r = this.get('SELECT * FROM sessions WHERE id = ?', id);
+    const r = this.get("SELECT * FROM sessions WHERE id = ?", id);
     return r ? toSession(r) : undefined;
   }
 
   getSession(id: string): Session {
     const s = this.findSession(id);
-    if (!s) throw new NotFoundError('session', id);
+    if (!s) throw new NotFoundError("session", id);
     return s;
   }
 
   listSessions(projectId: string): Session[] {
-    return this.all('SELECT * FROM sessions WHERE project_id = ? ORDER BY rowid', projectId).map(toSession);
+    return this.all("SELECT * FROM sessions WHERE project_id = ? ORDER BY rowid", projectId).map(
+      toSession,
+    );
   }
 
   updateSession(id: string, patch: { title?: string | undefined }): Session {
     const s = this.getSession(id);
-    this.run('UPDATE sessions SET title = ?, updated_at = ? WHERE id = ?', patch.title ?? s.title, nowIso(), id);
+    this.run(
+      "UPDATE sessions SET title = ?, updated_at = ? WHERE id = ?",
+      patch.title ?? s.title,
+      nowIso(),
+      id,
+    );
     return this.getSession(id);
   }
 
   deleteSession(id: string): void {
-    if (this.run('DELETE FROM sessions WHERE id = ?', id) === 0) throw new NotFoundError('session', id);
+    if (this.run("DELETE FROM sessions WHERE id = ?", id) === 0)
+      throw new NotFoundError("session", id);
   }
 
   private touchSession(id: string): void {
-    this.run('UPDATE sessions SET updated_at = ? WHERE id = ?', nowIso(), id);
+    this.run("UPDATE sessions SET updated_at = ? WHERE id = ?", nowIso(), id);
   }
 
   // ---------------------------------------------------------------- tasks
 
   createTask(input: CreateTaskInput): Task {
     const session = this.getSession(input.sessionId);
-    const id = newId('tsk');
+    const id = newId("tsk");
     this.run(
       `INSERT INTO tasks (id, session_id, project_id, prompt, agent_id, model, status, created_at)
        VALUES (?, ?, ?, ?, ?, ?, 'queued', ?)`,
@@ -293,36 +305,38 @@ export class Store {
   }
 
   findTask(id: string): Task | undefined {
-    const r = this.get('SELECT * FROM tasks WHERE id = ?', id);
+    const r = this.get("SELECT * FROM tasks WHERE id = ?", id);
     return r ? toTask(r) : undefined;
   }
 
   getTask(id: string): Task {
     const t = this.findTask(id);
-    if (!t) throw new NotFoundError('task', id);
+    if (!t) throw new NotFoundError("task", id);
     return t;
   }
 
   /** Tasks of a session in creation order. */
   listTasks(sessionId: string): Task[] {
-    return this.all('SELECT * FROM tasks WHERE session_id = ? ORDER BY rowid', sessionId).map(toTask);
+    return this.all("SELECT * FROM tasks WHERE session_id = ? ORDER BY rowid", sessionId).map(
+      toTask,
+    );
   }
 
   /** Tasks with a given status across all sessions, in creation order (FIFO). */
   listTasksByStatus(status: TaskStatus): Task[] {
-    return this.all('SELECT * FROM tasks WHERE status = ? ORDER BY rowid', status).map(toTask);
+    return this.all("SELECT * FROM tasks WHERE status = ? ORDER BY rowid", status).map(toTask);
   }
 
   updateTask(id: string, patch: TaskPatch): Task {
     const cols: string[] = [];
     const vals: SQLInputValue[] = [];
     const map: Record<keyof TaskPatch, string> = {
-      status: 'status',
-      result: 'result',
-      error: 'error',
-      agentSessionId: 'agent_session_id',
-      startedAt: 'started_at',
-      finishedAt: 'finished_at',
+      status: "status",
+      result: "result",
+      error: "error",
+      agentSessionId: "agent_session_id",
+      startedAt: "started_at",
+      finishedAt: "finished_at",
     };
     for (const [key, col] of Object.entries(map) as [keyof TaskPatch, string][]) {
       if (patch[key] !== undefined) {
@@ -331,20 +345,20 @@ export class Store {
       }
     }
     if (cols.length > 0) {
-      if (this.run(`UPDATE tasks SET ${cols.join(', ')} WHERE id = ?`, ...vals, id) === 0) {
-        throw new NotFoundError('task', id);
+      if (this.run(`UPDATE tasks SET ${cols.join(", ")} WHERE id = ?`, ...vals, id) === 0) {
+        throw new NotFoundError("task", id);
       }
     }
     return this.getTask(id);
   }
 
   setTaskContext(id: string, context: unknown): void {
-    this.run('UPDATE tasks SET context_json = ? WHERE id = ?', JSON.stringify(context), id);
+    this.run("UPDATE tasks SET context_json = ? WHERE id = ?", JSON.stringify(context), id);
   }
 
   getTaskContext(id: string): unknown {
-    const r = this.get('SELECT context_json FROM tasks WHERE id = ?', id);
-    if (!r) throw new NotFoundError('task', id);
+    const r = this.get("SELECT context_json FROM tasks WHERE id = ?", id);
+    if (!r) throw new NotFoundError("task", id);
     return r.context_json == null ? null : JSON.parse(str(r.context_json));
   }
 
@@ -357,36 +371,46 @@ export class Store {
     type: PersistedEventType;
     data: Record<string, unknown>;
   }): PersistedEvent {
-    const id = newId('evt');
+    const id = newId("evt");
     const res = this.db
       .prepare(
         `INSERT INTO events (id, task_id, session_id, project_id, type, data_json, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
       )
-      .run(id, input.taskId, input.sessionId, input.projectId, input.type, JSON.stringify(input.data), nowIso());
-    return toEvent(this.get('SELECT * FROM events WHERE seq = ?', res.lastInsertRowid)!);
+      .run(
+        id,
+        input.taskId,
+        input.sessionId,
+        input.projectId,
+        input.type,
+        JSON.stringify(input.data),
+        nowIso(),
+      );
+    return toEvent(this.get("SELECT * FROM events WHERE seq = ?", res.lastInsertRowid)!);
   }
 
   listEvents(q: ListEventsQuery): PersistedEvent[] {
-    const where: string[] = ['seq > ?'];
+    const where: string[] = ["seq > ?"];
     const params: SQLInputValue[] = [q.afterSeq ?? 0];
     if (q.projectId) {
-      where.push('project_id = ?');
+      where.push("project_id = ?");
       params.push(q.projectId);
     }
     if (q.sessionId) {
-      where.push('session_id = ?');
+      where.push("session_id = ?");
       params.push(q.sessionId);
     }
     if (q.taskId) {
-      where.push('task_id = ?');
+      where.push("task_id = ?");
       params.push(q.taskId);
     }
     // Internal safety cap; the API validates its own page size (≤ 10000) and asks for one extra row.
     const limit = Math.min(Math.max(Math.floor(q.limit ?? 1000), 1), 100_000);
-    return this.all(`SELECT * FROM events WHERE ${where.join(' AND ')} ORDER BY seq LIMIT ?`, ...params, limit).map(
-      toEvent,
-    );
+    return this.all(
+      `SELECT * FROM events WHERE ${where.join(" AND ")} ORDER BY seq LIMIT ?`,
+      ...params,
+      limit,
+    ).map(toEvent);
   }
 
   // ---------------------------------------------------------------- memory
@@ -394,7 +418,7 @@ export class Store {
   addMemory(input: CreateMemoryInput): MemoryEntry {
     this.getProject(input.projectId);
     const now = nowIso();
-    const id = newId('mem');
+    const id = newId("mem");
     this.run(
       `INSERT INTO memory (id, project_id, session_id, kind, content, tags_json, source, pinned, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -404,7 +428,7 @@ export class Store {
       input.kind,
       input.content,
       JSON.stringify(input.tags ?? []),
-      input.source ?? 'user',
+      input.source ?? "user",
       input.pinned ? 1 : 0,
       now,
       now,
@@ -413,17 +437,20 @@ export class Store {
   }
 
   getMemory(id: string): MemoryEntry {
-    const r = this.get('SELECT * FROM memory WHERE id = ?', id);
-    if (!r) throw new NotFoundError('memory entry', id);
+    const r = this.get("SELECT * FROM memory WHERE id = ?", id);
+    if (!r) throw new NotFoundError("memory entry", id);
     return toMemory(r);
   }
 
   /** Project memory, pinned first, then newest first. */
-  listMemory(projectId: string, opts: { kind?: MemoryKind | undefined; query?: string | undefined } = {}): MemoryEntry[] {
-    const where = ['project_id = ?'];
+  listMemory(
+    projectId: string,
+    opts: { kind?: MemoryKind | undefined; query?: string | undefined } = {},
+  ): MemoryEntry[] {
+    const where = ["project_id = ?"];
     const params: SQLInputValue[] = [projectId];
     if (opts.kind) {
-      where.push('kind = ?');
+      where.push("kind = ?");
       params.push(opts.kind);
     }
     if (opts.query) {
@@ -431,15 +458,16 @@ export class Store {
       where.push("content LIKE ? ESCAPE '\\'");
       params.push(`%${opts.query.replace(/[\\%_]/g, (m) => `\\${m}`)}%`);
     }
-    return this.all(`SELECT * FROM memory WHERE ${where.join(' AND ')} ORDER BY pinned DESC, rowid DESC`, ...params).map(
-      toMemory,
-    );
+    return this.all(
+      `SELECT * FROM memory WHERE ${where.join(" AND ")} ORDER BY pinned DESC, rowid DESC`,
+      ...params,
+    ).map(toMemory);
   }
 
   updateMemory(id: string, patch: MemoryPatch): MemoryEntry {
     const m = this.getMemory(id);
     this.run(
-      'UPDATE memory SET kind = ?, content = ?, tags_json = ?, pinned = ?, updated_at = ? WHERE id = ?',
+      "UPDATE memory SET kind = ?, content = ?, tags_json = ?, pinned = ?, updated_at = ? WHERE id = ?",
       patch.kind ?? m.kind,
       patch.content ?? m.content,
       JSON.stringify(patch.tags ?? m.tags),
@@ -452,7 +480,7 @@ export class Store {
 
   deleteMemory(id: string): MemoryEntry {
     const m = this.getMemory(id);
-    this.run('DELETE FROM memory WHERE id = ?', id);
+    this.run("DELETE FROM memory WHERE id = ?", id);
     return m;
   }
 
@@ -460,10 +488,10 @@ export class Store {
 
   addFileRef(input: { taskId: string; path: string; action: FileAction }): FileRef {
     const task = this.getTask(input.taskId);
-    const id = newId('fil');
+    const id = newId("fil");
     const now = nowIso();
     this.run(
-      'INSERT INTO file_refs (id, project_id, session_id, task_id, path, action, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      "INSERT INTO file_refs (id, project_id, session_id, task_id, path, action, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
       id,
       task.projectId,
       task.sessionId,
@@ -484,15 +512,19 @@ export class Store {
   }
 
   /** One row per path, most recently touched first. */
-  listFileSummaries(q: { projectId: string; sessionId?: string | undefined; taskId?: string | undefined }): FileSummary[] {
-    const where = ['project_id = ?'];
+  listFileSummaries(q: {
+    projectId: string;
+    sessionId?: string | undefined;
+    taskId?: string | undefined;
+  }): FileSummary[] {
+    const where = ["project_id = ?"];
     const params: SQLInputValue[] = [q.projectId];
     if (q.sessionId) {
-      where.push('session_id = ?');
+      where.push("session_id = ?");
       params.push(q.sessionId);
     }
     if (q.taskId) {
-      where.push('task_id = ?');
+      where.push("task_id = ?");
       params.push(q.taskId);
     }
     const rows = this.all(
@@ -500,13 +532,16 @@ export class Store {
               COUNT(*) AS touch_count,
               MAX(rowid) AS last_rowid
          FROM file_refs
-        WHERE ${where.join(' AND ')}
+        WHERE ${where.join(" AND ")}
         GROUP BY path
         ORDER BY last_rowid DESC`,
       ...params,
     );
     return rows.map((r) => {
-      const last = this.get('SELECT action, created_at FROM file_refs WHERE rowid = ?', Number(r.last_rowid))!;
+      const last = this.get(
+        "SELECT action, created_at FROM file_refs WHERE rowid = ?",
+        Number(r.last_rowid),
+      )!;
       return {
         path: str(r.path),
         lastAction: str(last.action) as FileAction,

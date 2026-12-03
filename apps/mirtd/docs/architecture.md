@@ -61,14 +61,14 @@ frontend will plug into the local API described in [`api.md`](./api.md).
 
 ## Data model (SQLite)
 
-| table          | key fields                                                                                    |
-| -------------- | --------------------------------------------------------------------------------------------- |
-| `projects`     | id, name, root_path (absolute workspace dir), timestamps                                      |
-| `sessions`     | id, project_id, title, timestamps                                                             |
-| `tasks`        | id, session_id, project_id, prompt, **agent_id, model**, status, result, error, agent_session_id, context_json, timestamps |
-| `events`       | **seq** (autoinc), id, task_id, session_id, project_id, type, data_json, created_at           |
-| `memory`       | id, project_id, session_id?, kind (fact/decision/note/summary), content, tags, source, pinned |
-| `file_refs`    | id, project_id, session_id, task_id, path, action (read/write/edit/create/delete/unknown)    |
+| table       | key fields                                                                                                                 |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `projects`  | id, name, root_path (absolute workspace dir), timestamps                                                                   |
+| `sessions`  | id, project_id, title, timestamps                                                                                          |
+| `tasks`     | id, session_id, project_id, prompt, **agent_id, model**, status, result, error, agent_session_id, context_json, timestamps |
+| `events`    | **seq** (autoinc), id, task_id, session_id, project_id, type, data_json, created_at                                        |
+| `memory`    | id, project_id, session_id?, kind (fact/decision/note/summary), content, tags, source, pinned                              |
+| `file_refs` | id, project_id, session_id, task_id, path, action (read/write/edit/create/delete/unknown)                                  |
 
 Task status is one of `queued → running → succeeded | failed | cancelled`. The
 session transcript is the ordered `events` of its tasks. Each task stores the
@@ -109,9 +109,18 @@ the prompt. Both functions are pure and covered by unit tests.
 
 ```ts
 interface AgentAdapter {
-  id: string; displayName: string;
-  capabilities: { transport: 'mock'|'cli'|'acp'; implemented; streaming; cancel;
-                  toolCalls; fileEvents; resume; models: string[] };
+  id: string;
+  displayName: string;
+  capabilities: {
+    transport: "mock" | "cli" | "acp";
+    implemented;
+    streaming;
+    cancel;
+    toolCalls;
+    fileEvents;
+    resume;
+    models: string[];
+  };
   detect(): Promise<{ available; path?; version?; reason? }>;
   run(input: AgentRunInput, signal: AbortSignal): AsyncIterable<AgentEvent>;
 }

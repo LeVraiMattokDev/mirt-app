@@ -13,70 +13,84 @@
 //     grandchild   spawn a SIGTERM-ignoring grandchild that shares stdout, print init, wait
 //     orphan       spawn a SIGTERM-ignoring grandchild that shares stdout, replay fixture, exit 0
 //     linger       replay fixture, then stay alive FAKE_CLAUDE_LINGER_MS (default 300) before exiting 0
-import { spawn } from 'node:child_process';
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { spawn } from "node:child_process";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
-if (args.includes('--version')) {
-  process.stdout.write('9.9.9 (Fake Claude)\n');
+if (args.includes("--version")) {
+  process.stdout.write("9.9.9 (Fake Claude)\n");
   process.exit(0);
 }
 
 const log = (what) => {
-  if (process.env.FAKE_CLAUDE_LOG) appendFileSync(process.env.FAKE_CLAUDE_LOG, `${what} ${process.pid} ${Date.now()}\n`);
+  if (process.env.FAKE_CLAUDE_LOG)
+    appendFileSync(process.env.FAKE_CLAUDE_LOG, `${what} ${process.pid} ${Date.now()}\n`);
 };
-log('start');
-process.on('exit', () => log('exit'));
+log("start");
+process.on("exit", () => log("exit"));
 
-let stdin = '';
-process.stdin.setEncoding('utf8');
+let stdin = "";
+process.stdin.setEncoding("utf8");
 for await (const chunk of process.stdin) stdin += chunk;
 
 if (process.env.FAKE_CLAUDE_RECORD) {
-  writeFileSync(process.env.FAKE_CLAUDE_RECORD, JSON.stringify({ args, cwd: process.cwd(), stdin, pid: process.pid }));
+  writeFileSync(
+    process.env.FAKE_CLAUDE_RECORD,
+    JSON.stringify({ args, cwd: process.cwd(), stdin, pid: process.pid }),
+  );
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
 const replay = () =>
-  process.stdout.write(readFileSync(process.env.FAKE_CLAUDE_FIXTURE ?? join(here, 'claude-stream.jsonl'), 'utf8'));
-const init = () => process.stdout.write(JSON.stringify({ type: 'system', subtype: 'init', session_id: 'fake', model: 'x' }) + '\n');
+  process.stdout.write(
+    readFileSync(process.env.FAKE_CLAUDE_FIXTURE ?? join(here, "claude-stream.jsonl"), "utf8"),
+  );
+const init = () =>
+  process.stdout.write(
+    JSON.stringify({ type: "system", subtype: "init", session_id: "fake", model: "x" }) + "\n",
+  );
 const forever = () => setInterval(() => {}, 1000);
 const spawnGrandchild = () => {
-  const gc = spawn(process.execPath, ['-e', "process.on('SIGTERM',()=>{}); setInterval(()=>{},1000)"], {
-    stdio: ['ignore', 'inherit', 'inherit'],
-  });
-  if (process.env.FAKE_CLAUDE_PIDFILE) writeFileSync(process.env.FAKE_CLAUDE_PIDFILE, String(gc.pid));
+  const gc = spawn(
+    process.execPath,
+    ["-e", "process.on('SIGTERM',()=>{}); setInterval(()=>{},1000)"],
+    {
+      stdio: ["ignore", "inherit", "inherit"],
+    },
+  );
+  if (process.env.FAKE_CLAUDE_PIDFILE)
+    writeFileSync(process.env.FAKE_CLAUDE_PIDFILE, String(gc.pid));
 };
 
-switch (process.env.FAKE_CLAUDE_MODE ?? 'replay') {
-  case 'crash':
-    process.stderr.write('fatal: simulated crash\n');
+switch (process.env.FAKE_CLAUDE_MODE ?? "replay") {
+  case "crash":
+    process.stderr.write("fatal: simulated crash\n");
     process.exit(3);
     break;
-  case 'hang':
+  case "hang":
     init();
     forever();
     break;
-  case 'ignore-term':
-    process.on('SIGTERM', () => log('sigterm-ignored'));
+  case "ignore-term":
+    process.on("SIGTERM", () => log("sigterm-ignored"));
     init();
     forever();
     break;
-  case 'grandchild':
+  case "grandchild":
     spawnGrandchild();
     init();
     forever();
     break;
-  case 'orphan':
+  case "orphan":
     spawnGrandchild();
     replay();
     process.exit(0);
     break;
-  case 'linger':
-    process.on('SIGTERM', () => {
-      log('sigterm');
+  case "linger":
+    process.on("SIGTERM", () => {
+      log("sigterm");
       process.exit(143);
     });
     replay();

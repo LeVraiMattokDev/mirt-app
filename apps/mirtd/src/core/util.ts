@@ -1,10 +1,10 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID } from "node:crypto";
 
-export type IdPrefix = 'prj' | 'ses' | 'tsk' | 'evt' | 'mem' | 'fil';
+export type IdPrefix = "prj" | "ses" | "tsk" | "evt" | "mem" | "fil";
 
 /** Prefixed, globally unique ids, e.g. `tsk_6f1c…`. The prefix makes logs and API payloads readable. */
 export function newId(prefix: IdPrefix): string {
-  return `${prefix}_${randomUUID().replaceAll('-', '')}`;
+  return `${prefix}_${randomUUID().replaceAll("-", "")}`;
 }
 
 export function nowIso(): string {
@@ -21,13 +21,13 @@ export function truncate(text: string, max: number): string {
 export class NotFoundError extends Error {
   constructor(what: string, id: string) {
     super(`${what} not found: ${id}`);
-    this.name = 'NotFoundError';
+    this.name = "NotFoundError";
   }
 }
 
 export class ConflictError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = 'ConflictError';
+    this.name = "ConflictError";
   }
 }

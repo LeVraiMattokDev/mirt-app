@@ -1,5 +1,5 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { MirtCore } from '../app.ts';
+import type { IncomingMessage, ServerResponse } from "node:http";
+import type { MirtCore } from "../app.ts";
 
 export class HttpError extends Error {
   readonly status: number;
@@ -28,7 +28,7 @@ export interface RequestContext {
 export type Handler = (ctx: RequestContext) => unknown;
 
 export interface Route {
-  method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method: "GET" | "POST" | "PATCH" | "DELETE";
   path: string;
   handler: Handler;
   /** Accept the token from `?token=` (SSE only; EventSource cannot set headers). */

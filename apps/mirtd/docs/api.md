@@ -34,15 +34,15 @@ validate requests (`src/api/schemas.ts`) and describe responses
   Timestamps are ISO-8601 UTC strings.
 - **Errors:** `{ "error": { "code": string, "message": string, "details"?: any } }`
 
-| status | code                                                                    |
-| ------ | ----------------------------------------------------------------------- |
-| 400    | `invalid_request` (zod issues in `details`, malformed percent-encoding or request target), `invalid_json`, `invalid_root_path`, `dispatch_error` (unknown or unimplemented agent) |
-| 401    | `unauthorized`                                                          |
-| 403    | `forbidden_host`, `forbidden_origin`                                    |
-| 404    | `not_found`                                                             |
-| 405    | `method_not_allowed`                                                    |
-| 409    | `conflict` (deleting a session or project with queued/running tasks)    |
-| 413/415| `payload_too_large`, `unsupported_media_type`                           |
+| status  | code                                                                                                                                                                              |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 400     | `invalid_request` (zod issues in `details`, malformed percent-encoding or request target), `invalid_json`, `invalid_root_path`, `dispatch_error` (unknown or unimplemented agent) |
+| 401     | `unauthorized`                                                                                                                                                                    |
+| 403     | `forbidden_host`, `forbidden_origin`                                                                                                                                              |
+| 404     | `not_found`                                                                                                                                                                       |
+| 405     | `method_not_allowed`                                                                                                                                                              |
+| 409     | `conflict` (deleting a session or project with queued/running tasks)                                                                                                              |
+| 413/415 | `payload_too_large`, `unsupported_media_type`                                                                                                                                     |
 
 ## Resources
 
@@ -69,36 +69,36 @@ explained in [architecture.md](./architecture.md#context-handoff).
 
 ## Endpoints
 
-| method | path | body / query | response |
-| ------ | ---- | ------------ | -------- |
-| GET | `/health` *(no auth)* | | `{ ok: true, name: "mirt", apiVersion: 1 }` |
-| GET | `/v1/openapi.json` | | OpenAPI 3.1 document |
-| GET | `/v1/agents` | | `{ agents: AgentInfo[] }` |
-| GET | `/v1/projects` | | `{ projects: Project[] }` |
-| POST | `/v1/projects` | `{ name, rootPath }` (absolute path to an existing dir) | `201 Project` |
-| GET | `/v1/projects/:projectId` | | `Project` |
-| PATCH | `/v1/projects/:projectId` | `{ name?, rootPath? }` | `Project` |
-| DELETE | `/v1/projects/:projectId` | | `204` (cascades; `409` if tasks are active) |
-| GET | `/v1/projects/:projectId/sessions` | | `{ sessions: Session[] }` |
-| POST | `/v1/projects/:projectId/sessions` | `{ title? }` | `201 Session` |
-| GET | `/v1/sessions/:sessionId` | | `Session` |
-| PATCH | `/v1/sessions/:sessionId` | `{ title }` | `Session` |
-| DELETE | `/v1/sessions/:sessionId` | | `204` (`409` if tasks are active) |
-| GET | `/v1/sessions/:sessionId/tasks` | | `{ tasks: Task[] }` (creation order) |
-| POST | `/v1/sessions/:sessionId/tasks` | `{ prompt, agentId, model? }` (`model` must not start with `-` or contain whitespace or control characters) | `202 Task` (queued, or already running) |
-| GET | `/v1/sessions/:sessionId/events` | `?after=<seq>&limit=<1..10000>` (non-negative integers; an empty value counts as absent; default limit 1000) | `EventPage` (session transcript) |
-| GET | `/v1/sessions/:sessionId/context` | `?agentId=…&model=…&prompt=…` | `{ bundle, rendered }`: preview of what the next task would receive (same limits as real runs) |
-| GET | `/v1/tasks/:taskId` | | `Task` |
-| POST | `/v1/tasks/:taskId/cancel` | | `Task` (`cancelled` once the agent has stopped) |
-| GET | `/v1/tasks/:taskId/context` | | `{ bundle, rendered }`: exactly what the agent received (`404` before start) |
-| GET | `/v1/tasks/:taskId/events` | `?after&limit` | `EventPage` |
-| GET | `/v1/projects/:projectId/memory` | `?kind=…&q=<substring>` | `{ memory: MemoryEntry[] }` (pinned first, then newest) |
-| POST | `/v1/projects/:projectId/memory` | `{ kind, content, tags?, pinned?, source?, sessionId? }` | `201 MemoryEntry` |
-| GET | `/v1/memory/:memoryId` | | `MemoryEntry` |
-| PATCH | `/v1/memory/:memoryId` | `{ kind?, content?, tags?, pinned? }` | `MemoryEntry` |
-| DELETE | `/v1/memory/:memoryId` | | `204` |
-| GET | `/v1/projects/:projectId/files` | `?sessionId=…` | `{ files: FileSummary[] }` (most recent first) |
-| GET | `/v1/events` | `?projectId&sessionId&taskId&after&token` | SSE stream (see below) |
+| method | path                               | body / query                                                                                                 | response                                                                                       |
+| ------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| GET    | `/health` _(no auth)_              |                                                                                                              | `{ ok: true, name: "mirt", apiVersion: 1 }`                                                    |
+| GET    | `/v1/openapi.json`                 |                                                                                                              | OpenAPI 3.1 document                                                                           |
+| GET    | `/v1/agents`                       |                                                                                                              | `{ agents: AgentInfo[] }`                                                                      |
+| GET    | `/v1/projects`                     |                                                                                                              | `{ projects: Project[] }`                                                                      |
+| POST   | `/v1/projects`                     | `{ name, rootPath }` (absolute path to an existing dir)                                                      | `201 Project`                                                                                  |
+| GET    | `/v1/projects/:projectId`          |                                                                                                              | `Project`                                                                                      |
+| PATCH  | `/v1/projects/:projectId`          | `{ name?, rootPath? }`                                                                                       | `Project`                                                                                      |
+| DELETE | `/v1/projects/:projectId`          |                                                                                                              | `204` (cascades; `409` if tasks are active)                                                    |
+| GET    | `/v1/projects/:projectId/sessions` |                                                                                                              | `{ sessions: Session[] }`                                                                      |
+| POST   | `/v1/projects/:projectId/sessions` | `{ title? }`                                                                                                 | `201 Session`                                                                                  |
+| GET    | `/v1/sessions/:sessionId`          |                                                                                                              | `Session`                                                                                      |
+| PATCH  | `/v1/sessions/:sessionId`          | `{ title }`                                                                                                  | `Session`                                                                                      |
+| DELETE | `/v1/sessions/:sessionId`          |                                                                                                              | `204` (`409` if tasks are active)                                                              |
+| GET    | `/v1/sessions/:sessionId/tasks`    |                                                                                                              | `{ tasks: Task[] }` (creation order)                                                           |
+| POST   | `/v1/sessions/:sessionId/tasks`    | `{ prompt, agentId, model? }` (`model` must not start with `-` or contain whitespace or control characters)  | `202 Task` (queued, or already running)                                                        |
+| GET    | `/v1/sessions/:sessionId/events`   | `?after=<seq>&limit=<1..10000>` (non-negative integers; an empty value counts as absent; default limit 1000) | `EventPage` (session transcript)                                                               |
+| GET    | `/v1/sessions/:sessionId/context`  | `?agentId=…&model=…&prompt=…`                                                                                | `{ bundle, rendered }`: preview of what the next task would receive (same limits as real runs) |
+| GET    | `/v1/tasks/:taskId`                |                                                                                                              | `Task`                                                                                         |
+| POST   | `/v1/tasks/:taskId/cancel`         |                                                                                                              | `Task` (`cancelled` once the agent has stopped)                                                |
+| GET    | `/v1/tasks/:taskId/context`        |                                                                                                              | `{ bundle, rendered }`: exactly what the agent received (`404` before start)                   |
+| GET    | `/v1/tasks/:taskId/events`         | `?after&limit`                                                                                               | `EventPage`                                                                                    |
+| GET    | `/v1/projects/:projectId/memory`   | `?kind=…&q=<substring>`                                                                                      | `{ memory: MemoryEntry[] }` (pinned first, then newest)                                        |
+| POST   | `/v1/projects/:projectId/memory`   | `{ kind, content, tags?, pinned?, source?, sessionId? }`                                                     | `201 MemoryEntry`                                                                              |
+| GET    | `/v1/memory/:memoryId`             |                                                                                                              | `MemoryEntry`                                                                                  |
+| PATCH  | `/v1/memory/:memoryId`             | `{ kind?, content?, tags?, pinned? }`                                                                        | `MemoryEntry`                                                                                  |
+| DELETE | `/v1/memory/:memoryId`             |                                                                                                              | `204`                                                                                          |
+| GET    | `/v1/projects/:projectId/files`    | `?sessionId=…`                                                                                               | `{ files: FileSummary[] }` (most recent first)                                                 |
+| GET    | `/v1/events`                       | `?projectId&sessionId&taskId&after&token`                                                                    | SSE stream (see below)                                                                         |
 
 ### Pagination
 
@@ -136,16 +136,16 @@ Event {
 
 Persisted, task-scoped types and their `data`:
 
-| type | data |
-| ---- | ---- |
-| `task.status` | `{ status, agentId, model, result, error }` |
-| `agent.status` | `{ status, detail?, agentSessionId?, model? }` (e.g. `started`) |
-| `agent.message` | `{ role: 'assistant'\|'system', text }` |
-| `agent.tool_call` | `{ callId, name, input }` |
-| `agent.tool_result` | `{ callId, output, isError }` |
+| type                | data                                                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `task.status`       | `{ status, agentId, model, result, error }`                                                                              |
+| `agent.status`      | `{ status, detail?, agentSessionId?, model? }` (e.g. `started`)                                                          |
+| `agent.message`     | `{ role: 'assistant'\|'system', text }`                                                                                  |
+| `agent.tool_call`   | `{ callId, name, input }`                                                                                                |
+| `agent.tool_result` | `{ callId, output, isError }`                                                                                            |
 | `agent.file_change` | `{ path, action }` (also written to the file index). Claude Code emits it only after the edit's `tool_result` succeeded. |
-| `agent.error` | `{ message, fatal }` (fatal errors fail the task) |
-| `agent.done` | `{ result, isError?, costUsd?, usage? }` |
+| `agent.error`       | `{ message, fatal }` (fatal errors fail the task)                                                                        |
+| `agent.done`        | `{ result, isError?, costUsd?, usage? }`                                                                                 |
 
 Live-only notifications (`seq: null`): `project.created`, `project.updated`,
 `project.deleted` (`{ project }` or `{ projectId }`), `session.created`,

@@ -1,23 +1,23 @@
-import type { ContextBundle } from '../context/bundle.ts';
-import type { FileAction } from '../core/types.ts';
+import type { ContextBundle } from "../context/bundle.ts";
+import type { FileAction } from "../core/types.ts";
 
 /** Normalized events every adapter emits, whatever the underlying agent's wire format. */
 export type AgentEvent =
-  | { type: 'message'; role: 'assistant' | 'system'; text: string }
-  | { type: 'tool_call'; callId: string; name: string; input: unknown }
-  | { type: 'tool_result'; callId: string; output: string; isError: boolean }
-  | { type: 'file_change'; path: string; action: FileAction }
+  | { type: "message"; role: "assistant" | "system"; text: string }
+  | { type: "tool_call"; callId: string; name: string; input: unknown }
+  | { type: "tool_result"; callId: string; output: string; isError: boolean }
+  | { type: "file_change"; path: string; action: FileAction }
   | {
-      type: 'status';
+      type: "status";
       status: string;
       detail?: string | undefined;
       /** The agent's own session id, if it exposes one (e.g. Claude Code `session_id`). */
       agentSessionId?: string | undefined;
       model?: string | undefined;
     }
-  | { type: 'error'; message: string; fatal: boolean }
+  | { type: "error"; message: string; fatal: boolean }
   | {
-      type: 'done';
+      type: "done";
       /** Final answer / summary text; becomes `task.result` and feeds the next context bundle. */
       result: string | null;
       isError?: boolean | undefined;
@@ -25,10 +25,10 @@ export type AgentEvent =
       usage?: Record<string, unknown> | undefined;
     };
 
-export type AgentEventType = AgentEvent['type'];
+export type AgentEventType = AgentEvent["type"];
 
 export interface AgentCapabilities {
-  transport: 'mock' | 'cli' | 'acp';
+  transport: "mock" | "cli" | "acp";
   /** False for stubs: listed so frontends can show them, but they cannot run tasks yet. */
   implemented: boolean;
   streaming: boolean;
