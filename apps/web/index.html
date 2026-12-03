@@ -12,6 +12,7 @@
     />
     <meta name="theme-color" content="#151513" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <script>
@@ -223,12 +224,12 @@
         };
 
         try {
-          // Mirrors Settings → Appearance → Texture, so Off also holds on the boot screen.
-          const texture = JSON.parse(
+          // Mirrors Settings → Appearance → Background, so Off also holds on the boot screen.
+          const backdrop = JSON.parse(
             window.localStorage.getItem("t3code:client-settings:v1") ?? "null",
-          )?.texture;
-          if (texture === "off" || texture === "subtle" || texture === "rich") {
-            document.documentElement.dataset.texture = texture;
+          )?.backdrop;
+          if (["ribbon", "aurora", "halftone", "off"].includes(backdrop)) {
+            document.documentElement.dataset.backdrop = backdrop;
           }
         } catch {}
 
@@ -443,83 +444,36 @@
         color: var(--boot-foreground);
       }
 
-      /* The halftone tile (public/textures, see Texture in docs/DESIGN.md) in the accent around the
-         mark, over a soft glow. Off and the accessibility queries remove both pseudo-elements, so
-         the tile is never requested. */
-      #boot-shell {
-        --boot-dot: var(--boot-accent, #d42418);
-        --boot-dot-alpha: 26%;
-        --boot-glow-alpha: 12%;
-      }
-
-      html.dark #boot-shell {
-        --boot-dot: var(--boot-accent, #ff5b47);
-        --boot-dot-alpha: 20%;
-        --boot-glow-alpha: 14%;
-      }
-
-      html[data-texture="rich"] #boot-shell {
-        --boot-dot-alpha: 40%;
-        --boot-glow-alpha: 18%;
-      }
-
-      html.dark[data-texture="rich"] #boot-shell {
-        --boot-dot-alpha: 32%;
-        --boot-glow-alpha: 22%;
-      }
-
-      #boot-shell::before,
-      #boot-shell::after {
+      /* A still echo of the app's ribbon backdrop (Background in docs/DESIGN.md): a red-to-orange
+         band with a magenta halo, far from the mark. Off and the accessibility queries drop it. */
+      #boot-shell::before {
         content: "";
         position: absolute;
-        inset: 0;
+        inset: -20%;
         pointer-events: none;
+        background:
+          radial-gradient(40% 18% at 78% 30%, rgb(255 120 44 / 0.22), transparent 70%),
+          radial-gradient(55% 22% at 40% 62%, rgb(212 36 24 / 0.28), transparent 70%),
+          radial-gradient(60% 40% at 20% 80%, rgb(199 28 115 / 0.18), transparent 70%);
+        transform: rotate(-14deg);
+        filter: blur(24px);
       }
 
-      #boot-shell::before {
-        background: radial-gradient(
-          closest-side,
-          color-mix(in srgb, var(--boot-dot) var(--boot-glow-alpha), transparent),
-          transparent
-        );
+      html.dark #boot-shell::before {
+        background:
+          radial-gradient(40% 18% at 78% 30%, rgb(255 120 44 / 0.3), transparent 70%),
+          radial-gradient(55% 22% at 40% 62%, rgb(212 36 24 / 0.42), transparent 70%),
+          radial-gradient(60% 40% at 20% 80%, rgb(140 20 110 / 0.3), transparent 70%);
       }
 
-      #boot-shell::after {
-        background-color: color-mix(in srgb, var(--boot-dot) var(--boot-dot-alpha), transparent);
-        -webkit-mask-image:
-          radial-gradient(circle at 50% 50%, black 0, black 90px, transparent 260px),
-          url("/textures/halftone-dots.webp");
-        mask-image:
-          radial-gradient(circle at 50% 50%, black 0, black 90px, transparent 260px),
-          url("/textures/halftone-dots.webp");
-        -webkit-mask-size:
-          100% 100%,
-          512px 512px;
-        mask-size:
-          100% 100%,
-          512px 512px;
-        -webkit-mask-position:
-          0 0,
-          50% 50%;
-        mask-position:
-          0 0,
-          50% 50%;
-        -webkit-mask-repeat: no-repeat, repeat;
-        mask-repeat: no-repeat, repeat;
-        -webkit-mask-composite: source-in;
-        mask-composite: intersect;
-      }
-
-      html[data-texture="off"] #boot-shell::before,
-      html[data-texture="off"] #boot-shell::after {
+      html[data-backdrop="off"] #boot-shell::before {
         display: none;
       }
 
       @media (prefers-reduced-transparency: reduce),
         (prefers-contrast: more),
         (forced-colors: active) {
-        #boot-shell::before,
-        #boot-shell::after {
+        #boot-shell::before {
           display: none;
         }
       }

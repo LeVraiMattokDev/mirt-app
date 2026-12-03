@@ -116,7 +116,7 @@ function CostMarks(props: { cost: ModelCost; label: string }) {
 /**
  * The inspector: a preview of the highlighted model (or the one in use when nothing is
  * highlighted), above the effort column. Text sits on the solid surface; only the band at the
- * top carries texture.
+ * top carries the ribbon gradient.
  */
 export function ModelPickerInspector(props: {
   store: ModelPickerHighlightStore;
@@ -142,7 +142,7 @@ export function ModelPickerInspector(props: {
       className="shrink-0 border-b border-border/70 max-sm:hidden"
     >
       <div className="relative isolate h-9 border-b border-border/50">
-        <div className="texture-field" aria-hidden="true" />
+        <div className="absolute inset-0 -z-10 ribbon-band" aria-hidden="true" />
         <span className="absolute -bottom-3.5 left-3 grid size-7 place-items-center rounded-md border border-border/80 bg-popover shadow-xs/5">
           <ProviderInstanceIcon
             driverKind={model.driverKind}

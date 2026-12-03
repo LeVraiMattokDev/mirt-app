@@ -8,7 +8,8 @@ import {
   type HtmlPreviewWidth,
   type EffortDisplay,
   type EnvironmentIdentificationMode,
-  type TextureLevel,
+  type Backdrop,
+  type BackdropIntensity,
   MAX_APPEARANCE_CONTRAST,
   MAX_GLASS_OPACITY,
   MAX_PANEL_ANIMATION_DURATION_MS,
@@ -41,11 +42,17 @@ import { TypographySection } from "./TypographySettings";
 import { ThreadDetailsItemsRow } from "./ThreadDetailsItemsRow";
 import { SidebarRowLayoutRow } from "./SidebarRowLayoutRow";
 
-const TEXTURE_LABELS = [
-  ["off", msg({ context: "texture level" })`Off`],
-  ["subtle", msg({ context: "texture level" })`Subtle`],
-  ["rich", msg({ context: "texture level" })`Rich`],
-] as const satisfies ReadonlyArray<readonly [TextureLevel, unknown]>;
+const BACKDROP_LABELS = [
+  ["ribbon", msg({ context: "background style" })`Ribbon`],
+  ["aurora", msg({ context: "background style" })`Aurora`],
+  ["halftone", msg({ context: "background style" })`Halftone`],
+  ["off", msg({ context: "background style" })`Off`],
+] as const satisfies ReadonlyArray<readonly [Backdrop, unknown]>;
+
+const BACKDROP_INTENSITY_LABELS = [
+  ["subtle", msg({ context: "background intensity" })`Subtle`],
+  ["rich", msg({ context: "background intensity" })`Rich`],
+] as const satisfies ReadonlyArray<readonly [BackdropIntensity, unknown]>;
 
 const ENVIRONMENT_IDENTIFICATION_LABELS: Record<EnvironmentIdentificationMode, string> = {
   artwork: msg("Artwork"),
@@ -278,34 +285,34 @@ export function AppearanceSettingsPanel() {
         />
 
         <SettingsRow
-          {...searchableSetting("texture")}
-          description={gt`Grain and halftone dots behind empty states, the sidebar and menus. Turns off with reduced transparency or more contrast.`}
+          {...searchableSetting("backdrop")}
+          description={gt`A luminous field behind the chat, strongest on a new thread. Hidden with reduced transparency or more contrast.`}
           resetAction={
-            settings.texture !== DEFAULT_UNIFIED_SETTINGS.texture ? (
+            settings.backdrop !== DEFAULT_UNIFIED_SETTINGS.backdrop ? (
               <SettingResetButton
-                ariaLabel={gt`Reset texture to default`}
-                onClick={() => updateSettings({ texture: DEFAULT_UNIFIED_SETTINGS.texture })}
+                ariaLabel={gt`Reset background to default`}
+                onClick={() => updateSettings({ backdrop: DEFAULT_UNIFIED_SETTINGS.backdrop })}
               />
             ) : null
           }
           control={
             <Select
-              value={settings.texture}
+              value={settings.backdrop}
               onValueChange={(value) => {
-                const option = TEXTURE_LABELS.find(([optionValue]) => optionValue === value);
-                if (option) updateSettings({ texture: option[0] });
+                const option = BACKDROP_LABELS.find(([optionValue]) => optionValue === value);
+                if (option) updateSettings({ backdrop: option[0] });
               }}
             >
-              <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt`Texture`}>
+              <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt`Background`}>
                 <SelectValue>
                   {m(
-                    TEXTURE_LABELS.find(([value]) => value === settings.texture)?.[1] ??
-                      TEXTURE_LABELS[1]![1],
+                    BACKDROP_LABELS.find(([value]) => value === settings.backdrop)?.[1] ??
+                      BACKDROP_LABELS[0][1],
                   )}
                 </SelectValue>
               </SelectTrigger>
               <SelectPopup align="end" alignItemWithTrigger={false}>
-                {TEXTURE_LABELS.map(([value, label]) => (
+                {BACKDROP_LABELS.map(([value, label]) => (
                   <SelectItem hideIndicator key={value} value={value}>
                     {m(label)}
                   </SelectItem>
@@ -314,6 +321,81 @@ export function AppearanceSettingsPanel() {
             </Select>
           }
         />
+
+        {settings.backdrop !== "off" ? (
+          <>
+            <SettingsRow
+              {...searchableSetting("backdrop-intensity")}
+              description={gt`How bright the background glows.`}
+              resetAction={
+                settings.backdropIntensity !== DEFAULT_UNIFIED_SETTINGS.backdropIntensity ? (
+                  <SettingResetButton
+                    ariaLabel={gt`Reset background intensity to default`}
+                    onClick={() =>
+                      updateSettings({
+                        backdropIntensity: DEFAULT_UNIFIED_SETTINGS.backdropIntensity,
+                      })
+                    }
+                  />
+                ) : null
+              }
+              control={
+                <Select
+                  value={settings.backdropIntensity}
+                  onValueChange={(value) => {
+                    const option = BACKDROP_INTENSITY_LABELS.find(
+                      ([optionValue]) => optionValue === value,
+                    );
+                    if (option) updateSettings({ backdropIntensity: option[0] });
+                  }}
+                >
+                  <SelectTrigger
+                    size="sm"
+                    className="w-full sm:w-40"
+                    aria-label={gt`Background intensity`}
+                  >
+                    <SelectValue>
+                      {m(
+                        BACKDROP_INTENSITY_LABELS.find(
+                          ([value]) => value === settings.backdropIntensity,
+                        )?.[1] ?? BACKDROP_INTENSITY_LABELS[0][1],
+                      )}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectPopup align="end" alignItemWithTrigger={false}>
+                    {BACKDROP_INTENSITY_LABELS.map(([value, label]) => (
+                      <SelectItem hideIndicator key={value} value={value}>
+                        {m(label)}
+                      </SelectItem>
+                    ))}
+                  </SelectPopup>
+                </Select>
+              }
+            />
+
+            <SettingsRow
+              {...searchableSetting("backdrop-motion")}
+              description={gt`Let the background drift slowly. Uses more power; paused in hidden windows and with reduced motion.`}
+              resetAction={
+                settings.backdropMotion !== DEFAULT_UNIFIED_SETTINGS.backdropMotion ? (
+                  <SettingResetButton
+                    ariaLabel={gt`Reset background motion to default`}
+                    onClick={() =>
+                      updateSettings({ backdropMotion: DEFAULT_UNIFIED_SETTINGS.backdropMotion })
+                    }
+                  />
+                ) : null
+              }
+              control={
+                <Switch
+                  checked={settings.backdropMotion}
+                  onCheckedChange={(checked) => updateSettings({ backdropMotion: Boolean(checked) })}
+                  aria-label={gt`Background motion`}
+                />
+              }
+            />
+          </>
+        ) : null}
 
         <SettingsRow
           {...searchableSetting("chat-width")}

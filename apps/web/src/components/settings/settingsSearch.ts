@@ -370,10 +370,22 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("transparent transparency solid menus dialogs composer")],
   },
   {
-    id: "texture",
-    title: msg("Texture"),
+    id: "backdrop",
+    title: msg("Background"),
     to: "/settings/appearance",
-    searchTerms: [msg("grain noise halftone dots background pattern decoration")],
+    searchTerms: [msg("backdrop ribbon aurora halftone gradient glow wallpaper decoration")],
+  },
+  {
+    id: "backdrop-intensity",
+    title: msg("Background intensity"),
+    to: "/settings/appearance",
+    searchTerms: [msg("backdrop brightness glow subtle rich")],
+  },
+  {
+    id: "backdrop-motion",
+    title: msg("Background motion"),
+    to: "/settings/appearance",
+    searchTerms: [msg("backdrop animation animate drift moving")],
   },
   {
     id: "diff-color-scheme",
