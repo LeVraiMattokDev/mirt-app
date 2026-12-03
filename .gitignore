@@ -51,3 +51,11 @@ node_modules/
 .pnpm-store/
 
 /packages/ssh/.ssh-launcher-test-*/
+
+# mirtd: coverage and any local data directory or SQLite file it is pointed at.
+apps/mirtd/coverage/
+apps/mirtd/.mirt/
+apps/mirtd/**/*.db
+apps/mirtd/**/*.db-*
+apps/mirtd/**/*.sqlite
+apps/mirtd/**/*.sqlite3

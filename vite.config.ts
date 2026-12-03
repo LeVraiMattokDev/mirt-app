@@ -18,6 +18,7 @@ const TEST_EXCLUDE = [
 // owns the kde-snap-shot tests through its `include`.
 const TEST_CONFIG_PACKAGES = [
   "apps/desktop",
+  "apps/mirtd",
   "apps/mobile",
   "apps/server",
   "apps/web",
@@ -203,6 +204,7 @@ export default defineConfig({
       "**/routeTree.gen.ts",
       "**/*.graphql.ts",
       "packages/source-control-github/schema/**",
+      "apps/mirtd/docs/openapi.json",
       "apps/server/schema/**",
       "apps/mobile/android/**",
       "apps/mobile/ios/**",
@@ -401,6 +403,17 @@ export default defineConfig({
       {
         files: ["packages/shared/src/HostProcess.ts"],
         rules: { "t3code/no-global-process-runtime": "off" },
+      },
+      {
+        // mirtd is a plain Node daemon with no Effect runtime; these rules assume Effect services.
+        files: ["apps/mirtd/**"],
+        rules: {
+          "t3code/namespace-node-imports": "off",
+          "t3code/no-global-process-runtime": "off",
+          "t3code/no-low-value-comments": "off",
+          "t3code/no-real-time-wait-in-tests": "off",
+          "t3code/no-wall-clock-in-tests": "off",
+        },
       },
       {
         // The `t3` npm launcher is published as plain, dependency-free Node.

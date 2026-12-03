@@ -61,6 +61,9 @@ Where conflicts show up:
   launcher and the service launcher use the new name. Release archive stems stay `t3-<version>-<platform>` on
   purpose (the release scripts and installers agree on them). The Mirt backend's binary is `mirtd`, so `mirt` stays
   the app's CLI; the backend keeps `~/.mirt` and the app uses `~/.mirt-app`.
+- **Backend (`apps/mirtd`).** Imported from the former `LeVraiMattokDev/mirt` repository with its history
+  rewritten under `apps/mirtd/` (`git log -- apps/mirtd`), so commit ids differ from that repository. It is
+  Mirt-only code: an upstream merge never touches it, and `scripts/rebrand.ts` skips it.
 - **Identities.** Desktop app id `app.mirt.desktop`, mobile `app.mirt.mobile` (`.dev` and `.preview` variants), URL
   schemes `mirt`, `mirt-dev`, `mirt-preview`, `mirt-thread`. Linux metainfo is
   `apps/desktop/resources/linux/app.mirt.desktop.metainfo.xml`. The default data directory is `~/.mirt-app` (it does not migrate or read `~/.t3`; copy a database in with
@@ -99,8 +102,10 @@ Where conflicts show up:
 
 Nothing below was done, because each needs an account, a decision or a tool that was not available here.
 
-- **CI.** `.github/workflows/` was removed (the token used for the import has no `workflow` scope). Add a minimal CI
-  (typecheck, lint, test, build) for this fork.
+- **CI.** `.github/workflows/` was removed (the token used for the import has no `workflow` scope). A ready-to-copy
+  workflow (format, lint, typecheck, test, plus mirtd's typecheck, build and tests) is in
+  [operations/ci-workflow.yml](./operations/ci-workflow.yml); copy it to `.github/workflows/ci.yml` with a token
+  that has that scope.
 - **Releases and updates.** There are no signed desktop or mobile builds, no update feed, no install script host, no
   store listings and no Homebrew/winget/AUR packages. The npm package name `mirt` was unclaimed when this was written
   (`npm view mirt` returned 404): decide on a scope or name before publishing anything, to avoid a dependency-confusion

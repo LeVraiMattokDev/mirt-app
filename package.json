@@ -1,7 +1,7 @@
 {
   "name": "@t3tools/monorepo",
-  "description": "One workspace for all your AI coding agents. Switch between any model or agent without losing memory, files or context.",
   "private": true,
+  "description": "One workspace for all your AI coding agents. Switch between any model or agent without losing memory, files or context.",
   "type": "module",
   "scripts": {
     "prepare": "vp config --no-agent",
@@ -12,9 +12,11 @@
     "dev:web": "node scripts/dev-runner.ts dev:web",
     "dev:marketing": "vp run --filter @t3tools/marketing dev",
     "dev:desktop": "node scripts/dev-runner.ts dev:desktop",
+    "dev:mirtd": "vp run --filter mirtd dev",
     "migrate-dev-db": "node apps/server/scripts/migrate-dev-db.ts",
     "start": "vp run --filter mirt start",
     "start:desktop": "vp run --filter @t3tools/desktop start",
+    "start:mirtd": "vp run --filter mirtd start",
     "start:marketing": "vp run --filter @t3tools/marketing preview",
     "start:mock-update-server": "node scripts/mock-update-server.ts",
     "screenshots:mobile": "node scripts/mobile-showcase.ts",
@@ -24,6 +26,7 @@
     "licenses:sync": "node scripts/sync-third-party-license-notices.ts",
     "build": "vp run --filter './apps/*' build",
     "build:marketing": "vp run --filter @t3tools/marketing build",
+    "build:mirtd": "vp run --filter mirtd build",
     "build:desktop": "vp run --filter @t3tools/desktop --filter mirt build",
     "build:desktop:bundle": "vp run --filter @t3tools/desktop build:bundle",
     "build:resource-monitor": "cargo build --locked --release --manifest-path native/resource-monitor/Cargo.toml",

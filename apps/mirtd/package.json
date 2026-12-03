@@ -1,0 +1,35 @@
+{
+  "name": "mirtd",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One workspace for all your AI coding agents. Switch between any model or agent without losing memory, files or context.",
+  "license": "UNLICENSED",
+  "bin": {
+    "mirtd": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "dev": "node --watch src/cli.ts serve",
+    "start": "node dist/cli.js serve",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vp test run",
+    "schema": "node scripts/generate-schema.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "~6.0.3",
+    "vite-plus": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

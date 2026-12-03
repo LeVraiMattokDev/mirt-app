@@ -4,7 +4,7 @@ Run tasks through the Mirt backend, the `mirtd` daemon on the server machine. Mi
 
 ## Set up Mirt
 
-1. Install the Mirt backend on the same machine as the server and start it with `mirtd serve`. The first start writes an API token to `~/.mirt/token`.
+1. Start the Mirt backend on the same machine as the server: `mirtd serve` if it is installed, or `vp run start:mirtd` (after `vp run build:mirtd`) from a checkout of this repository, where it lives in `apps/mirtd`. The first start writes an API token to `~/.mirt/token`.
 2. Open **Settings → Providers** and refresh **Mirt**. It turns ready once mirtd answers and reports at least one available agent (`mirtd agents` lists them).
 3. If mirtd listens elsewhere or keeps its token in another file, set **Server URL** and **Token file**.
 

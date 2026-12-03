@@ -74,7 +74,8 @@ used under the MIT License. It is **not** affiliated with, endorsed by, or maint
 
 ## Architecture: Backend integration
 
-The Mirt backend is a separate repository and process, the `mirtd` daemon. The
+The Mirt backend is the `mirtd` daemon in [`apps/mirtd`](./apps/mirtd): part of this workspace, but a
+separate process. Start it with `vp run dev:mirtd` (or `vp run build:mirtd && vp run start:mirtd`). The
 [`provider-mirt`](./packages/provider-mirt) package implements the server's `ProviderAdapterV2` on top of mirtd's
 local REST API (default `http://127.0.0.1:4317`), so web, desktop, mobile, remote access and auth keep working
 unchanged: clients only ever talk to this server, and only this server reads the mirtd token (`~/.mirt/token`).
