@@ -172,7 +172,8 @@ function getIconOption(
 }
 
 function getInitialWindowBackgroundColor(shouldUseDarkColors: boolean): string {
-  return shouldUseDarkColors ? "#000000" : "#ffffff";
+  // Matches the web boot palette (Mirt paper and carbon), so no flash before first paint.
+  return shouldUseDarkColors ? "#151513" : "#f2eee6";
 }
 
 type DisplayBounds = Pick<Electron.Rectangle, "x" | "y" | "width" | "height">;
