@@ -72,43 +72,27 @@ used under the MIT License. It is **not** affiliated with, endorsed by, or maint
 - [TRADEMARK.md](./TRADEMARK.md) is the upstream trademark policy. The T3 names, wordmarks, logos and icons belong to T3 Tools Inc. and are not used by Mirt.
 - [docs/FORK.md](./docs/FORK.md) lists what was rebranded, what was left on purpose, and how to merge upstream changes.
 
-## Architecture: Backend integration (not wired yet)
+## Architecture: Backend integration
 
-The Mirt backend is a separate repository and process. Its integration plan is described in
-`docs/frontend-integration-t3-fork.md` on the `feature/backend-core` branch of `LeVraiMattokDev/mirt`.
-In short, **Option A**: add one `provider-mirt` package that implements the server's `ProviderAdapterV2` on top of
-Mirt's local REST API (default `127.0.0.1:4317`), so web, desktop, mobile, remote access and auth keep working
-unchanged because clients only ever talk to this server.
+The Mirt backend is a separate repository and process, the `mirtd` daemon. The
+[`provider-mirt`](./packages/provider-mirt) package implements the server's `ProviderAdapterV2` on top of mirtd's
+local REST API (default `http://127.0.0.1:4317`), so web, desktop, mobile, remote access and auth keep working
+unchanged: clients only ever talk to this server, and only this server reads the mirtd token (`~/.mirt/token`).
 
-Mirt API used by the driver:
+| Purpose                                    | Endpoint                                  |
+| ------------------------------------------ | ----------------------------------------- |
+| Agent and model catalog                    | `GET /v1/agents`                          |
+| Find or create the project for a workspace | `GET /v1/projects`, `POST /v1/projects`   |
+| Create a session (one per thread)          | `POST /v1/projects/:id/sessions`          |
+| Start a turn (a Mirt task)                 | `POST /v1/sessions/:id/tasks`             |
+| Interrupt a turn                           | `POST /v1/tasks/:id/cancel`               |
+| Event stream (SSE, resumed with `after`)   | `GET /v1/events?sessionId=...&taskId=...` |
 
-| Purpose | Endpoint |
-| ------- | -------- |
-| Agent and model catalog | `GET /v1/agents` |
-| Create a session in a project | `POST /v1/projects/:id/sessions` |
-| Start a turn (a Mirt task) | `POST /v1/sessions/:id/tasks` |
-| Interrupt a turn | `POST /v1/tasks/:id/cancel` |
-| Event stream (SSE, resumable with `Last-Event-ID`) | `GET /v1/events?sessionId=...` |
-
-Mapping: a thread is a Mirt session, a run is a Mirt task, and the SSE events are translated into the adapter's
-`turn_item.updated` / `message.updated` / `turn.terminal` events. Capabilities Mirt lacks today (steering, rollback,
-native fork, approvals, plan mode, subagents) are declared off so the UI degrades cleanly.
-
-Where it would plug in, using the existing Pi driver as the template ([docs/internals/03_providers.md](./docs/internals/03_providers.md)):
-
-| Step | File or directory |
-| ---- | ----------------- |
-| New package `@t3tools/provider-mirt` with `client.ts`, `settings.ts`, `server.ts` and `server/{driver,adapter,status}.ts`, modelled on | [packages/provider-pi](./packages/provider-pi) (`src/client.ts`, `src/settings.ts`, `src/server/driver.ts`, `src/server/adapter.ts`) |
-| Adapter contract to implement (`ProviderAdapterV2`: `openSession`, `ensureThread`, `startTurn`, `interruptTurn`, events, capabilities) | [packages/provider-core/src/server/ProviderAdapter.ts](./packages/provider-core/src/server/ProviderAdapter.ts) |
-| Driver and instance contract (`ProviderDriver`, `ProviderInstance`) and managed-provider status helpers | [packages/provider-core/src/server/driver.ts](./packages/provider-core/src/server/driver.ts), [adapterDriver.ts](./packages/provider-core/src/server/adapterDriver.ts), [managedProvider.ts](./packages/provider-core/src/server/managedProvider.ts) |
-| Register the driver in the server | [apps/server/src/provider/builtInDrivers.ts](./apps/server/src/provider/builtInDrivers.ts) (`BUILT_IN_DRIVERS`, `BuiltInDriversEnv`) and `apps/server/package.json` dependencies |
-| Policy and secret hooks that enumerate provider clients | [apps/server/src/policy/managedProviders.ts](./apps/server/src/policy/managedProviders.ts), [apps/server/src/settingsSecrets.ts](./apps/server/src/settingsSecrets.ts) |
-| Register the client definition (label, icon, settings schema) for web and mobile | [packages/client-runtime/src/providerClients.ts](./packages/client-runtime/src/providerClients.ts) |
-| Driver kind, display name and default-disabled list in the wire contracts | [packages/contracts/src/model.ts](./packages/contracts/src/model.ts) (driver kind constants and labels), [packages/contracts/src/settings.ts](./packages/contracts/src/settings.ts) (`DEFAULT_DISABLED_PROVIDER_DRIVERS`) |
-| Settings UI (the add-instance dialog and settings form are generated from the settings schema) | [apps/web/src/components/settings/](./apps/web/src/components/settings) (`ProviderSettingsForm.tsx`, `AddProviderInstanceDialog.tsx`, `providerDriverMeta.ts`), plus labels in [apps/web/src/providerModels.ts](./apps/web/src/providerModels.ts) and [apps/mobile/src/lib/modelOptions.ts](./apps/mobile/src/lib/modelOptions.ts) |
-| Replay fixtures for tests | [apps/server/src/orchestration-v2/Adapters/](./apps/server/src/orchestration-v2/Adapters) (testkits) and [packages/provider-testing](./packages/provider-testing) |
-
-This is a plan only. No code for it exists in this repository, and nothing in the app makes network calls to Mirt.
+A thread is a Mirt session, a run is a Mirt task, and the SSE events become `turn_item.updated`,
+`message.updated` and `turn.terminal` events (a failed `task.status` is a failed turn). Capabilities mirtd lacks
+(steering, rollback, native fork, approvals, plan mode, subagents, streaming deltas) are declared off so the UI
+degrades cleanly. Mirt is listed first, so new threads default to it when mirtd is running. Setup is in
+[docs/user/providers-mirt.md](./docs/user/providers-mirt.md).
 
 ## Documentation
 

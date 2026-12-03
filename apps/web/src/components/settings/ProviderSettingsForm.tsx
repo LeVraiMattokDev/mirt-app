@@ -210,6 +210,15 @@ const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
     msg("Path to the Muse Code binary on this environment. Sign in with muse login on that host."),
   ],
   ["Path to the OpenCode binary.", msg("Path to the OpenCode binary.")],
+  ["Token file", msg("Token file")],
+  [
+    "Loopback address of the mirtd daemon on this host.",
+    msg("Loopback address of the mirtd daemon on this host."),
+  ],
+  [
+    "File holding the mirtd API token. Print it with mirtd token.",
+    msg("File holding the mirtd API token. Print it with mirtd token."),
+  ],
   [
     "Leave blank to let Mirt spawn the server when needed.",
     msg("Leave blank to let Mirt spawn the server when needed."),

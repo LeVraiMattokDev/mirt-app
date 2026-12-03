@@ -27,7 +27,9 @@ const mergeProviderModels = (
   ];
 };
 
+// Mirt leads: new threads default to the first ready provider in this order.
 const BUILT_IN_DRIVER_ORDER: ReadonlyArray<string> = [
+  "mirt",
   "codex",
   "claudeAgent",
   "cursor",
