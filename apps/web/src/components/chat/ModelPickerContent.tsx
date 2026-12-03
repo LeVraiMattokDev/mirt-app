@@ -27,10 +27,27 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { ChevronRightIcon, SearchXIcon, StarIcon } from "lucide-react";
+import { ChevronRightIcon, HistoryIcon, SearchXIcon, StarIcon, XIcon } from "lucide-react";
 import { ModelListRow } from "./ModelListRow";
+import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { ModelPickerSidebar } from "./ModelPickerSidebar";
-import { createModelPickerHighlightStore, ModelPickerDetail } from "./ModelPickerDetail";
+import {
+  createModelPickerHighlightStore,
+  ModelPickerHintAnnouncer,
+  ModelPickerKeyboardFooter,
+  type ModelPickerHighlightStore,
+  type ModelPickerInspectorModel,
+} from "./ModelPickerDetail";
+import {
+  groupByFirstAppearance,
+  modelPickerMatchRanges,
+  splitByMatchRanges,
+} from "./modelPickerMatch";
+import {
+  pushModelPickerRecent,
+  readModelPickerRecents,
+  writeModelPickerRecents,
+} from "./modelPickerRecents";
 import { useProviderWorkspaceSnapshotRefresh } from "./useProviderWorkspaceSnapshotRefresh";
 import { getProviderStatusMessage, hasProviderSetup } from "./ProviderStatusBanner";
 import {
@@ -175,11 +192,11 @@ function adjacentModelPickerProvider(input: {
 
 const EMPTY_MODEL_JUMP_LABELS = new Map<string, string>();
 const MODEL_LIST_ESTIMATED_ITEM_SIZE = 32;
-// Rendered heights in `--spacing` units. Chrome is the search box, list padding and detail strip,
-// plus a 1px border.
+// Rendered heights in `--spacing` units. Chrome is the search box, list padding and keyboard
+// footer, plus a 1px border.
 const ROW_UNITS = 8;
 const ROW_SEPARATOR_UNITS = 0.5;
-const LIST_CHROME_UNITS = 24.5;
+const LIST_CHROME_UNITS = 22.5;
 
 function ModelListSeparator() {
   return <div className="h-0.5" />;
@@ -207,12 +224,77 @@ function modelJumpLabelsByKey(
 
 function ModelPickerEmptyState(props: { icon: ReactNode; title: string; hint: string }) {
   return (
-    <div className="flex flex-col items-center gap-1 px-4 py-6">
-      <span className="mb-1 text-muted-foreground/70 [&_svg]:size-4" aria-hidden="true">
-        {props.icon}
+    <div className="flex flex-col items-center gap-1 px-4 py-5">
+      {/* The texture stays inside the disc, so the text below sits on the plain surface. */}
+      <span
+        className="relative isolate mb-1 grid size-16 place-items-center rounded-full text-muted-foreground [&_svg]:size-4"
+        aria-hidden="true"
+      >
+        <span className="texture-field rounded-full" data-origin="center" />
+        <span className="grid size-8 place-items-center rounded-md border border-border/80 bg-popover">
+          {props.icon}
+        </span>
       </span>
       <p className="text-sm text-foreground">{props.title}</p>
       <p className="max-w-60 text-xs leading-snug">{props.hint}</p>
+    </div>
+  );
+}
+
+type ModelPickerGroup = {
+  kind: "recent" | "provider";
+  model: ModelPickerItem;
+  count: number;
+  first: boolean;
+};
+
+/** A hairline header over each provider (or Recent) in grouped lists. Rows name their provider
+ *  for screen readers, so the header is decorative. */
+function ModelPickerGroupHeader(props: { group: ModelPickerGroup; query: string }) {
+  const gt = useGT();
+  const { group } = props;
+  const label =
+    group.kind === "recent"
+      ? gt({ context: "heading for recently picked models" })`Recent`
+      : group.model.instanceDisplayName;
+  const ranges = group.kind === "provider" ? modelPickerMatchRanges(label, props.query) : [];
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        "flex h-6 items-center gap-1.5 pr-2 pl-2 text-3xs font-medium tracking-wide text-muted-foreground uppercase",
+        !group.first && "mt-1.5",
+      )}
+    >
+      {group.kind === "recent" ? (
+        <HistoryIcon className="size-3" />
+      ) : (
+        <ProviderInstanceIcon
+          driverKind={group.model.driverKind}
+          displayName={group.model.instanceDisplayName}
+          accentColor={group.model.instanceAccentColor}
+          acpRegistryAgentId={group.model.acpRegistryAgentId}
+          acpRegistryIconUrl={group.model.acpRegistryIconUrl}
+          className="size-3"
+          iconClassName="size-3"
+        />
+      )}
+      <span className="truncate">
+        {ranges.length === 0
+          ? label
+          : splitByMatchRanges(label, ranges).map((segment, index) =>
+              segment.match ? (
+                // oxlint-disable-next-line react/no-array-index-key -- segments have no identity
+                <mark key={index} className="bg-transparent text-foreground">
+                  {segment.text}
+                </mark>
+              ) : (
+                segment.text
+              ),
+            )}
+      </span>
+      <span className="tabular-nums text-muted-foreground/70">{group.count}</span>
+      <span className="h-px min-w-4 flex-1 bg-border/70" />
     </div>
   );
 }
@@ -384,6 +466,8 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   onFocusEffort?: () => void;
   /** Closes the list column, inside the popup's fixed height. */
   listFooter?: ReactNode;
+  /** Shared with a docked inspector, which previews the highlighted model. */
+  highlightStore?: ModelPickerHighlightStore;
 }) {
   const gt = useGT();
   const messages = useMessages();
@@ -405,7 +489,11 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes this picker's mount to global keydown handlers
   useLayoutEffect(() => registerModelPickerContent(), []);
   const highlightedModelKeyRef = useRef<string | null>(null);
-  const [highlightStore] = useState(createModelPickerHighlightStore);
+  const [ownHighlightStore] = useState(createModelPickerHighlightStore);
+  const highlightStore = props.highlightStore ?? ownHighlightStore;
+  const [recents, setRecents] = useState(() =>
+    props.environmentId ? readModelPickerRecents(props.environmentId) : [],
+  );
   const { favorites } = useEnvironmentModelPreferences(props.environmentId);
   const activeEntry = props.instanceEntries.find(
     (entry) => entry.instanceId === props.activeInstanceId,
@@ -563,6 +651,11 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     } else {
       onInstanceModelChange(instanceId, resolvedModel);
     }
+    if (props.environmentId) {
+      const nextRecents = pushModelPickerRecent(recents, { instanceId, slug: resolvedModel });
+      setRecents(nextRecents);
+      writeModelPickerRecents(props.environmentId, nextRecents);
+    }
     return resolvedModel;
   };
 
@@ -647,6 +740,21 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     return out;
   })();
 
+  // Recently picked models that are not favorites, so Favorites lists each model once.
+  const recentModels = recents.flatMap((recent) => {
+    const model = flatModels.find(
+      (candidate) => candidate.instanceId === recent.instanceId && candidate.slug === recent.slug,
+    );
+    return model &&
+      matchesLockedProvider(model) &&
+      !favoritesSet.has(providerModelKey(model.instanceId, model.slug))
+      ? [model]
+      : [];
+  });
+  const recentModelKeys = new Set(
+    recentModels.map((model) => modelPickerModelKey(model.instanceId, model.slug)),
+  );
+
   const subProvidersByInstance = new Map(
     instanceEntries.flatMap((entry) =>
       entry.snapshot.subProviders?.length
@@ -678,6 +786,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
       }
     }
     for (const instanceId of tabsWithLegacyRow) addRow(instanceId);
+    for (const _recent of recentModels) addRow("favorites");
     for (const [instanceId, subProviders] of subProvidersByInstance) {
       for (const _subProvider of subProviders) addRow(instanceId);
     }
@@ -720,15 +829,19 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     if (searchQuery.trim()) {
       const candidates =
         lockedProvider !== null ? result.filter((m) => matchesLockedProvider(m)) : result;
-      return rankModelPickerSearch(candidates, searchQuery, (model) => ({
-        name: model.name,
-        slug: model.slug,
-        ...(model.shortName ? { shortName: model.shortName } : {}),
-        ...(model.subProvider ? { subProvider: model.subProvider } : {}),
-        driverKind: model.driverKind,
-        providerDisplayName: model.instanceDisplayName,
-        isFavorite: favoritesSet.has(providerModelKey(model.instanceId, model.slug)),
-      }));
+      // Ranked, then grouped by provider: the best match's provider leads.
+      return groupByFirstAppearance(
+        rankModelPickerSearch(candidates, searchQuery, (model) => ({
+          name: model.name,
+          slug: model.slug,
+          ...(model.shortName ? { shortName: model.shortName } : {}),
+          ...(model.subProvider ? { subProvider: model.subProvider } : {}),
+          driverKind: model.driverKind,
+          providerDisplayName: model.instanceDisplayName,
+          isFavorite: favoritesSet.has(providerModelKey(model.instanceId, model.slug)),
+        })),
+        (model) => model.instanceId,
+      );
     }
 
     if (lockedProvider !== null) {
@@ -744,11 +857,12 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
       result = result.filter((m) => m.instanceId === selectedInstanceId);
     }
 
-    return sortProviderModelItems(result, {
+    const sorted = sortProviderModelItems(result, {
       favoriteModelKeys: favoritesSet,
       groupFavorites: selectedInstanceId !== "favorites",
       instanceOrder: selectedInstanceId === "favorites" ? instanceOrder : [],
     });
+    return selectedInstanceId === "favorites" ? [...recentModels, ...sorted] : sorted;
   })();
 
   const legacySection = (() => {
@@ -896,6 +1010,52 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
       ),
     ))();
 
+  // Search and Favorites mix providers, so they list under a header per provider (Recent first).
+  const groupHeaderByKey = (() => {
+    const headers = new Map<string, ModelPickerGroup>();
+    if (!isSearching && selectedInstanceId !== "favorites") return headers;
+    const counts = new Map<string, number>();
+    const groupOf = (model: ModelPickerItem) =>
+      recentModelKeys.has(modelPickerModelKey(model.instanceId, model.slug)) && !isSearching
+        ? "recent"
+        : model.instanceId;
+    for (const model of visibleModels) {
+      counts.set(groupOf(model), (counts.get(groupOf(model)) ?? 0) + 1);
+    }
+    let previous: string | null = null;
+    for (const model of visibleModels) {
+      const group = groupOf(model);
+      if (group === previous) continue;
+      headers.set(modelPickerModelKey(model.instanceId, model.slug), {
+        kind: group === "recent" ? "recent" : "provider",
+        model,
+        count: counts.get(group) ?? 0,
+        first: previous === null,
+      });
+      previous = group;
+    }
+    return headers;
+  })();
+  const scopeModelCount = flatModels.filter((model) => matchesLockedProvider(model)).length;
+  const resultModelCount = visibleModels.length;
+  const toInspectorModel = (modelKey: string): ModelPickerInspectorModel | null => {
+    const model = filteredModelByKey.get(modelKey);
+    if (!model) return null;
+    return {
+      key: modelKey,
+      slug: model.slug,
+      name: model.name,
+      subProvider: model.subProvider,
+      instanceDisplayName: model.instanceDisplayName,
+      driverKind: model.driverKind,
+      instanceAccentColor: model.instanceAccentColor,
+      acpRegistryAgentId: model.acpRegistryAgentId,
+      acpRegistryIconUrl: model.acpRegistryIconUrl,
+      isFavorite: favoritesSet.has(providerModelKey(model.instanceId, model.slug)),
+      isUnavailable: model.isUnavailable,
+    };
+  };
+
   const modelJumpLabelByKey = modelJumpLabelsByKey(
     modelJumpModelKeys,
     keybindings,
@@ -913,6 +1073,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     activeModelKey,
     selectedModelKeySet,
     searchQuery,
+    groupHeaderByKey,
   };
 
   const onWindowKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -1023,7 +1184,11 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
           value={onToggleModel ? [...selectedModelKeySet] : activeModelKey}
           onItemHighlighted={(modelKey, eventDetails) => {
             highlightedModelKeyRef.current = typeof modelKey === "string" ? modelKey : null;
-            highlightStore.set(highlightedModelKeyRef.current);
+            highlightStore.set(
+              highlightedModelKeyRef.current
+                ? toInspectorModel(highlightedModelKeyRef.current)
+                : null,
+            );
             if (eventDetails.reason === "keyboard" && eventDetails.index >= 0) {
               void modelListRef.current?.scrollIndexIntoView?.({
                 index: eventDetails.index,
@@ -1060,7 +1225,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
         >
           <div
             className={cn(
-              "flex min-h-0 flex-1 flex-col overflow-hidden bg-muted/40",
+              "flex min-h-0 flex-1 flex-col overflow-hidden bg-muted/40 surface-grain",
               showSidebar && "border-l border-border/70",
             )}
           >
@@ -1068,6 +1233,30 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
               ref={searchInputRef}
               placeholder={gt`Search models...`}
               value={searchQuery}
+              trailing={
+                isSearching ? (
+                  <>
+                    <span
+                      className="rounded-xs bg-muted px-1.5 py-px text-2xs tabular-nums text-muted-foreground"
+                      aria-hidden="true"
+                    >
+                      {resultModelCount} / {scopeModelCount}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={gt`Clear search`}
+                      className="grid size-5 cursor-pointer place-items-center rounded-xs text-muted-foreground outline-none transition-colors duration-(--motion-instant) ease-(--motion-ease) hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => {
+                        setSearchQuery("");
+                        focusSearchInput();
+                      }}
+                    >
+                      <XIcon className="size-3" aria-hidden="true" />
+                    </button>
+                  </>
+                ) : null
+              }
               onChange={(e) => {
                 if (!isSearching) setSearchHeight(pickerContentRef.current?.offsetHeight ?? 0);
                 setSearchQuery(e.target.value);
@@ -1104,10 +1293,12 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                   e.preventDefault();
                   e.stopPropagation();
                   // Like a launcher: the first Escape clears the search, the next one closes.
-                  if (searchQuery.length > 0) {
+                  if (isSearching) {
                     setSearchQuery("");
                     return;
                   }
+                  // Holding Escape clears the search and must not then close the picker.
+                  if (e.repeat) return;
                   onRequestClose?.();
                   return;
                 }
@@ -1234,7 +1425,8 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                 }
                 const disabledReason =
                   getModelDisabledReason?.(model.instanceId, model.slug) ?? null;
-                return (
+                const groupHeader = groupHeaderByKey.get(modelKey);
+                const row = (
                   <ModelListRow
                     key={modelKey}
                     index={index}
@@ -1263,6 +1455,17 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                     onToggleFavorite={toggleFavorite}
                   />
                 );
+                return groupHeader ? (
+                  <>
+                    <ModelPickerGroupHeader
+                      group={groupHeader}
+                      query={isSearching ? searchQuery : ""}
+                    />
+                    {row}
+                  </>
+                ) : (
+                  row
+                );
               }}
             />
             <ModelPickerProviderNotices
@@ -1281,7 +1484,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                   <ModelPickerEmptyState
                     icon={<SearchXIcon />}
                     title={gt`No models match “${{ query: searchQuery.trim() }}”`}
-                    hint={gt`Try a provider or a version, like “opus” or “5.5”. Esc clears the search.`}
+                    hint={gt`Try a provider name or part of a model name. Esc clears the search.`}
                   />
                 ) : (
                   gt`No models found`
@@ -1290,13 +1493,21 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
               onRequestClose={onRequestClose}
               onOpenProviderSetup={onOpenProviderSetup}
             />
-            <ModelPickerDetail
-              store={highlightStore}
-              resolve={(modelKey) => filteredModelByKey.get(modelKey)}
-              multiple={onToggleModel !== undefined}
-              searching={isSearching}
-            />
             {props.listFooter}
+            <ModelPickerKeyboardFooter
+              hasResults={filteredItemKeys.length > 0}
+              searching={isSearching}
+              multiple={onToggleModel !== undefined}
+              docked={props.onFocusEffort !== undefined}
+            />
+            <ModelPickerHintAnnouncer store={highlightStore} />
+            <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+              {isSearching
+                ? resultModelCount > 0
+                  ? gt`${{ count: resultModelCount }} of ${{ total: scopeModelCount }} models`
+                  : gt`No models match`
+                : ""}
+            </div>
           </div>
         </Combobox>
       </div>

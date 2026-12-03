@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { modelPickerMatchRanges, splitByMatchRanges } from "./modelPickerMatch";
+import {
+  groupByFirstAppearance,
+  modelPickerFieldMatch,
+  modelPickerMatchRanges,
+  splitByMatchRanges,
+} from "./modelPickerMatch";
 
 describe("modelPickerMatchRanges", () => {
   it("prefers a match at the start of a word", () => {
@@ -46,5 +51,45 @@ describe("splitByMatchRanges", () => {
       { text: "ex", match: false },
     ]);
     expect(splitByMatchRanges("Haiku", [])).toEqual([{ text: "Haiku", match: false }]);
+  });
+});
+
+describe("modelPickerFieldMatch", () => {
+  const model = { name: "Todo list", subProvider: "Bedrock", slug: "todo-list" };
+
+  it("prefers the name", () => {
+    expect(modelPickerFieldMatch(model, "todo")).toEqual({
+      field: "name",
+      text: "Todo list",
+      ranges: [[0, 4]],
+    });
+  });
+
+  it("falls back to the backend, then the slug", () => {
+    expect(modelPickerFieldMatch(model, "bedr")?.field).toBe("subProvider");
+    expect(modelPickerFieldMatch({ name: "Showcase", slug: "dev-showcase" }, "dev")).toEqual({
+      field: "slug",
+      text: "dev-showcase",
+      ranges: [[0, 3]],
+    });
+  });
+
+  it("returns null without a query or a match", () => {
+    expect(modelPickerFieldMatch(model, " ")).toBeNull();
+    expect(modelPickerFieldMatch(model, "claude")).toBeNull();
+  });
+});
+
+describe("groupByFirstAppearance", () => {
+  it("keeps the best-ranked group first and the order inside groups", () => {
+    const ranked = ["a1", "b1", "a2", "c1", "b2"];
+    expect(groupByFirstAppearance(ranked, (item) => item[0]!)).toEqual([
+      "a1",
+      "a2",
+      "b1",
+      "b2",
+      "c1",
+    ]);
+    expect(groupByFirstAppearance([], (item: string) => item)).toEqual([]);
   });
 });

@@ -56,3 +56,45 @@ export function splitByMatchRanges(
   if (cursor < text.length) segments.push({ text: text.slice(cursor), match: false });
   return segments;
 }
+
+export type ModelPickerFieldMatch = {
+  readonly field: "name" | "subProvider" | "slug";
+  readonly text: string;
+  readonly ranges: MatchRange[];
+};
+
+/**
+ * The first field, in display order, that the query marks. Search also ranks on the provider and
+ * slug, so a row whose name shows no match can still say why it is listed.
+ */
+export function modelPickerFieldMatch(
+  fields: { name: string; subProvider?: string | undefined; slug: string },
+  query: string,
+): ModelPickerFieldMatch | null {
+  if (!query.trim()) return null;
+  for (const field of ["name", "subProvider", "slug"] as const) {
+    const text = fields[field];
+    if (!text) continue;
+    const ranges = modelPickerMatchRanges(text, query);
+    if (ranges.length > 0) return { field, text, ranges };
+  }
+  return null;
+}
+
+/**
+ * Groups items by key in the order each group first appears, keeping the order inside a group,
+ * so the best-ranked result's group leads.
+ */
+export function groupByFirstAppearance<T>(
+  items: ReadonlyArray<T>,
+  groupOf: (item: T) => string,
+): T[] {
+  const groups = new Map<string, T[]>();
+  for (const item of items) {
+    const key = groupOf(item);
+    const group = groups.get(key);
+    if (group) group.push(item);
+    else groups.set(key, [item]);
+  }
+  return [...groups.values()].flat();
+}
