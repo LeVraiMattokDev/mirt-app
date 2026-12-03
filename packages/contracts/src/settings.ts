@@ -220,7 +220,7 @@ export const DEFAULT_ENVIRONMENT_IDENTIFICATION_MODE: EnvironmentIdentificationM
 /** Grain and halftone texture behind decorative surfaces; `off` draws none. */
 export const TextureLevel = Schema.Literals(["off", "subtle", "rich"]);
 export type TextureLevel = typeof TextureLevel.Type;
-export const DEFAULT_TEXTURE_LEVEL: TextureLevel = "subtle";
+const DEFAULT_TEXTURE_LEVEL: TextureLevel = "subtle";
 
 export const SnapShotKeyChord = KeybindingShortcut.check(
   Schema.makeFilter(
