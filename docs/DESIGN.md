@@ -203,54 +203,72 @@ About 140 KB in all, fetched once and cached. They are root-relative (`/textures
 Vite dev server, the server's static handler and the desktop protocol all serve from the web build's root.
 
 **Tinting.** The halftone and dust tiles carry only alpha, so they are used as `mask-image` over a flat
-`background-color`: the color is the ink. A radial gradient listed first in the same mask (`mask-composite:
-intersect`) fades the dots out, and `.texture-field` masks the whole field again so nothing reaches its edge. The grain
-tile is mid-grey and drawn with `background-blend-mode: overlay`, which shades any surface without tinting it. A
-background layer has no opacity, so its strength comes from a veil: a gradient of the surface's own color at
-`--grain-veil` laid back over the grain.
+`background-color`: the color is the ink. `.texture-field` masks the whole field with an ellipse sized to its far
+sides, so every fade ends before the opposite edges. The grain tile is mid-grey and blended with `mix-blend-mode:
+overlay`, which shades any surface without tinting it; `opacity` sets its strength.
 
-| Token                  | Role                                                                                    |
-| ---------------------- | --------------------------------------------------------------------------------------- |
-| `--surface-grain`      | The grain tile (`none` when texture is off)                                             |
-| `--surface-grain-size` | 256 px, so the 512 px tile maps 1:1 to device pixels on 2× displays                     |
-| `--grain-veil`         | Share of the surface color over the grain: 60% Subtle; 45% (paper) or 40% (carbon) Rich |
-| `--texture-ink`        | Fine screen and dust: carbon ink on paper, `#FF5B47` at low alpha on carbon             |
-| `--texture-spot`       | The coarser corner screen: `#D42418` on paper, `#FF5B47` on carbon                      |
-| `--texture-glow`       | The radial glow under the dots                                                          |
+The grain is not part of a surface's `background`. A background layer has no opacity, and a translucent surface (the
+picker list's muted wash) gives a background blend almost nothing to blend with, which shows the raw grey tile. Instead
+the `surface-grain` utility draws the tile in an `::after` at `z-index: -1` inside an isolated element. That puts the
+grain behind the content but over the element's own opaque background, which is what it blends with. The element
+must be positioned and opaque. The picker list sits its muted wash on a `bg-popover` base for this reason.
 
-Surfaces use `surface-grain-<color>` next to their background, naming the same color so the veil matches:
-`bg-sidebar surface-grain-sidebar`, `bg-background surface-grain-background`. `body` does the same with the app
-chrome color. `.texture-field` is a decorative layer: an absolutely placed element inside a `relative isolate` parent,
-with `data-origin` (`top-left`, `bottom-right`, `center`; top-right by default) choosing the corner. Its `::before`
-is the fine ink screen plus dust (512 px tile), its `::after` the coarser red screen (768 px) that fades sooner.
+| Token                  | Role                                                                    |
+| ---------------------- | ----------------------------------------------------------------------- |
+| `--surface-grain`      | The grain tile (`none` when texture is off)                             |
+| `--surface-grain-size` | 256 px, so the 512 px tile maps 1:1 to device pixels on 2× displays     |
+| `--grain-opacity`      | Grain strength: 0.4 Subtle; 0.55 (paper) or 0.6 (carbon) Rich; 0 Off    |
+| `--texture-ink`        | Fine screen and dust: carbon ink on paper, `#FF5B47` on carbon          |
+| `--texture-spot`       | The coarse corner screen: `#D42418` on paper, `#FF5B47` on carbon       |
+| `--texture-glow`       | The radial glow under the dots                                          |
 
-Where it appears: the boot screen (red screen and glow around the mark), the new-thread empty state (top-right quarter
-of the canvas), the picker (grain on the list, the inspector band, the disc behind the empty-state icons), and grain
-on the body, sidebar and main canvas. Everything is static and `contain: strict`; nothing animates and nothing uses
-`backdrop-filter`. Grain stays baked into each surface's own background rather than a full-screen overlay, which would
-make the compositor re-blend every animated frame.
+| Strength (alpha) | Ink, paper | Spot, paper | Ink, carbon | Spot, carbon | Glow, paper / carbon |
+| ---------------- | ---------- | ----------- | ----------- | ------------ | -------------------- |
+| Subtle           | 12%        | 34%         | 12%         | 18%          | 10% / 12%            |
+| Rich             | 20%        | 55%         | 20%         | 32%          | 18% / 22%            |
 
-**Contrast.** Text never sits on a field (the hero field stays in the corner, the inspector band holds only solid
-pills, the empty-state disc holds only the icon tile). Surface grain does sit under text. Measured on the tile's
-darkest and lightest pixels (L 76 and 177 of 255) through the overlay blend and the veil, the worst muted-text
-contrast is:
+`.texture-field` is an absolutely placed element inside a `relative isolate` parent, with `data-origin` (`top-left`,
+`bottom-left`, `bottom-right`, `center`; top-right by default) choosing the corner. Its `::before` is the fine screen
+plus dust (512 px tile) across the field; its `::after` is the coarse red screen (768 px), which fades out by 60% of
+the field. `data-tone="faint"` is for fields behind chrome that carries text. On paper it uses dots lighter than the
+surface, because any ink dot there would pull muted text under 4.5:1 (a 4% ink dot already gives 4.19:1 on the
+sidebar). On carbon it uses red at 10%.
 
-| Surface       | Subtle | Rich | Off  |
-| ------------- | ------ | ---- | ---- |
-| Paper         | 5.12   | 5.07 | 5.25 |
-| Paper sunk    | 4.60   | 4.53 | 4.78 |
-| Paper raised  | 5.72   | 5.70 | 5.77 |
-| Carbon        | 6.55   | 6.44 | 6.75 |
-| Carbon sunk   | 6.96   | 6.90 | 7.08 |
-| Carbon raised | 6.01   | 5.85 | 6.31 |
+Where it appears:
 
-Paper sunk (the sidebar) sets the floor: a veil below about 40% there drops muted text under 4.5:1, so keep Rich at
-or above 45% on paper.
+- the boot screen: a red screen and glow around the mark;
+- the new-thread empty state: a top-right field over 55% × 60% of the canvas, and a smaller bottom-left field under
+  the composer, both faded out before the headline;
+- the picker: grain on the list, the inspector band, and the disc behind the empty-state icons;
+- the sidebar foot (faint);
+- grain on the body, sidebar and main canvas.
+
+Everything is static and `contain: strict`; nothing animates and nothing uses `backdrop-filter`. The grain sits behind
+each surface's content rather than in a full-screen overlay, which would make the compositor re-blend every animated
+frame.
+
+**Contrast.** Text never sits on a hero, inspector or empty-state field. Surface grain and the faint sidebar field do
+sit under text. Measured on the tile's darkest and lightest pixels (L 76 and 177 of 255) through the overlay blend at
+the opacities above, the worst muted-text contrast is:
+
+| Surface                                   | Subtle | Rich | Off  |
+| ----------------------------------------- | ------ | ---- | ---- |
+| Paper                                     | 5.12   | 5.07 | 5.25 |
+| Paper sunk (sidebar)                      | 4.60   | 4.53 | 4.78 |
+| Paper raised                              | 5.72   | 5.70 | 5.77 |
+| Picker list on paper (raised + 40% sunk)  | 5.25   | 5.21 | 5.36 |
+| Carbon                                    | 6.55   | 6.44 | 6.75 |
+| Carbon sunk (sidebar)                     | 6.96   | 6.90 | 7.08 |
+| Carbon raised                             | 6.01   | 5.85 | 6.31 |
+| Picker list on carbon (raised + 1.6% chalk) | 5.74 | 5.56 | 6.08 |
+
+The search placeholder uses muted-foreground, so the picker rows cover it. Paper sunk sets the floor: a grain
+opacity above about 0.6 there drops muted text under 4.5:1, so keep Rich at or below 0.55 on paper.
 
 **Switching it.** Settings → Appearance → **Texture** (Off, Subtle by default, Rich), stored with the other client
 appearance settings and applied as `html[data-texture]`; the boot script reads the same value before the first paint.
-Off, reduced transparency, more contrast and forced colors set `--surface-grain` to `none` and hide every field and
-the boot screen's pseudo-elements, so no tile is requested. Themes share the same grain; the fields keep Mirt's red.
+Off, reduced transparency, more contrast and forced colors set `--surface-grain` to `none` at opacity 0 and hide every
+field and the boot screen's pseudo-elements, so no tile is requested. Themes share the same grain; the fields keep Mirt's red.
 
 ## Seeing each surface
 
