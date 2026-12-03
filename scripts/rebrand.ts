@@ -135,7 +135,18 @@ const RULES: ReadonlyArray<Rule> = [
     replacement: "LeVraiMattokDev/mirt-app",
     except: KEEP_UPSTREAM_REFERENCES_AND_TESTS,
   },
-  // Test fixtures name upstream repositories on purpose; the few tests that mirror a real constant are updated by hand.
+  // Test fixtures name upstream repositories on purpose. These two tests mirror text the rules above
+  // reword in the code they test (the installer's repository, a load warning), so they follow it.
+  {
+    pattern: /\bpingdotgg\/t3code\b/g,
+    replacement: "LeVraiMattokDev/mirt-app",
+    only: /^scripts\/install\.test\.ts$/,
+  },
+  {
+    pattern: /\bnode\/T3\/agent\b/g,
+    replacement: "node/Mirt/agent",
+    only: /^scripts\/metrics\/server\/server-metrics\.test\.ts$/,
+  },
   { pattern: /\bsnap-shot@t3\.codes\b/g, replacement: "snap-shot@mirt.invalid" },
   {
     pattern: /\b([A-Za-z0-9._-]+)@t3\.codes\b/g,
