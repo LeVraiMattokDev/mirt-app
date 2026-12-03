@@ -443,33 +443,83 @@
         color: var(--boot-foreground);
       }
 
-      /* A halftone ramp and a soft accent glow around the mark; see Texture in docs/DESIGN.md. */
-      #boot-shell::before {
+      /* The halftone tile (public/textures, see Texture in docs/DESIGN.md) in the accent around the
+         mark, over a soft glow. Off and the accessibility queries remove both pseudo-elements, so
+         the tile is never requested. */
+      #boot-shell {
+        --boot-dot: var(--boot-accent, #d42418);
+        --boot-dot-alpha: 26%;
+        --boot-glow-alpha: 12%;
+      }
+
+      html.dark #boot-shell {
+        --boot-dot: var(--boot-accent, #ff5b47);
+        --boot-dot-alpha: 20%;
+        --boot-glow-alpha: 14%;
+      }
+
+      html[data-texture="rich"] #boot-shell {
+        --boot-dot-alpha: 40%;
+        --boot-glow-alpha: 18%;
+      }
+
+      html.dark[data-texture="rich"] #boot-shell {
+        --boot-dot-alpha: 32%;
+        --boot-glow-alpha: 22%;
+      }
+
+      #boot-shell::before,
+      #boot-shell::after {
         content: "";
         position: absolute;
         inset: 0;
         pointer-events: none;
-        background:
-          radial-gradient(circle, color-mix(in srgb, currentColor 16%, transparent) 1.1px, transparent 1.6px)
-            0 0 / 6px 6px,
-          radial-gradient(
-            closest-side,
-            color-mix(in srgb, var(--boot-accent, #d42418) 14%, transparent),
-            transparent
-          );
-        mask-image: radial-gradient(circle at 50% 50%, black 0, black 90px, transparent 260px);
       }
 
-      html.dark #boot-shell::before {
-        opacity: 0.7;
+      #boot-shell::before {
+        background: radial-gradient(
+          closest-side,
+          color-mix(in srgb, var(--boot-dot) var(--boot-glow-alpha), transparent),
+          transparent
+        );
       }
 
-      html[data-texture="off"] #boot-shell::before {
+      #boot-shell::after {
+        background-color: color-mix(in srgb, var(--boot-dot) var(--boot-dot-alpha), transparent);
+        -webkit-mask-image:
+          radial-gradient(circle at 50% 50%, black 0, black 90px, transparent 260px),
+          url("/textures/halftone-dots.webp");
+        mask-image:
+          radial-gradient(circle at 50% 50%, black 0, black 90px, transparent 260px),
+          url("/textures/halftone-dots.webp");
+        -webkit-mask-size:
+          100% 100%,
+          512px 512px;
+        mask-size:
+          100% 100%,
+          512px 512px;
+        -webkit-mask-position:
+          0 0,
+          50% 50%;
+        mask-position:
+          0 0,
+          50% 50%;
+        -webkit-mask-repeat: no-repeat, repeat;
+        mask-repeat: no-repeat, repeat;
+        -webkit-mask-composite: source-in;
+        mask-composite: intersect;
+      }
+
+      html[data-texture="off"] #boot-shell::before,
+      html[data-texture="off"] #boot-shell::after {
         display: none;
       }
 
-      @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-        #boot-shell::before {
+      @media (prefers-reduced-transparency: reduce),
+        (prefers-contrast: more),
+        (forced-colors: active) {
+        #boot-shell::before,
+        #boot-shell::after {
           display: none;
         }
       }
