@@ -115,6 +115,42 @@ const RULES: ReadonlyArray<Rule> = [
     replacement: '"mirt/',
     only: /^apps\/server\/src\/.*\.test\.ts$/,
   },
+  // The release archive and pinned runtimes ship the executable as `mirt`; the SSH launcher and its fixtures must agree.
+  {
+    pattern: /(\$T3_RUNTIME_DIR|\$T3_STAGING)\/t3"/g,
+    replacement: '$1/mirt"',
+    only: /^packages\/ssh\/src\/tunnel\.ts$/,
+  },
+  {
+    pattern: /command -v t3 2>\/dev\/null/g,
+    replacement: "command -v mirt 2>/dev/null",
+    only: /^packages\/ssh\/src\/tunnel\.ts$/,
+  },
+  {
+    pattern: /"\$T3_SYSTEM_VERSION" = "t3 v/g,
+    replacement: '"$T3_SYSTEM_VERSION" = "mirt v',
+    only: /^packages\/ssh\/src\/tunnel\.ts$/,
+  },
+  {
+    pattern: /The t3 %s executable/g,
+    replacement: "The mirt %s executable",
+    only: /^packages\/ssh\/src\/tunnel\.ts$/,
+  },
+  {
+    pattern: /NodePath\.join\(version, "t3"\)/g,
+    replacement: 'NodePath.join(version, "mirt")',
+    only: /^packages\/ssh\/src\/launcherTestHarness\.ts$/,
+  },
+  {
+    pattern: /\$\{runtimeDir\}\/t3\b/g,
+    replacement: "${runtimeDir}/mirt",
+    only: /^packages\/ssh\/src\/tunnel\.test\.ts$/,
+  },
+  {
+    pattern: /NodePath\.join\(release, "t3", "t3"\)/g,
+    replacement: 'NodePath.join(release, "t3", "mirt")',
+    only: /^packages\/ssh\/src\/tunnel\.test\.ts$/,
+  },
   // "Mirt Connect" is two characters longer than "T3 Connect", which pushes this row past the 200-character limit.
   {
     pattern: new RegExp(SHORTENED_MESSAGE_SEARCH, "g"),
