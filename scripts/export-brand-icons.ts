@@ -36,16 +36,16 @@ const VARIANTS: ReadonlyArray<Variant> = [
   {
     name: "production",
     background: MIRT_COLORS.cream,
-    palette: { letter: MIRT_COLORS.ink, square: MIRT_COLORS.vermilion },
+    palette: { letter: MIRT_COLORS.ink, square: MIRT_COLORS.red },
   },
   {
     name: "nightly",
     background: MIRT_COLORS.ink,
-    palette: { letter: MIRT_COLORS.cream, square: MIRT_COLORS.vermilion },
+    palette: { letter: MIRT_COLORS.cream, square: MIRT_COLORS.red },
   },
   {
     name: "development",
-    background: MIRT_COLORS.vermilion,
+    background: MIRT_COLORS.red,
     palette: { letter: MIRT_COLORS.cream, square: MIRT_COLORS.ink },
   },
 ];
@@ -65,7 +65,9 @@ async function favicon(variant: Variant, size: number) {
 }
 
 async function icoFrom(sizes: ReadonlyArray<number>, render: (size: number) => Promise<Buffer>) {
-  const images = await Promise.all(sizes.map(async (size) => ({ size, contents: await render(size) })));
+  const images = await Promise.all(
+    sizes.map(async (size) => ({ size, contents: await render(size) })),
+  );
   return encodePngIco(images);
 }
 
@@ -128,7 +130,9 @@ async function renderVariant(variant: Variant, outputs: Outputs) {
   outputs.set(paths.ios, await png(tile(variant, 1024, 0.6)));
   outputs.set(
     paths.mac,
-    await png(macTileSvg({ background: variant.background, palette: variant.palette, widthFraction: 0.6 })),
+    await png(
+      macTileSvg({ background: variant.background, palette: variant.palette, widthFraction: 0.6 }),
+    ),
   );
   outputs.set(paths.linux, await png(tile(variant, 1024, 0.6, 0.225)));
   outputs.set(paths.favicon16, await favicon(variant, 16));
@@ -161,14 +165,20 @@ async function renderAndroid(outputs: Outputs) {
     `${ANDROID_DIRECTORY}/android-icon-mark.png`,
     await png(silhouetteSvg(ADAPTIVE_CANVAS, 0.48)),
   );
-  outputs.set(`${ANDROID_DIRECTORY}/android-notification-icon.png`, await png(silhouetteSvg(96, 0.8)));
+  outputs.set(
+    `${ANDROID_DIRECTORY}/android-notification-icon.png`,
+    await png(silhouetteSvg(96, 0.8)),
+  );
   for (const name of ["dev", "nightly"] as const) {
-    outputs.set(`${ANDROID_DIRECTORY}/android-icon-background-${name}.png`, await solid(ADAPTIVE_CANVAS));
+    outputs.set(
+      `${ANDROID_DIRECTORY}/android-icon-background-${name}.png`,
+      await solid(ADAPTIVE_CANVAS),
+    );
   }
   const splash = await png(
     tileSvg(SPLASH_CANVAS, {
       background: MIRT_COLORS.cream,
-      palette: { letter: MIRT_COLORS.ink, square: MIRT_COLORS.vermilion },
+      palette: { letter: MIRT_COLORS.ink, square: MIRT_COLORS.red },
       widthFraction: 0.34,
     }),
   );
@@ -232,7 +242,10 @@ function icoFrames(contents: Buffer) {
 }
 
 async function pixels(contents: Buffer) {
-  const { data, info } = await sharp(contents).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(contents)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
   return { data, width: info.width, height: info.height };
 }
 
@@ -245,7 +258,8 @@ async function matchesTracked(relativePath: string, expected: Buffer) {
   const absolutePath = NodePath.join(repoRoot, relativePath);
   if (!NodeFS.existsSync(absolutePath)) return false;
   const actual = NodeFS.readFileSync(absolutePath);
-  if (relativePath.endsWith(".svg") || relativePath.endsWith(".xml")) return actual.equals(expected);
+  if (relativePath.endsWith(".svg") || relativePath.endsWith(".xml"))
+    return actual.equals(expected);
   if (relativePath.endsWith(".ico")) {
     const left = icoFrames(actual);
     const right = icoFrames(expected);
@@ -265,7 +279,9 @@ if (check) {
     if (!(await matchesTracked(relativePath, contents))) stale.push(relativePath);
   }
   if (stale.length > 0) {
-    console.error(`Brand icons are out of date. Run \`vp run icons:export\`.\n${stale.map((p) => `  ${p}`).join("\n")}`);
+    console.error(
+      `Brand icons are out of date. Run \`vp run icons:export\`.\n${stale.map((p) => `  ${p}`).join("\n")}`,
+    );
     process.exit(1);
   }
   console.log(`Checked ${outputs.size} brand icon files.`);

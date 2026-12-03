@@ -44,18 +44,18 @@ const STANDARD_THEME_PREVIEW_COLORS: Record<
     canvas: "#f2eee6",
     surface: "#fbf9f4",
     accentSurface: "#e4ded1",
-    accent: "#d2401c",
+    accent: "#d42418",
     messageSurface: "#e4ded1",
-    messageAction: "#d2401c",
+    messageAction: "#d42418",
   },
   dark: {
     sidebar: "#0f0f0d",
     canvas: "#151513",
     surface: "#1c1c19",
     accentSurface: "#262622",
-    accent: "#d2401c",
+    accent: "#d42418",
     messageSurface: "#262622",
-    messageAction: "#d2401c",
+    messageAction: "#d42418",
   },
 };
 

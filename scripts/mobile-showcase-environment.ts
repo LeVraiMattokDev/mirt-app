@@ -87,7 +87,7 @@ export function RemoteHandoffCard(props: { machine: string; latencyMs: number })
 const PROJECT_FAVICONS = {
   t3code: tileSvg(128, {
     background: MIRT_COLORS.ink,
-    palette: { letter: MIRT_COLORS.cream, square: MIRT_COLORS.vermilion },
+    palette: { letter: MIRT_COLORS.cream, square: MIRT_COLORS.red },
     widthFraction: 0.6,
     radiusFraction: 10 / 128,
   }),

@@ -8,7 +8,7 @@ const LETTER_PATH =
 
 /**
  * The Mirt mark: an M locked onto a square. `signal` paints the square in the
- * brand vermilion over the letter; the default is a single-color glyph.
+ * brand red over the letter; the default is a single-color glyph.
  */
 export function MirtMark({
   tone = "mono",
@@ -30,7 +30,7 @@ export function MirtWordmark({
   tone = "signal",
 }: {
   readonly className?: string;
-  /** mono over artwork, where the vermilion square would lose contrast. */
+  /** mono over artwork, where the red square would lose contrast. */
   readonly tone?: "mono" | "signal";
 }) {
   return (

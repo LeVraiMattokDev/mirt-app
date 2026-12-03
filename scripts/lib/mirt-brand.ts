@@ -1,10 +1,10 @@
-// Vector rebuild of brand/mirt-logo-source.png: black "M" with a vermilion square, on cream.
+// Vector rebuild of brand/mirt-logo-source.png: black "M" with a red square, on cream.
 // Coordinates are in the 1024px space of the source image.
 
 export const MIRT_COLORS = {
   cream: "#F2EEE6",
   ink: "#171813",
-  vermilion: "#D2401C",
+  red: "#D42418",
 } as const;
 
 const MARK_BOUNDS = { x: 205, y: 255, width: 614, height: 513 } as const;
@@ -67,7 +67,7 @@ export function silhouetteSvg(size: number, widthFraction: number, color = "#FFF
 /** Transparent-background mark for adaptive icon foregrounds. */
 export function transparentMarkSvg(size: number, widthFraction: number) {
   const group = markGroup(
-    { letter: MIRT_COLORS.ink, square: MIRT_COLORS.vermilion },
+    { letter: MIRT_COLORS.ink, square: MIRT_COLORS.red },
     widthFraction,
     "mirt-foreground-clip",
   );
@@ -78,7 +78,7 @@ export function transparentMarkSvg(size: number, widthFraction: number) {
 export function logoSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Mirt">
 <rect width="1024" height="1024" fill="${MIRT_COLORS.cream}"/>
-${markGroup({ letter: MIRT_COLORS.ink, square: MIRT_COLORS.vermilion }, 0.6)}
+${markGroup({ letter: MIRT_COLORS.ink, square: MIRT_COLORS.red }, 0.6)}
 </svg>
 `;
 }
