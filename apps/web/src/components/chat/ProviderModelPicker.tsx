@@ -22,6 +22,10 @@ import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { cn } from "~/lib/utils";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { ModelPickerContent, resolveModelPickerSelectedModel } from "./ModelPickerContent";
+import { createModelPickerHighlightStore, ModelPickerInspector } from "./ModelPickerDetail";
+import { modelPickerModelKey } from "./modelPickerKeys";
+import { useEnvironmentModelPreferences } from "../../hooks/useSettings";
+import { providerModelKey } from "../../modelOrdering";
 import { retainedModelWhileProviderLocked } from "./ProviderModelPicker.logic";
 import { ChatGptSharingControl } from "./ChatGptSharingControl";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
@@ -156,6 +160,12 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
   const isCoarsePointer = useMediaQuery({ pointer: "coarse" });
   const size = props.size ?? "sm";
   const docked = props.effortColumn !== undefined;
+  const [highlightStore] = useState(createModelPickerHighlightStore);
+  const { favorites } = useEnvironmentModelPreferences(props.environmentId);
+  const favoriteKeys = new Set(
+    favorites.map((favorite) => providerModelKey(favorite.provider, favorite.model)),
+  );
+  const [footerSlot, setFooterSlot] = useState<HTMLDivElement | null>(null);
 
   const activeEntry =
     props.instanceEntries.find((entry) => entry.instanceId === props.activeInstanceId) ?? null;
@@ -184,6 +194,22 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
     : triggerTitle;
   const showInstanceBadge =
     activeEntry !== null && shouldShowInstanceBadge(activeEntry, props.instanceEntries);
+  const inspectorFallback =
+    activeEntry && selectedModel
+      ? {
+          key: modelPickerModelKey(activeInstanceId, selectedModel.slug),
+          slug: selectedModel.slug,
+          name: selectedModel.name,
+          subProvider: selectedModel.subProvider,
+          instanceDisplayName: activeEntry.displayName,
+          driverKind: activeEntry.driverKind,
+          instanceAccentColor: activeEntry.accentColor,
+          acpRegistryAgentId: activeEntry.acpRegistryAgentId,
+          acpRegistryIconUrl: activeEntry.acpRegistryIconUrl,
+          instanceId: activeInstanceId,
+          isUnavailable: selectedModel.isUnavailable,
+        }
+      : null;
 
   const setIsMenuOpen = (open: boolean) => {
     props.onOpenChange?.(open);
@@ -332,6 +358,8 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
       {...(docked
         ? {
             docked,
+            highlightStore,
+            footerSlot,
             onFocusEffort: () => void focusEffort("any"),
             // Inside the fixed height, so switching to or from a ChatGPT plan never resizes it.
             ...(props.selectedModels === undefined
@@ -486,11 +514,11 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
             <div className="flex max-h-(--available-height) flex-col">
               {/* One fixed height, so a model with more options never resizes the popup. Short
                   windows shrink it and keep the footer. */}
-              <div className="flex h-86.5 min-h-0 max-sm:h-auto max-sm:flex-col">
+              <div className="flex h-85 min-h-0 max-sm:h-auto max-sm:flex-col">
                 {picker}
                 <div
                   data-model-picker-effort
-                  className="flex min-h-0 w-48 flex-col sm:shrink-0 border-l border-border/70 bg-muted/40 max-sm:h-64 max-sm:w-full max-sm:border-t max-sm:border-l-0"
+                  className="flex min-h-0 w-64 flex-col sm:shrink-0 border-l border-border/70 bg-muted/40 max-sm:h-64 max-sm:w-full max-sm:border-t max-sm:border-l-0"
                   onKeyDown={(event) => {
                     if (event.key !== "ArrowLeft" || event.altKey || event.ctrlKey || event.metaKey)
                       return;
@@ -499,9 +527,16 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
                     searchInputRef.current?.focus();
                   }}
                 >
+                  <ModelPickerInspector
+                    store={highlightStore}
+                    fallback={inspectorFallback}
+                    favoriteKeys={favoriteKeys}
+                  />
                   {props.effortColumn}
                 </div>
               </div>
+              {/* The picker's keyboard footer renders here, across both columns. */}
+              <div ref={setFooterSlot} />
               {props.footer}
             </div>
           </DockedPickerContext>

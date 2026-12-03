@@ -108,23 +108,37 @@ function ComboboxInput({
   );
 }
 
-function ComboboxSearchInput(props: React.ComponentProps<typeof ComboboxInput>) {
+function ComboboxSearchInput({
+  trailing,
+  ...props
+}: React.ComponentProps<typeof ComboboxInput> & {
+  /** Sits at the end of the field, outside its label, such as a result count or a clear button. */
+  trailing?: React.ReactNode;
+}) {
   return (
-    <label className="block min-w-0 shrink-0 cursor-text px-3 pt-2.5">
+    <div className="min-w-0 shrink-0 px-3 pt-2.5">
       <div className="relative -translate-y-px border-b border-border/70 pb-1.5 transition-colors focus-within:border-ring">
-        <SearchIcon
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1.5 left-0 size-4 shrink-0 text-muted-foreground/55"
-        />
-        <ComboboxInput
-          {...props}
-          className="flex w-full [&_input]:h-6.5 [&_input]:ps-5 [&_input]:font-sans [&_input]:leading-6.5"
-          showTrigger={false}
-          size="sm"
-          unstyled
-        />
+        <label className="block cursor-text">
+          <SearchIcon
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1.5 left-0 size-4 shrink-0 text-muted-foreground/55"
+          />
+          <ComboboxInput
+            {...props}
+            className={cn(
+              "flex w-full [&_input]:h-6.5 [&_input]:ps-5 [&_input]:font-sans [&_input]:leading-6.5",
+              trailing != null && "[&_input]:pe-20",
+            )}
+            showTrigger={false}
+            size="sm"
+            unstyled
+          />
+        </label>
+        {trailing != null ? (
+          <div className="absolute top-0 right-0 flex h-6.5 items-center gap-1">{trailing}</div>
+        ) : null}
       </div>
-    </label>
+    </div>
   );
 }
 
@@ -195,17 +209,22 @@ function ComboboxItem({
   children,
   hideIndicator: _hideIndicator = false,
   selectedFill = true,
+  highlightEdge = false,
   ...props
 }: ComboboxPrimitive.Item.Props & {
   hideIndicator?: boolean;
   /** Off for rows that mark selection themselves, so a fill only means hover or highlight. */
   selectedFill?: boolean;
+  /** The sidebar's active-row marker: an accent edge that grows in on the highlighted row. */
+  highlightEdge?: boolean;
 }) {
   return (
     <ComboboxPrimitive.Item
       className={cn(
         "flex min-h-8 in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)] cursor-pointer items-center rounded-sm px-2 py-1 text-base outline-none not-data-disabled:hover:bg-foreground/[0.09] data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-selected:text-foreground data-highlighted:bg-foreground/[0.09] data-highlighted:text-accent-foreground [&[data-highlighted][data-selected]]:bg-foreground/[0.09] [&[data-highlighted][data-selected]]:text-accent-foreground data-disabled:opacity-64 sm:min-h-7 sm:text-sm [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         selectedFill && "data-selected:bg-foreground/[0.06]",
+        highlightEdge &&
+          "relative before:pointer-events-none before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:scale-y-50 before:rounded-full before:bg-primary before:opacity-0 before:transition before:duration-(--motion-quick) before:ease-(--motion-ease) data-highlighted:before:scale-y-100 data-highlighted:before:opacity-100",
         className,
       )}
       data-slot="combobox-item"

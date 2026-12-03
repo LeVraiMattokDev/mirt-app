@@ -48,7 +48,7 @@ const DEVELOPMENT_ASSETS = {
   androidSplashIcon: "./assets/android-splash-icon-dev.png",
   androidMonochromeIcon: "./assets/android-icon-mark.png",
   androidNotificationIcon: "./assets/android-notification-icon.png",
-  androidNotificationColor: "#D2401C",
+  androidNotificationColor: "#D42418",
 } as const;
 
 const PREVIEW_ASSETS = {
@@ -61,7 +61,7 @@ const PREVIEW_ASSETS = {
   androidSplashIcon: "./assets/android-splash-icon-nightly.png",
   androidMonochromeIcon: "./assets/android-icon-mark.png",
   androidNotificationIcon: "./assets/android-notification-icon.png",
-  androidNotificationColor: "#D2401C",
+  androidNotificationColor: "#D42418",
 } as const;
 
 const RELEASE_ASSETS = {
@@ -74,7 +74,7 @@ const RELEASE_ASSETS = {
   androidSplashIcon: "./assets/android-splash-icon-prod.png",
   androidMonochromeIcon: "./assets/android-icon-mark.png",
   androidNotificationIcon: "./assets/android-notification-icon.png",
-  androidNotificationColor: "#D2401C",
+  androidNotificationColor: "#D42418",
 } as const;
 
 const VARIANT_CONFIG = {

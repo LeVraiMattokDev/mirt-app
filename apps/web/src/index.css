@@ -733,35 +733,35 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   :root {
     /* Stage artwork (dev and nightly builds) is drawn in the Signal and
        Carbon pigments. Built-in themes override these in the components layer. */
-    --stage-art-top: oklch(0.7 0.15 40);
-    --stage-art-mid: oklch(0.585 0.19 35);
-    --stage-art-bottom: oklch(0.38 0.12 32);
+    --stage-art-top: oklch(0.7 0.12 28);
+    --stage-art-mid: oklch(0.585 0.15 23);
+    --stage-art-bottom: oklch(0.38 0.12 20);
     --stage-art-highlight: oklch(0.965 0.025 75);
     --stage-art-secondary: oklch(0.78 0.12 55);
-    --stage-art-tertiary: oklch(0.62 0.17 28);
+    --stage-art-tertiary: oklch(0.62 0.17 16);
     --stage-art-line: oklch(0.97 0.02 75);
     --stage-art-celeste-highlight: oklch(0.96 0.03 80);
     --stage-art-celeste-secondary: oklch(0.8 0.11 70);
     --stage-art-violet-highlight: oklch(0.92 0.04 50);
     --stage-art-grid-line: oklch(0.96 0.02 70);
-    --stage-night-base-top: oklch(0.3 0.04 45);
+    --stage-night-base-top: oklch(0.3 0.04 33);
     --stage-night-base-mid: oklch(0.23 0.025 50);
     --stage-night-base-bottom: oklch(0.18 0.012 70);
     --stage-night-top: var(--stage-night-base-top);
     --stage-night-mid: var(--stage-night-base-mid);
     --stage-night-bottom: var(--stage-night-base-bottom);
-    --stage-night-highlight: oklch(0.72 0.16 40);
-    --stage-night-secondary: oklch(0.6 0.15 35);
+    --stage-night-highlight: oklch(0.72 0.16 28);
+    --stage-night-secondary: oklch(0.6 0.15 23);
     --stage-night-tertiary: oklch(0.68 0.12 70);
     --stage-night-line: oklch(0.93 0.03 70);
-    --stage-night-glow-highlight: oklch(0.56 0.17 35);
-    --stage-night-glow-secondary: oklch(0.33 0.07 40);
+    --stage-night-glow-highlight: oklch(0.56 0.17 23);
+    --stage-night-glow-secondary: oklch(0.33 0.07 28);
     --stage-night-sparkle: oklch(0.9 0.05 70);
 
     @variant dark {
-      --stage-art-top: oklch(0.56 0.15 38);
-      --stage-art-mid: oklch(0.43 0.13 34);
-      --stage-art-bottom: oklch(0.24 0.05 30);
+      --stage-art-top: oklch(0.56 0.15 26);
+      --stage-art-mid: oklch(0.43 0.13 22);
+      --stage-art-bottom: oklch(0.24 0.05 18);
     }
   }
 
@@ -1193,7 +1193,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   animation-duration: 0s !important;
 }
 
-/* Mirt palette: Paper (light) and Carbon (dark), one Signal accent taken from
+/* Mirt palette: Paper (light) and Carbon (dark), one Signal red taken from
    the logo's square. Primitives are named by material; the semantic roles
    below map onto them. docs/DESIGN.md has the table and contrast ratios. */
 :root {
@@ -1214,13 +1214,13 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --mirt-chalk-3: #a19d92;
   --mirt-carbon-rule: #2a2925;
   --mirt-carbon-rule-strong: #3b3a34;
-  --mirt-signal: #d2401c;
-  --mirt-signal-hover: #bb3814;
-  --mirt-signal-ink: #b3330f;
-  --mirt-signal-bright: #f0714b;
+  --mirt-signal: #d42418;
+  --mirt-signal-hover: #b31a10;
+  --mirt-signal-ink: #b31a10;
+  --mirt-signal-bright: #ff5b47;
   --mirt-moss: #3d6838;
   --mirt-ochre: #855408;
-  --mirt-carmine: #b42335;
+  --mirt-raspberry: #9e1a5c;
   --mirt-steel: #2f5c85;
 }
 
@@ -1262,9 +1262,10 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --message-action-hover: var(--mirt-signal-hover);
   --accent: color-mix(in srgb, var(--mirt-ink) 6%, transparent);
   --accent-foreground: var(--mirt-ink);
-  /* Carmine, not the signal: an error must never read as the brand accent. */
-  --error: var(--mirt-carmine);
-  --error-foreground: var(--mirt-carmine);
+  /* Raspberry, not the signal: errors sit 30 degrees of hue away from the red
+     accent and darker, so an error never reads as the brand color. */
+  --error: var(--mirt-raspberry);
+  --error-foreground: var(--mirt-raspberry);
   --tool-error-icon: var(--error);
   --error-surface: color-mix(in srgb, var(--error) 8%, transparent);
   --destructive: var(--error);
@@ -1299,7 +1300,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --terminal-background: var(--background);
   --terminal-foreground: var(--foreground);
   --terminal-cursor: var(--mirt-signal);
-  --terminal-selection-background: rgb(210 64 28 / 18%);
+  --terminal-selection-background: rgb(212 36 24 / 18%);
 
   @variant dark {
     color-scheme: dark;
@@ -1324,9 +1325,9 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --message-surface: var(--mirt-carbon-press);
     --message-action-hover: var(--mirt-signal-hover);
     /* Fills (destructive buttons) carry white text; error text uses the lighter foreground. */
-    --error: #c43242;
-    --error-foreground: #ee7b82;
-    --tool-error-icon: #ee7b82;
+    --error: #b02768;
+    --error-foreground: #f07ab0;
+    --tool-error-icon: #f07ab0;
     --error-surface: color-mix(in srgb, var(--error) 14%, transparent);
     --border: var(--mirt-carbon-rule);
     --input: var(--mirt-carbon-rule-strong);
@@ -1348,7 +1349,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --sidebar-stage-fade: var(--sidebar);
     --code-background: var(--mirt-carbon-sunk);
     --terminal-cursor: var(--mirt-signal-bright);
-    --terminal-selection-background: rgb(240 113 75 / 24%);
+    --terminal-selection-background: rgb(255 91 71 / 24%);
   }
 }
 
@@ -2834,4 +2835,130 @@ code {
 
 .messages-timeline-scroll:focus-visible {
   outline: none;
+}
+
+/* Texture: grain, halftone dots and a glow in the accent, drawn procedurally (no image assets).
+   Grain drives the existing --surface-grain (baked into each chrome surface, see above);
+   decorative fields use .texture-field. Nothing animates. Text never sits on a field, and surface
+   grain is light enough to keep the contrast in docs/DESIGN.md: a light speck peaks at 2.5% ink
+   (3% in rich), which still leaves muted text 4.5:1 on the sidebar. html[data-texture] (Settings →
+   Appearance → Texture) picks off, subtle (default) or rich; reduced transparency, more contrast
+   and forced colors turn it all off. Mirt's grain tiles apply to the default palette only, so a
+   theme keeps its own grain. */
+:root {
+  --texture-grain-field: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.094 0 0 0 0 0.075 0.44 0 0 0 -0.22'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  --texture-halftone-color: color-mix(in srgb, var(--foreground) 17%, transparent);
+  --texture-halftone-step: 6px;
+  --texture-halftone-dot: 1.1px;
+  --texture-glow-color: color-mix(in srgb, var(--primary) 12%, transparent);
+  --texture-field-opacity: 1;
+
+  @variant dark {
+    --texture-grain-field: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.925 0 0 0 0 0.914 0 0 0 0 0.882 0.28 0 0 0 -0.14'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+    --texture-halftone-color: color-mix(in srgb, var(--foreground) 10%, transparent);
+    --texture-glow-color: color-mix(in srgb, var(--primary) 15%, transparent);
+  }
+}
+
+:root:not([data-theme-id]) {
+  --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.094 0 0 0 0 0.075 0.05 0 0 0 -0.025'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  --surface-grain-size: 160px 160px;
+
+  @variant dark {
+    --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.925 0 0 0 0 0.914 0 0 0 0 0.882 0.14 0 0 0 -0.07'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+}
+
+html[data-texture="rich"] {
+  --texture-halftone-color: color-mix(in srgb, var(--foreground) 26%, transparent);
+  --texture-halftone-dot: 1.35px;
+  --texture-glow-color: color-mix(in srgb, var(--primary) 20%, transparent);
+
+  @variant dark {
+    --texture-halftone-color: color-mix(in srgb, var(--foreground) 15%, transparent);
+    --texture-glow-color: color-mix(in srgb, var(--primary) 24%, transparent);
+  }
+}
+
+html[data-texture="rich"]:not([data-theme-id]) {
+  --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.094 0 0 0 0 0.075 0.06 0 0 0 -0.03'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  @variant dark {
+    --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.925 0 0 0 0 0.914 0 0 0 0 0.882 0.24 0 0 0 -0.12'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+}
+
+/* Important, so off beats the palette and dark-mode grain selectors above, whatever their weight. */
+html[data-texture="off"] {
+  --surface-grain: none !important;
+  --texture-field-opacity: 0 !important;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root {
+    --surface-grain: none !important;
+    --texture-field-opacity: 0 !important;
+  }
+}
+
+@layer components {
+  /* A decorative layer: a red glow with grain, a fine dot field, and a coarse dot field that
+     fades sooner, so dots seem to grow toward the origin like a printed halftone ramp. The parent
+     sets relative and isolate; data-origin moves the ramp (top-right by default). */
+  .texture-field {
+    --texture-origin: 100% 0%;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+    opacity: var(--texture-field-opacity);
+    background:
+      var(--texture-grain-field),
+      radial-gradient(ellipse at var(--texture-origin), var(--texture-glow-color), transparent 65%);
+    /* Dissolves grain, glow and dots well before the box edge, so no seam shows. */
+    -webkit-mask-image: radial-gradient(
+      ellipse at var(--texture-origin),
+      black 15%,
+      transparent 72%
+    );
+    mask-image: radial-gradient(ellipse at var(--texture-origin), black 15%, transparent 72%);
+  }
+  .texture-field::before,
+  .texture-field::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        circle,
+        var(--texture-halftone-color) var(--texture-halftone-dot),
+        transparent calc(var(--texture-halftone-dot) + 0.5px)
+      )
+      0 0 / var(--texture-halftone-step) var(--texture-halftone-step);
+    mask-image: radial-gradient(ellipse at var(--texture-origin), black, transparent 70%);
+  }
+  .texture-field::after {
+    --texture-halftone-dot: 2px;
+    background-position: calc(var(--texture-halftone-step) / 2)
+      calc(var(--texture-halftone-step) / 2);
+    mask-image: radial-gradient(ellipse at var(--texture-origin), black, transparent 38%);
+  }
+  .texture-field[data-origin="top-left"] {
+    --texture-origin: 0% 0%;
+  }
+  .texture-field[data-origin="bottom-right"] {
+    --texture-origin: 100% 100%;
+  }
+  .texture-field[data-origin="center"] {
+    --texture-origin: 50% 50%;
+  }
+  html[data-texture="off"] .texture-field {
+    display: none;
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    .texture-field {
+      display: none;
+    }
+  }
 }

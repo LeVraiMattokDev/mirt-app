@@ -27,12 +27,12 @@
           light: {
             background: "#f2eee6",
             foreground: "#171813",
-            accent: "#d2401c",
+            accent: "#d42418",
           },
           dark: {
             background: "#151513",
             foreground: "#ece9e1",
-            accent: "#d2401c",
+            accent: "#d42418",
           },
         };
         // These are the runtime defaults used to complete a custom palette
@@ -221,6 +221,16 @@
             findStoredTheme(ENVIRONMENT_THEMES_STORAGE_KEY, themeId)
           );
         };
+
+        try {
+          // Mirrors Settings → Appearance → Texture, so Off also holds on the boot screen.
+          const texture = JSON.parse(
+            window.localStorage.getItem("t3code:client-settings:v1") ?? "null",
+          )?.texture;
+          if (texture === "off" || texture === "subtle" || texture === "rich") {
+            document.documentElement.dataset.texture = texture;
+          }
+        } catch {}
 
         try {
           const storedTheme = window.localStorage.getItem("t3code:theme");
@@ -431,6 +441,37 @@
       html[data-theme-selected="true"] #boot-shell {
         background: var(--boot-background);
         color: var(--boot-foreground);
+      }
+
+      /* A halftone ramp and a soft accent glow around the mark; see Texture in docs/DESIGN.md. */
+      #boot-shell::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(circle, color-mix(in srgb, currentColor 16%, transparent) 1.1px, transparent 1.6px)
+            0 0 / 6px 6px,
+          radial-gradient(
+            closest-side,
+            color-mix(in srgb, var(--boot-accent, #d42418) 14%, transparent),
+            transparent
+          );
+        mask-image: radial-gradient(circle at 50% 50%, black 0, black 90px, transparent 260px);
+      }
+
+      html.dark #boot-shell::before {
+        opacity: 0.7;
+      }
+
+      html[data-texture="off"] #boot-shell::before {
+        display: none;
+      }
+
+      @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+        #boot-shell::before {
+          display: none;
+        }
       }
 
       #boot-shell-card {

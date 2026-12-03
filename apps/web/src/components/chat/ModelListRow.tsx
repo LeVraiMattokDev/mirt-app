@@ -1,7 +1,7 @@
 import { type ProviderDriverKind, type ProviderInstanceId } from "@t3tools/contracts";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
-import { CheckIcon, StarIcon } from "lucide-react";
+import { BrainIcon, CheckIcon, GaugeIcon, StarIcon, ZapIcon } from "lucide-react";
 import { getDisplayModelName } from "./providerIconUtils";
 import { ComboboxItem } from "../ui/combobox";
 import { Button } from "../ui/button";
@@ -11,6 +11,32 @@ import { cn } from "~/lib/utils";
 import { modelPickerModelKey } from "./modelPickerKeys";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import {
+  type MatchRange,
+  modelPickerFieldMatch,
+  modelPickerMatchRanges,
+  splitByMatchRanges,
+} from "./modelPickerMatch";
+import { formatContextTokens, getModelHints } from "./modelPickerHints";
+
+const SPEED_ICON = { fast: ZapIcon, balanced: GaugeIcon, thorough: BrainIcon } as const;
+
+function MatchedText(props: { text: string; ranges: ReadonlyArray<MatchRange> }) {
+  if (props.ranges.length === 0) return props.text;
+  return splitByMatchRanges(props.text, props.ranges).map((segment, index) =>
+    segment.match ? (
+      <mark
+        // oxlint-disable-next-line react/no-array-index-key -- segments have no identity
+        key={index}
+        className="bg-transparent font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-3"
+      >
+        {segment.text}
+      </mark>
+    ) : (
+      segment.text
+    ),
+  );
+}
 
 export const ModelListRow = memo(function ModelListRow(props: {
   index: number;
@@ -32,6 +58,8 @@ export const ModelListRow = memo(function ModelListRow(props: {
   showNewBadge?: boolean;
   unavailable?: boolean;
   jumpLabel?: string | null;
+  /** The search text, so the row can mark what matched. */
+  query?: string;
   disabledReason?: string | null;
   onToggleFavorite: (instanceId: ProviderInstanceId, slug: string) => void;
 }) {
@@ -42,10 +70,24 @@ export const ModelListRow = memo(function ModelListRow(props: {
     subProvider: props.subProvider,
   };
 
+  const displayName = getDisplayModelName(model);
+  const matchRanges = props.query ? modelPickerMatchRanges(displayName, props.query) : [];
+  const hints = getModelHints(props.slug);
+  // Search also ranks on the backend and slug; when the name shows no match, mark the field that did.
+  const fieldMatch =
+    matchRanges.length === 0 && props.query
+      ? modelPickerFieldMatch(
+          { name: displayName, subProvider: props.subProvider, slug: props.slug },
+          props.query,
+        )
+      : null;
+  const SpeedIcon = hints ? SPEED_ICON[hints.speed] : null;
+
   const row = (
     <ComboboxItem
       hideIndicator
       selectedFill={false}
+      highlightEdge
       index={props.index}
       value={modelPickerModelKey(props.instanceId, props.slug)}
       disabled={Boolean(props.disabledReason)}
@@ -74,17 +116,25 @@ export const ModelListRow = memo(function ModelListRow(props: {
           // Names the row in full on hover only when it is cut off.
           onPointerEnter={(event) => {
             const name = event.currentTarget;
-            name.title = name.scrollWidth > name.clientWidth ? getDisplayModelName(model) : "";
+            name.title = name.scrollWidth > name.clientWidth ? displayName : "";
           }}
         >
-          {getDisplayModelName(model)}
+          <MatchedText text={displayName} ranges={matchRanges} />
           {/* The logo is decorative, so name the provider for screen readers. */}
           <span className="sr-only">, {props.providerDisplayName}</span>
         </div>
         {props.isSelected ? <CheckIcon className="size-3.5 shrink-0" aria-hidden="true" /> : null}
         {props.subProvider ? (
-          <span className="min-w-0 shrink truncate text-xs text-muted-foreground/70">
-            {props.subProvider}
+          <span className="min-w-0 shrink truncate text-xs text-muted-foreground">
+            <MatchedText
+              text={props.subProvider}
+              ranges={fieldMatch?.field === "subProvider" ? fieldMatch.ranges : []}
+            />
+          </span>
+        ) : null}
+        {fieldMatch?.field === "slug" ? (
+          <span className="min-w-0 shrink truncate font-mono text-3xs text-muted-foreground">
+            <MatchedText text={fieldMatch.text} ranges={fieldMatch.ranges} />
           </span>
         ) : null}
         {props.showNewBadge ? (
@@ -103,6 +153,16 @@ export const ModelListRow = memo(function ModelListRow(props: {
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
+        {/* Fixed slots, so speed and context line up down the list. */}
+        <span
+          className="flex w-10 items-center justify-end gap-1 text-3xs tabular-nums text-muted-foreground"
+          aria-hidden="true"
+        >
+          {hints?.contextTokens ? formatContextTokens(hints.contextTokens) : null}
+          <span className="grid size-3 place-items-center">
+            {SpeedIcon ? <SpeedIcon className="size-3" /> : null}
+          </span>
+        </span>
         <SharedTooltipTrigger
           render={
             <Button
