@@ -733,8 +733,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   :root {
     /* Stage artwork (dev and nightly builds) is drawn in the Signal and
        Carbon pigments. Built-in themes override these in the components layer. */
-    --stage-art-top: oklch(0.7 0.15 28);
-    --stage-art-mid: oklch(0.585 0.19 23);
+    --stage-art-top: oklch(0.7 0.12 28);
+    --stage-art-mid: oklch(0.585 0.15 23);
     --stage-art-bottom: oklch(0.38 0.12 20);
     --stage-art-highlight: oklch(0.965 0.025 75);
     --stage-art-secondary: oklch(0.78 0.12 55);
@@ -2918,7 +2918,11 @@ html[data-texture="off"] {
       var(--texture-grain-field),
       radial-gradient(ellipse at var(--texture-origin), var(--texture-glow-color), transparent 65%);
     /* Dissolves grain, glow and dots well before the box edge, so no seam shows. */
-    -webkit-mask-image: radial-gradient(ellipse at var(--texture-origin), black 15%, transparent 72%);
+    -webkit-mask-image: radial-gradient(
+      ellipse at var(--texture-origin),
+      black 15%,
+      transparent 72%
+    );
     mask-image: radial-gradient(ellipse at var(--texture-origin), black 15%, transparent 72%);
   }
   .texture-field::before,
@@ -2936,7 +2940,8 @@ html[data-texture="off"] {
   }
   .texture-field::after {
     --texture-halftone-dot: 2px;
-    background-position: calc(var(--texture-halftone-step) / 2) calc(var(--texture-halftone-step) / 2);
+    background-position: calc(var(--texture-halftone-step) / 2)
+      calc(var(--texture-halftone-step) / 2);
     mask-image: radial-gradient(ellipse at var(--texture-origin), black, transparent 38%);
   }
   .texture-field[data-origin="top-left"] {
