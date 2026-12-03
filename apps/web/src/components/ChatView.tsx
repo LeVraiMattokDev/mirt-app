@@ -3974,10 +3974,15 @@ export default function ChatView(props: ChatViewProps) {
               }
             >
               {isDraftHeroState ? (
-                // Atmosphere for the empty state, kept to the corner so the headline stays on plain canvas.
-                <div aria-hidden="true" className="absolute top-0 right-0 isolate h-1/2 w-1/2">
-                  <div className="texture-field" />
-                </div>
+                // Atmosphere for the empty state: corner fields whose fades end before the headline.
+                <>
+                  <div aria-hidden="true" className="absolute top-0 right-0 isolate h-3/5 w-11/20">
+                    <div className="texture-field" />
+                  </div>
+                  <div aria-hidden="true" className="absolute bottom-0 left-0 isolate h-2/5 w-2/5">
+                    <div className="texture-field" data-origin="bottom-left" />
+                  </div>
+                </>
               ) : null}
               <div ref={draftHeroTransitionGroupRef} className="chat-composer-lane w-full">
                 <div

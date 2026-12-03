@@ -787,7 +787,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     background-color: var(--app-chrome-background);
   }
   body {
-    @apply text-foreground relative;
+    @apply text-foreground relative surface-grain;
     /* Inter with a tailed l and a serifed I, so Il1 never collide in paths,
        ids and model names. The opsz axis turns large sizes into Inter Display. */
     font-feature-settings: "cv05", "cv08";
@@ -1175,13 +1175,23 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   padding-right: max(env(safe-area-inset-right), 0px);
 }
 
-/* Grain texture for chrome surfaces that float above the body (see the
-   --surface-grain note). Layered over the element's background-color, so it
-   composes with bg-* utilities. */
+/* Grain for chrome surfaces that float above the body (see the --surface-grain note). The element
+   must be positioned; isolate keeps the grain layer behind its content and gives the blend the
+   element's own (opaque) background as its backdrop. */
 @utility surface-grain {
-  background-image: var(--surface-grain);
-  background-repeat: repeat;
-  background-size: var(--surface-grain-size);
+  isolation: isolate;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--surface-grain) 0 0 / var(--surface-grain-size) repeat;
+    mix-blend-mode: overlay;
+    opacity: var(--grain-opacity);
+  }
 }
 
 /* Suppress all transitions during theme changes */
@@ -1880,30 +1890,17 @@ body {
   --desktop-window-right-resize-inset: 6px;
 }
 
-/* App-chrome grain. Baked into each surface's own background (behind
-   content) rather than a fixed overlay on top: a full-viewport overlay
-   forces the compositor to re-blend every frame any animation produces,
-   which multiplied idle GPU cost. The overlay's 0.035 opacity lives in the
-   SVG rect instead. Surfaces that float over the body (e.g. the inset main
-   card) must opt in via the surface-grain utility, or they lose the
-   grain's subtle brightening and stand out against the body. */
+/* App-chrome grain: the CC0 film-grain tile in public/textures (docs/DESIGN.md, Texture), drawn by
+   the surface-grain utility as a layer behind each surface's content rather than a fixed overlay on
+   top: a full-viewport overlay forces the compositor to re-blend every frame any animation
+   produces, which multiplied idle GPU cost. Surfaces that float over the body (e.g. the inset main
+   card) carry the utility too. The tile is mid-grey and overlay-blended, so it shades any theme
+   without tinting it; --grain-opacity is its strength, capped so muted text keeps 4.5:1 on the
+   darkest speck. */
 :root {
-  --surface-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  --surface-grain: url("/textures/film-grain.webp");
   --surface-grain-size: 256px 256px;
-}
-
-/* The live T3 Chat texture is a 128px grayscale tile with a constant 7/255
-   alpha. Keep our procedural texture cheap while matching that scale and
-   strength for the branded preset. */
-html[data-theme-id="t3-chat"] {
-  --surface-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 128 128' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.02745'/%3E%3C/svg%3E");
-  --surface-grain-size: 128px 128px;
-}
-
-body {
-  background-image: var(--surface-grain);
-  background-repeat: repeat;
-  background-size: var(--surface-grain-size);
+  --grain-opacity: 0.4;
 }
 
 pre,
@@ -2837,74 +2834,56 @@ code {
   outline: none;
 }
 
-/* Texture: grain, halftone dots and a glow in the accent, drawn procedurally (no image assets).
-   Grain drives the existing --surface-grain (baked into each chrome surface, see above);
-   decorative fields use .texture-field. Nothing animates. Text never sits on a field, and surface
-   grain is light enough to keep the contrast in docs/DESIGN.md: a light speck peaks at 2.5% ink
-   (3% in rich), which still leaves muted text 4.5:1 on the sidebar. html[data-texture] (Settings →
-   Appearance → Texture) picks off, subtle (default) or rich; reduced transparency, more contrast
-   and forced colors turn it all off. Mirt's grain tiles apply to the default palette only, so a
-   theme keeps its own grain. */
+/* Texture: decorative risograph fields from the CC0 tiles in public/textures (docs/DESIGN.md,
+   Texture). The halftone and dust tiles are white-ink alpha masks, so a field paints its color
+   through them: a faint ink screen with dust, and a coarser red screen that dissolves from one
+   corner, over a soft red glow. Nothing animates and text never sits on a field.
+   html[data-texture] (Settings → Appearance → Texture) picks off, subtle (default) or rich.
+   Off, reduced transparency, more contrast and forced colors drop every url(): surface grain
+   resolves to none at opacity 0 and fields are display: none, so their pseudo-elements never exist and no
+   tile is requested. */
 :root {
-  --texture-grain-field: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.094 0 0 0 0 0.075 0.44 0 0 0 -0.22'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
-  --texture-halftone-color: color-mix(in srgb, var(--foreground) 17%, transparent);
-  --texture-halftone-step: 6px;
-  --texture-halftone-dot: 1.1px;
-  --texture-glow-color: color-mix(in srgb, var(--primary) 12%, transparent);
-  --texture-field-opacity: 1;
+  --texture-ink: color-mix(in srgb, var(--foreground) 12%, transparent);
+  --texture-spot: color-mix(in srgb, #d42418 34%, transparent);
+  --texture-glow: color-mix(in srgb, #d42418 10%, transparent);
 
   @variant dark {
-    --texture-grain-field: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.925 0 0 0 0 0.914 0 0 0 0 0.882 0.28 0 0 0 -0.14'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
-    --texture-halftone-color: color-mix(in srgb, var(--foreground) 10%, transparent);
-    --texture-glow-color: color-mix(in srgb, var(--primary) 15%, transparent);
-  }
-}
-
-:root:not([data-theme-id]) {
-  --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.094 0 0 0 0 0.075 0.05 0 0 0 -0.025'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
-  --surface-grain-size: 160px 160px;
-
-  @variant dark {
-    --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.925 0 0 0 0 0.914 0 0 0 0 0.882 0.14 0 0 0 -0.07'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+    --texture-ink: color-mix(in srgb, #ff5b47 12%, transparent);
+    --texture-spot: color-mix(in srgb, #ff5b47 18%, transparent);
+    --texture-glow: color-mix(in srgb, #ff5b47 12%, transparent);
   }
 }
 
 html[data-texture="rich"] {
-  --texture-halftone-color: color-mix(in srgb, var(--foreground) 26%, transparent);
-  --texture-halftone-dot: 1.35px;
-  --texture-glow-color: color-mix(in srgb, var(--primary) 20%, transparent);
+  --grain-opacity: 0.55;
+  --texture-ink: color-mix(in srgb, var(--foreground) 20%, transparent);
+  --texture-spot: color-mix(in srgb, #d42418 55%, transparent);
+  --texture-glow: color-mix(in srgb, #d42418 18%, transparent);
 
   @variant dark {
-    --texture-halftone-color: color-mix(in srgb, var(--foreground) 15%, transparent);
-    --texture-glow-color: color-mix(in srgb, var(--primary) 24%, transparent);
+    --grain-opacity: 0.6;
+    --texture-ink: color-mix(in srgb, #ff5b47 20%, transparent);
+    --texture-spot: color-mix(in srgb, #ff5b47 32%, transparent);
+    --texture-glow: color-mix(in srgb, #ff5b47 22%, transparent);
   }
 }
 
-html[data-texture="rich"]:not([data-theme-id]) {
-  --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.094 0 0 0 0 0.075 0.06 0 0 0 -0.03'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
-
-  @variant dark {
-    --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.925 0 0 0 0 0.914 0 0 0 0 0.882 0.24 0 0 0 -0.12'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
-  }
-}
-
-/* Important, so off beats the palette and dark-mode grain selectors above, whatever their weight. */
+/* Important, so off beats the rich and dark-mode selectors above, whatever their weight. */
 html[data-texture="off"] {
   --surface-grain: none !important;
-  --texture-field-opacity: 0 !important;
+  --grain-opacity: 0 !important;
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   :root {
     --surface-grain: none !important;
-    --texture-field-opacity: 0 !important;
+    --grain-opacity: 0 !important;
   }
 }
 
 @layer components {
-  /* A decorative layer: a red glow with grain, a fine dot field, and a coarse dot field that
-     fades sooner, so dots seem to grow toward the origin like a printed halftone ramp. The parent
-     sets relative and isolate; data-origin moves the ramp (top-right by default). */
+  /* The parent sets relative and isolate; data-origin moves the corner (top-right by default).
+     Every fade is an ellipse sized to the box's far sides, so it ends before the opposite edges. */
   .texture-field {
     --texture-origin: 100% 0%;
     position: absolute;
@@ -2913,36 +2892,76 @@ html[data-texture="off"] {
     overflow: hidden;
     pointer-events: none;
     contain: strict;
-    opacity: var(--texture-field-opacity);
-    background:
-      var(--texture-grain-field),
-      radial-gradient(ellipse at var(--texture-origin), var(--texture-glow-color), transparent 65%);
-    /* Dissolves grain, glow and dots well before the box edge, so no seam shows. */
-    -webkit-mask-image: radial-gradient(
-      ellipse at var(--texture-origin),
-      black 15%,
-      transparent 72%
+    background: radial-gradient(
+      ellipse farthest-side at var(--texture-origin),
+      var(--texture-glow),
+      transparent
     );
-    mask-image: radial-gradient(ellipse at var(--texture-origin), black 15%, transparent 72%);
+    -webkit-mask-image: radial-gradient(
+      ellipse farthest-side at var(--texture-origin),
+      black 10%,
+      transparent 88%
+    );
+    mask-image: radial-gradient(
+      ellipse farthest-side at var(--texture-origin),
+      black 10%,
+      transparent 88%
+    );
   }
   .texture-field::before,
   .texture-field::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(
-        circle,
-        var(--texture-halftone-color) var(--texture-halftone-dot),
-        transparent calc(var(--texture-halftone-dot) + 0.5px)
-      )
-      0 0 / var(--texture-halftone-step) var(--texture-halftone-step);
-    mask-image: radial-gradient(ellipse at var(--texture-origin), black, transparent 70%);
   }
+  /* The fine screen and dust, united (a mask layer composites against the layers after it). */
+  .texture-field::before {
+    background-color: var(--texture-ink);
+    -webkit-mask-image: url("/textures/halftone-dots.webp"), url("/textures/dust-speckle.webp");
+    mask-image: url("/textures/halftone-dots.webp"), url("/textures/dust-speckle.webp");
+    -webkit-mask-size:
+      512px 512px,
+      768px 768px;
+    mask-size:
+      512px 512px,
+      768px 768px;
+    -webkit-mask-composite: source-over;
+    mask-composite: add;
+  }
+  /* The coarse red screen, cut by a tighter fade from the corner. */
   .texture-field::after {
-    --texture-halftone-dot: 2px;
-    background-position: calc(var(--texture-halftone-step) / 2)
-      calc(var(--texture-halftone-step) / 2);
-    mask-image: radial-gradient(ellipse at var(--texture-origin), black, transparent 38%);
+    background-color: var(--texture-spot);
+    -webkit-mask-image:
+      radial-gradient(ellipse farthest-side at var(--texture-origin), black, transparent 60%),
+      url("/textures/halftone-dots.webp");
+    mask-image:
+      radial-gradient(ellipse farthest-side at var(--texture-origin), black, transparent 60%),
+      url("/textures/halftone-dots.webp");
+    -webkit-mask-size:
+      100% 100%,
+      768px 768px;
+    mask-size:
+      100% 100%,
+      768px 768px;
+    -webkit-mask-repeat: no-repeat, repeat;
+    mask-repeat: no-repeat, repeat;
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  /* Behind text-bearing chrome (the sidebar foot). On paper any ink dot would pull muted text under
+     4.5:1, so the dots are lighter than the surface there and only ever raise contrast. */
+  .texture-field[data-tone="faint"] {
+    --texture-ink: color-mix(in srgb, white 55%, transparent);
+    --texture-spot: transparent;
+    --texture-glow: transparent;
+
+    @variant dark {
+      --texture-ink: color-mix(in srgb, #ff5b47 10%, transparent);
+      --texture-glow: color-mix(in srgb, #ff5b47 6%, transparent);
+    }
+  }
+  .texture-field[data-origin="bottom-left"] {
+    --texture-origin: 0% 100%;
   }
   .texture-field[data-origin="top-left"] {
     --texture-origin: 0% 0%;
