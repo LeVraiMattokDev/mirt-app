@@ -1,3 +1,9 @@
+> **Fork note (Mirt).** This repository is Mirt, an unofficial fork of T3 Code. Read [docs/FORK.md](docs/FORK.md) before
+> renaming anything: `@t3tools/*` packages, `T3CODE_*` variables and `.t3` linked-worktree directories are kept on
+> purpose so `git merge upstream/main` stays cheap. The CLI is `mirt` and the default data directory is `~/.mirt-app`
+> (where this file says `~/.t3/...`, read `~/.mirt-app/...`). After merging upstream, run `node scripts/rebrand.ts`.
+> The text below is otherwise T3 Code's guidance and applies as written.
+
 # T3 Code
 
 T3 Code is a minimal GUI for coding agents. A Node WebSocket server wraps provider CLIs and agents (Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx) and serves web, desktop, and mobile clients.
@@ -89,7 +95,7 @@ See [00_development.md](docs/operations/00_development.md) for setup, ports, see
 ## Pull requests
 
 - Never make a PR unless the developer explicitly asks you to do so.
-- `origin` is not always GitHub. Check `git remote get-url origin` before your first forge command and use that forge's CLI and skill. See [Forge mirror](docs/operations/00_development.md#forge-mirror-optional).
+- `origin` is `LeVraiMattokDev/mirt-app` on GitHub. Use `gh`.
 - Conventional commit titles, plain language: `fix(web): new threads no longer spike CPU`.
 - Body: the problem in a sentence or two, then how you fixed it. End with the model and harness that did the work.
 - UI changes need before/after images; motion or timing needs a short video. Upload PR evidence to GitHub—never commit PR-only screenshots or assets.

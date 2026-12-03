@@ -26,22 +26,27 @@ it.each(["prod", ""])("rejects APP_VARIANT=%j before selecting production IDs", 
 });
 
 it.each([
-  [undefined, "com.t3tools.t3code"],
-  ["development", "com.t3tools.t3code.dev"],
-  ["preview", "com.t3tools.t3code.preview"],
-  ["production", "com.t3tools.t3code"],
+  [undefined, "app.mirt.mobile"],
+  ["development", "app.mirt.mobile.dev"],
+  ["preview", "app.mirt.mobile.preview"],
+  ["production", "app.mirt.mobile"],
 ])("keeps the iOS and Android identifiers for APP_VARIANT=%j", async (value, identifier) => {
   const config = await loadConfig(value);
   expect(config.ios?.bundleIdentifier).toBe(identifier);
   expect(config.android?.package).toBe(identifier);
-  // Copied thread links open this app only while app.t3.codes lists it.
+  // Copied thread links open this app only while app.mirt.invalid lists it.
   const host = new URL(DEFAULT_HOSTED_APP_URL).host;
   expect(config.ios?.associatedDomains).toContain(`applinks:${host}`);
-  expect(appleAppSiteAssociation.applinks.details[0]?.appIDs).toContain(
-    `${config.ios?.appleTeamId}.${identifier}`,
-  );
+  // Mirt has no Apple team or Android signing certificate yet, so both files list nothing (docs/FORK.md).
+  if (config.ios?.appleTeamId) {
+    expect(appleAppSiteAssociation.applinks.details[0]?.appIDs).toContain(
+      `${config.ios.appleTeamId}.${identifier}`,
+    );
+  } else {
+    expect(appleAppSiteAssociation.applinks.details[0]?.appIDs).toEqual([]);
+  }
   expect(config.android?.intentFilters?.[0]?.data).toEqual([
     { scheme: "https", host, pathPrefix: "/threads/" },
   ]);
-  expect(assetLinks.map((link) => link.target.package_name)).toContain(identifier);
+  expect(assetLinks).toEqual([]);
 });

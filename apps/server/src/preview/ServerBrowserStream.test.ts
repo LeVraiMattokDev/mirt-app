@@ -401,13 +401,13 @@ const decodeHostSetup = Schema.decodeUnknownEffect(Schema.fromJsonString(Preview
 it.effect.each([
   {
     error: new PreviewBrowserHost.PreviewBrowserSandboxError({
-      setupCommand: "sudo t3 browser setup",
+      setupCommand: "sudo mirt browser setup",
     }),
     need: "sandbox",
   },
   {
     error: new PreviewBrowserHost.PreviewBrowserLibrariesError({
-      setupCommand: "sudo t3 browser setup",
+      setupCommand: "sudo mirt browser setup",
       libraries: ["libnss3.so"],
     }),
     need: "libraries",
@@ -419,7 +419,7 @@ it.effect.each([
       libraries: ["libnss3.so"],
     }),
     need: "libraries",
-    command: "sudo npx t3 browser setup",
+    command: "sudo npx mirt browser setup",
   },
 ])("tells viewers the command that sets up the host ($need)", ({ error, need, command }) =>
   Effect.gen(function* () {
@@ -463,7 +463,7 @@ it.effect.each([
     expect(code).toBe(PREVIEW_STREAM_HOST_SETUP_CLOSE_CODE);
     expect(yield* decodeHostSetup(reason)).toEqual({
       need,
-      command: command ?? "sudo t3 browser setup",
+      command: command ?? "sudo mirt browser setup",
     });
     expect(messages.map((message) => JSON.parse(message))).toEqual([
       { type: "hostSetup", need, command: error.setupCommand },

@@ -31,7 +31,7 @@ export class AntigravityUsage extends Context.Service<
       readonly windowStartMs: number;
     }) => Effect.Effect<ReadonlyArray<ProviderUsageScan>, UsageReadError>;
   }
->()("t3/provider/Drivers/AntigravityUsage") {}
+>()("mirt/provider/Drivers/AntigravityUsage") {}
 
 const make = Effect.gen(function* () {
   const digest = yield* Digest.Digest;
@@ -84,7 +84,7 @@ const make = Effect.gen(function* () {
     unreadInstanceIds,
     windowStartMs,
   }) {
-    // No allowed instance means nothing to count, not even T3's own Antigravity profiles.
+    // No allowed instance means nothing to count, not even Mirt's own Antigravity profiles.
     if (instances.length === 0) return [];
     const roots: Array<string> = [];
     for (const instance of instances) roots.push(...(yield* dataRoots(instance.environment)));

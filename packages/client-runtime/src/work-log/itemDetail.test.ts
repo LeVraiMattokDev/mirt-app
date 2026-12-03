@@ -130,7 +130,7 @@ it("uses a thread read's saved link and keeps unfinished calls in their requeste
           thread: {
             threadId,
             title: "Saved title",
-            link: "[Saved title](<t3-thread://v2/remote/task(1)>)",
+            link: "[Saved title](<mirt-thread://v2/remote/task(1)>)",
           },
         },
       },
@@ -225,7 +225,7 @@ describe("tool text output formatting", () => {
     const payload = { projects: [{ id: "project-1", title: "Example" }], nextCursor: 20 };
     const output = {
       content: JSON.stringify(payload),
-      _meta: { "io.modelcontextprotocol/serverInfo": { name: "T3 Code", version: "0.1.14" } },
+      _meta: { "io.modelcontextprotocol/serverInfo": { name: "Mirt", version: "0.1.14" } },
       structuredContent: payload,
     };
     expect(turnItemOutputText(toolItem(output))).toBe(JSON.stringify(payload, null, 2));

@@ -1,9 +1,11 @@
 # Security
 
-Report vulnerabilities to [security@t3.codes](mailto:security@t3.codes). The
-[security policy](.github/SECURITY.md) covers disclosure and safe harbor.
+Mirt is an unofficial fork of T3 Code and is not affiliated with T3 Tools, Inc. Report vulnerabilities in
+Mirt through
+[private vulnerability reporting](https://github.com/LeVraiMattokDev/mirt-app/security/advisories/new). The
+[security policy](.github/SECURITY.md) covers disclosure. Report issues in the upstream project to its maintainers.
 
-The rest of this file is for agents and maintainers auditing T3 Code or triaging
+The rest of this file is for agents and maintainers auditing Mirt or triaging
 reports. It defines who is trusted with what, which boundaries a real finding
 crosses, and what is intended. The reasoning behind each boundary lives in
 [environment auth](docs/internals/04_environment-auth.md),

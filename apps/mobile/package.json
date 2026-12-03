@@ -1,6 +1,7 @@
 {
   "name": "@t3tools/mobile",
   "version": "0.0.0",
+  "description": "One workspace for all your AI coding agents. Switch between any model or agent without losing memory, files or context.",
   "private": true,
   "main": "index.ts",
   "scripts": {

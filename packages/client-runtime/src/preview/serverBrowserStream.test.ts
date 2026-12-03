@@ -242,7 +242,7 @@ describe("preview stream host setup", () => {
     FakeSocket.current.dispatchEvent(
       Object.assign(new Event("close"), {
         code: 4503,
-        reason: JSON.stringify({ need: "libraries", command: "sudo npx t3 browser setup" }),
+        reason: JSON.stringify({ need: "libraries", command: "sudo npx mirt browser setup" }),
       }),
     );
     expect(onHostSetup).toHaveBeenCalledExactlyOnceWith({ need: "libraries", command });

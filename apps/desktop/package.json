@@ -1,6 +1,7 @@
 {
   "name": "@t3tools/desktop",
   "version": "0.1.13",
+  "description": "One workspace for all your AI coding agents. Switch between any model or agent without losing memory, files or context.",
   "private": true,
   "type": "module",
   "main": "dist-electron/boot.cjs",
@@ -44,5 +45,5 @@
     "tailwindcss": "^4.0.0",
     "vite-plus": "catalog:"
   },
-  "productName": "T3 Code (Beta)"
+  "productName": "Mirt (Beta)"
 }

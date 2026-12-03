@@ -1,6 +1,6 @@
 # Observability
 
-Server observability has three outputs: pretty stdout logs (not persisted locally, except SSH-managed launches at `~/.t3/ssh-launch/<state>/server.log`), a local NDJSON trace file (always on), and optional OTLP export (traces, metrics, logs).
+Server observability has three outputs: pretty stdout logs (not persisted locally, except SSH-managed launches at `~/.mirt-app/ssh-launch/<state>/server.log`), a local NDJSON trace file (always on), and optional OTLP export (traces, metrics, logs).
 
 ## Local traces and event-loop stalls
 
@@ -8,12 +8,12 @@ Default trace paths (`server.trace.ndjson`):
 
 - Production / explicit `--home-dir` / `T3CODE_HOME`: `<home>/userdata/logs/server.trace.ndjson`
 - Linked worktree dev run: `<worktree>/.t3/userdata/logs/server.trace.ndjson`
-- Non-worktree dev run: `~/.t3/dev/logs/server.trace.ndjson`
+- Non-worktree dev run: `~/.mirt-app/dev/logs/server.trace.ndjson`
 
 Summarize counts, rates, and latency percentiles offline (even while a server is stalled or stopped):
 
 ```sh
-t3 trace summary --since 30m --limit 40
+mirt trace summary --since 30m --limit 40
 # Set T3CODE_TRACE_FILE=/path/to/server.trace.ndjson for dev or copied traces
 ```
 
@@ -53,7 +53,7 @@ On macOS and Linux (not Windows), send `SIGUSR2` to the server PID from `server-
 
 ```sh
 pid="$(jq .pid "${T3CODE_HOME:-$HOME/.t3}/userdata/server-runtime.json")"
-ps -p "$pid" -o command=   # verify it is the T3 server—never signal desktop or launcher
+ps -p "$pid" -o command=   # verify it is the Mirt server—never signal desktop or launcher
 kill -USR2 "$pid"
 ```
 

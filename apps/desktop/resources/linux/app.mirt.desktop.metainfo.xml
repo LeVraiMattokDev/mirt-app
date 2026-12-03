@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>app.mirt.desktop</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Mirt</name>
+  <summary>One workspace for all your AI coding agents</summary>
+  <developer id="app.mirt">
+    <name>Mirt contributors</name>
+  </developer>
+  <description>
+    <p>
+      One workspace for all your AI coding agents. Switch between any model or
+      agent without losing memory, files or context.
+    </p>
+    <p>
+      Connect from desktop, web, or mobile to continue working remotely.
+    </p>
+  </description>
+  <launchable type="desktop-id">mirt.desktop</launchable>
+  <icon type="stock">mirt</icon>
+  <provides>
+    <binary>mirt</binary>
+  </provides>
+  <categories>
+    <category>Development</category>
+  </categories>
+  <url type="homepage">https://github.com/LeVraiMattokDev/mirt-app</url>
+  <url type="bugtracker">https://github.com/LeVraiMattokDev/mirt-app/issues</url>
+  <url type="vcs-browser">https://github.com/LeVraiMattokDev/mirt-app</url>
+</component>
