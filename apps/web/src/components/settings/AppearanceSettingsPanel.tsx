@@ -389,7 +389,9 @@ export function AppearanceSettingsPanel() {
               control={
                 <Switch
                   checked={settings.backdropMotion}
-                  onCheckedChange={(checked) => updateSettings({ backdropMotion: Boolean(checked) })}
+                  onCheckedChange={(checked) =>
+                    updateSettings({ backdropMotion: Boolean(checked) })
+                  }
                   aria-label={gt`Background motion`}
                 />
               }

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 
 import { useClientSettings } from "../../hooks/useSettings";
+import { observeResize } from "../../lib/observeResize";
 import { cn } from "../../lib/utils";
 import {
   BACKDROP_STYLES,
@@ -77,8 +78,7 @@ export function MirtBackdrop({ emphasis }: { readonly emphasis: BackdropEmphasis
       }
     };
 
-    const resize = new ResizeObserver(restart);
-    resize.observe(host);
+    const stopResize = observeResize(host, restart);
     const theme = new MutationObserver(restart);
     theme.observe(document.documentElement, {
       attributes: true,
@@ -89,7 +89,7 @@ export function MirtBackdrop({ emphasis }: { readonly emphasis: BackdropEmphasis
     restart();
     return () => {
       cancelAnimationFrame(frame);
-      resize.disconnect();
+      stopResize();
       theme.disconnect();
       document.removeEventListener("visibilitychange", restart);
       reducedMotion.removeEventListener("change", restart);

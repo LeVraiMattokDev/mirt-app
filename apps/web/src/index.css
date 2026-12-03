@@ -2808,9 +2808,21 @@ code {
 @layer components {
   .mirt-backdrop[data-fallback="true"] {
     background:
-      radial-gradient(60% 45% at 92% 22%, color-mix(in srgb, #ff7a2b 38%, transparent), transparent 70%),
-      radial-gradient(70% 40% at 30% 96%, color-mix(in srgb, #d42418 48%, transparent), transparent 72%),
-      radial-gradient(55% 35% at 70% 100%, color-mix(in srgb, #c21c72 36%, transparent), transparent 70%);
+      radial-gradient(
+        60% 45% at 92% 22%,
+        color-mix(in srgb, #ff7a2b 38%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        70% 40% at 30% 96%,
+        color-mix(in srgb, #d42418 48%, transparent),
+        transparent 72%
+      ),
+      radial-gradient(
+        55% 35% at 70% 100%,
+        color-mix(in srgb, #c21c72 36%, transparent),
+        transparent 70%
+      );
   }
   .mirt-backdrop[data-fallback="true"][data-emphasis="ambient"] {
     opacity: 0.25;

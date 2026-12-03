@@ -37,13 +37,20 @@ export function MirtWordmark({
     <span
       role="img"
       aria-label="Mirt"
+      // Spacing in em so the lockup scales with the parent's font size.
+      style={{ gap: "0.3em" }}
       className={cn(
-        "inline-flex items-baseline gap-[0.3em] leading-none font-semibold tracking-display",
+        "inline-flex items-baseline leading-none font-semibold tracking-display",
         className,
       )}
     >
-      <MirtMark tone={tone} aria-hidden className="h-[0.78em] w-auto shrink-0 self-center" />
-      <span aria-hidden="true" className="-translate-y-[0.04em]">
+      <MirtMark
+        tone={tone}
+        aria-hidden
+        style={{ height: "0.78em" }}
+        className="w-auto shrink-0 self-center"
+      />
+      <span aria-hidden="true" style={{ transform: "translateY(-0.04em)" }}>
         mirt
       </span>
     </span>

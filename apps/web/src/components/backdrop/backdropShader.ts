@@ -1,11 +1,7 @@
 /**
- * The Mirt backdrop: one full-screen fragment shader. A luminous ribbon (or a softer aurora)
- * in the signal red, orange and magenta range, with film grain over everything. The `halftone`
- * style draws the same ribbon through a dot screen that dissolves into the solid core.
- *
- * Text safety lives in the shader: `uSafe` is a normalized rectangle (the hero headline and
- * composer) and `uAmbient` covers the whole field; inside them the color is pulled back toward
- * the canvas until its luminance stays within `uLumCap`, so text keeps 4.5:1.
+ * The Mirt backdrop: one fragment shader drawing a red, orange and magenta ribbon (or aurora, or
+ * a halftone dissolve) with grain. Text safety lives here: inside `uSafe`, and everywhere when
+ * `uAmbient` is set, luminance is pulled toward the canvas so text keeps 4.5:1.
  */
 
 export const BACKDROP_STYLES = { ribbon: 0, aurora: 1, halftone: 2 } as const;
