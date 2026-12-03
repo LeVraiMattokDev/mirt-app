@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-<rect width="1024" height="1024" rx="205" fill="#171813"/>
+<rect width="1024" height="1024" rx="205" fill="#D42418"/>
 <g transform="translate(69.632 14.336) scale(36.86400)">
-<path d="M2 22V11A6 6 0 0 1 14 11V22H10V11A2 2 0 0 0 6 11V22ZM10 11A6 6 0 0 1 22 11V15.5H18V11A2 2 0 0 0 14 11Z" fill="#F2EEE6"/>
-<path d="M18 17H22V22H18Z" fill="#D42418"/>
+<defs><linearGradient id="mirt-left" x1="0" y1="5" x2="0" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFD9CD"/><stop offset="1" stop-color="#FFE6EA"/></linearGradient><linearGradient id="mirt-right" x1="0" y1="5" x2="0" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF9C86"/><stop offset="1" stop-color="#FFB3C2"/></linearGradient><linearGradient id="mirt-overlap" x1="0" y1="5" x2="0" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs>
+<path d="M2 22V11A6 6 0 0 1 14 11V22H10V11A2 2 0 0 0 6 11V22ZM10 11A6 6 0 0 1 22 11V15.5H18V11A2 2 0 0 0 14 11Z" fill="url(#mirt-left)"/>
+<path d="M14 11A6 6 0 0 0 12 6.528A6 6 0 0 1 22 11V15.5H18V11A2 2 0 0 0 14 11Z" fill="url(#mirt-right)"/>
+<path d="M10 22V11A6 6 0 0 1 12 6.528A6 6 0 0 1 14 11V22Z" fill="url(#mirt-overlap)"/>
+<path d="M18 17H22V22H18Z" fill="#171813"/>
 </g>
 </svg>
