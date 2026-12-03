@@ -1,0 +1,2 @@
+{"type":"system","subtype":"init","cwd":"/work/demo","session_id":"sess-err","tools":[],"model":"claude-sonnet-test"}
+{"type":"result","subtype":"error_max_turns","is_error":true,"duration_ms":10,"num_turns":20,"session_id":"sess-err","total_cost_usd":0.5}
