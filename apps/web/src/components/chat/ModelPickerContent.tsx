@@ -1294,6 +1294,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
               store={highlightStore}
               resolve={(modelKey) => filteredModelByKey.get(modelKey)}
               multiple={onToggleModel !== undefined}
+              searching={isSearching}
             />
             {props.listFooter}
           </div>

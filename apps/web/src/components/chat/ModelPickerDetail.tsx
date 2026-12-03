@@ -48,6 +48,7 @@ export function ModelPickerDetail(props: {
   store: ModelPickerHighlightStore;
   resolve: (modelKey: string) => ModelPickerDetailModel | undefined;
   multiple: boolean;
+  searching: boolean;
 }) {
   const gt = useGT();
   const highlightedKey = useSyncExternalStore(props.store.subscribe, props.store.get);
@@ -74,7 +75,7 @@ export function ModelPickerDetail(props: {
   if (!model) {
     return (
       <div
-        className="flex h-9 shrink-0 items-center gap-3 border-t border-border/70 px-3 text-2xs text-muted-foreground"
+        className="mt-auto flex h-9 shrink-0 items-center gap-3 border-t border-border/70 px-3 text-2xs text-muted-foreground"
         aria-hidden="true"
       >
         <span className="flex items-center gap-1">
@@ -93,7 +94,9 @@ export function ModelPickerDetail(props: {
         ) : null}
         <span className="flex items-center gap-1">
           <Kbd>Esc</Kbd>
-          {gt({ context: "keyboard hint: Escape" })`Close`}
+          {props.searching
+            ? gt({ context: "keyboard hint: Escape clears the search" })`Clear`
+            : gt({ context: "keyboard hint: Escape" })`Close`}
         </span>
       </div>
     );
@@ -104,7 +107,7 @@ export function ModelPickerDetail(props: {
   return (
     <div
       data-model-picker-detail
-      className="flex h-9 shrink-0 items-center gap-2 border-t border-border/70 px-3 text-2xs text-muted-foreground"
+      className="mt-auto flex h-9 shrink-0 items-center gap-2 border-t border-border/70 px-3 text-2xs text-muted-foreground"
     >
       {hints && SpeedIcon ? (
         <>

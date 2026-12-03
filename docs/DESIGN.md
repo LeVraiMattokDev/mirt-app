@@ -126,6 +126,45 @@ animations keep their existing `motion-safe` guards.
 Not covered yet: the mobile app and the server's HTML render still use the upstream default palette
 (`T3_CODE_*_THEME_COLORS` in `packages/shared`). Moving them means regenerating the mobile themes.
 
+## Picker
+
+The model and agent picker is the surface people use most after the composer. It borrows from launchers: Raycast
+and Spotlight (type to search, one strong highlight, Esc steps back), the Linear command menu (matches marked in place,
+dense rows), Arc and Vercel's command menus (a quiet footer that teaches the keys), and Cursor's model menu (a model is
+described by what it is good for, not only by its name).
+
+Principles:
+
+- **Keyboard first, pointer equal.** Every action has a key, and the footer shows the keys when nothing is highlighted.
+- **Say why a row matched.** Matched characters are underlined in the signal, so a fuzzy hit is never a mystery.
+- **Describe, don't benchmark.** Hints are indicative (speed, relative cost, context, what a model suits), never
+  numbers that look authoritative.
+- **Never wait on hints.** They come from a static table, so an unknown model still renders at once, just without hints.
+- **Stay fast.** The list stays virtualized. Moving the highlight re-renders only the detail strip, not the list.
+
+Anatomy, left to right and top to bottom: the provider rail (Favorites first), the search field, the rows (provider
+logo, name with matches marked, badges, context size, favorite star, jump shortcut), the detail strip, and, when
+docked in the composer, the effort column.
+
+| Key                                | Action                                                           |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| Type                               | Search every provider                                            |
+| ↑ / ↓                              | Move the highlight                                               |
+| Enter                              | Choose the highlighted model (Shift+Enter adds it, multi-select) |
+| → (end of search text)             | Move to the effort column                                        |
+| ← (empty search), Shift+Tab        | Move to the provider rail                                        |
+| Jump shortcuts (shown in each row) | Choose that row                                                  |
+| Previous / next provider shortcuts | Switch provider tabs                                             |
+| Esc                                | Clear the search; with no search, close                          |
+
+Empty states say what to do next: an empty Favorites tab explains the star, and a search with no results suggests a
+provider or a version and says that Esc clears it.
+
+To add hints, edit [`modelPickerHints.ts`](../apps/web/src/components/chat/modelPickerHints.ts): put an exact slug in
+`MODEL_HINTS_BY_SLUG`, or a family pattern in `MODEL_HINT_FAMILIES` so later versions inherit it. Keys drop path and
+vendor prefixes and turn dots into dashes (`openai/gpt-5.5` becomes `gpt-5-5`). Add a case to
+`modelPickerHints.test.ts`. A new strength needs a label in `ModelPickerDetail.tsx` and translations.
+
 ## Seeing each surface
 
 From the repository root:
@@ -145,7 +184,7 @@ identification → None**. Switch light and dark with **Settings → Appearance 
 | Sidebar and thread list          | Any page. Threads appear once you have at least one (see below).                                                                                                                                                                                                                           |
 | Thread view (messages, tools)    | Start a free replay thread: `node apps/server/src/bin.ts thread start --base-dir .t3 --provider devReplay --model showcase . "Move the rate limiter to Redis" --wait`, then click it in the sidebar. Other scenarios: `command-output`, `todo-list`, `multi-turn`, `approval`, `question`. |
 | New thread, empty state, hero    | The new-thread button next to Search, or `Ctrl+Shift+N` (`Cmd+Shift+N` on macOS).                                                                                                                                                                                                          |
-| Composer, agent and model picker | Any thread; click the model name at the right of the composer.                                                                                                                                                                                                                             |
+| Composer, agent and model picker | Any thread; click the model name at the right of the composer. Empty Favorites: click the star at the top of the rail. No results: type `zzqx`.                                                                                                                                            |
 | Settings                         | The gear at the bottom left of the sidebar, or `/settings`. Appearance is `/settings/appearance`.                                                                                                                                                                                          |
 | Command palette                  | `Ctrl+K` (`Cmd+K` on macOS).                                                                                                                                                                                                                                                               |
 | Diff panel                       | In a thread, click **Changes** in the details card at the top right.                                                                                                                                                                                                                       |
