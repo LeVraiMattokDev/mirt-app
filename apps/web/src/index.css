@@ -2840,7 +2840,8 @@ code {
 /* Texture: grain, halftone dots and a glow in the accent, drawn procedurally (no image assets).
    Grain drives the existing --surface-grain (baked into each chrome surface, see above);
    decorative fields use .texture-field. Nothing animates. Text never sits on a field, and surface
-   grain is light enough to keep the contrast in docs/DESIGN.md. html[data-texture] (Settings →
+   grain is light enough to keep the contrast in docs/DESIGN.md: a light speck peaks at 2.5% ink
+   (3% in rich), which still leaves muted text 4.5:1 on the sidebar. html[data-texture] (Settings →
    Appearance → Texture) picks off, subtle (default) or rich; reduced transparency, more contrast
    and forced colors turn it all off. Mirt's grain tiles apply to the default palette only, so a
    theme keeps its own grain. */
@@ -2860,7 +2861,7 @@ code {
 }
 
 :root:not([data-theme-id]) {
-  --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.094 0 0 0 0 0.075 0.2 0 0 0 -0.1'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.094 0 0 0 0 0.075 0.05 0 0 0 -0.025'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
   --surface-grain-size: 160px 160px;
 
   @variant dark {
@@ -2880,7 +2881,7 @@ html[data-texture="rich"] {
 }
 
 html[data-texture="rich"]:not([data-theme-id]) {
-  --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.094 0 0 0 0 0.075 0.36 0 0 0 -0.18'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.094 0 0 0 0 0.075 0.06 0 0 0 -0.03'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
 
   @variant dark {
     --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.925 0 0 0 0 0.914 0 0 0 0 0.882 0.24 0 0 0 -0.12'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
