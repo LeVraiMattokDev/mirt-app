@@ -8,7 +8,7 @@ live in [`apps/web/src/index.css`](../apps/web/src/index.css); this page explain
 
 - **Paper** is the light theme: warm, slightly sunk off-white, like the logo's background. **Carbon** is the dark
   theme: a warm near-black, never pure `#000` and never blue-black.
-- **Signal red** is the only accent. It is the red square in the logo, the "memory core" every agent docks onto. It
+- **Signal red** is the only accent. It leads the logo (the first arch of the m, the dot on the wordmark's i). It
   marks things that are live or that move work forward: the send button, a working thread, the active row, the focus
   ring, the terminal cursor. On/off controls (switches, checkboxes, radios) are set in ink, so the accent never gets
   spent on settings.
@@ -189,8 +189,8 @@ Anatomy:
   kept per environment in this browser's localStorage (presentation state only; it never reaches the server).
 - **Inspector** (docked in the composer, wider screens): a preview of the highlighted model, or of the one in use when
   nothing is highlighted, with an aura band, the provider tile, name, slug, speed, cost and context pills, and what
-  it suits. Below it, the effort column still names the model its options apply to, so previewing one model while
-  another is in use is never ambiguous; Enter switches.
+  it suits. It is kept compact so the effort column below it keeps three to four rows in view. That column still names
+  the model its options apply to, so previewing one model while another is in use is never ambiguous; Enter switches.
 - **Footer:** the keys. Move, Choose, Add (multi-select) and Effort (docked) hide when the list is empty; Esc reads
   Clear while searching and Close otherwise.
 
@@ -242,13 +242,18 @@ same shapes are watercolor tints around a lighter core. Fine film grain covers b
 Settings → Appearance → **Background** picks the variant, **Subtle** or **Rich** strength, and opt-in **Motion**. The
 boot screen reads the same setting and shows a still CSS echo of the ribbon.
 
-**Text safety.** Inside the new-thread headline and composer area the shader caps the field's luminance at 0.1 on
-carbon (chalk text keeps 4.5:1 up to about 0.14), with a wide feather so no box shows. Behind a thread it caps
-everywhere at 0.03, so the timeline reads as if on plain carbon. On paper it floors luminance at 0.74.
+**Text safety.** Wherever text sits on the field, the shader pulls its luminance toward the canvas so muted text
+(the weakest text on it) keeps 4.5:1: a cap of 0.032 on carbon, a floor of 0.78 on paper. It guards the new-thread
+headline and composer area (with a wide feather so no box shows), the header strip (the top 56 px, fading out by 88),
+and the whole column behind a thread. Luminance is measured with the exact WCAG sRGB transfer and the correction is
+mixed in linear light, so it lands on the limit instead of under it; grain is applied first, so it is guarded too.
+The header has no background of its own, so this guard is what keeps its breadcrumbs and icons legible.
 
 **Cost.** One frame per size, theme or setting change; nothing runs between them unless Motion is on, which renders at
-30 fps and half resolution, pauses in hidden windows and never runs with reduced motion. Without WebGL a static CSS
-gradient stands in. Reduced transparency, more contrast and forced colors hide the field.
+30 fps and half resolution, pauses in hidden windows and never runs with reduced motion. Layout, the canvas color and
+the theme are read on change, never per frame, and the shaders compile once per mount, so switching threads or
+variants only updates uniforms. Without WebGL, or after a lost context until it is restored, a static CSS gradient
+stands in. Reduced transparency, more contrast and forced colors hide the field and skip WebGL entirely.
 
 ### Thinking states
 
@@ -263,8 +268,10 @@ The composer's edge carries the agent's state ([`ComposerSurface.tsx`](../apps/w
 | Answering | The assistant's message is streaming   | Same travel, full ring and a stronger glow                    |
 | Done      | The run ends                           | Everything fades out over 900 ms                              |
 
-An agent waiting on an approval or a question counts as idle: the light rests with it. State comes from the thread's
-phase and its last message (`ChatView`), so listening needs no React state (`:focus-within`). Only the travelling
+An agent waiting on an approval or a question counts as idle: the light rests with it. Pending requests leave the
+runtime "running", so `ChatView` checks them directly alongside the thread's phase and its last message. The ring and
+its travelling light sit on the rounded card (`ComposerSurface.Host`), not on the context row below it; the soft glow
+stays under the whole shell's glass and fades out above the context row, whose muted text sits on glass. Listening needs no React state (`:focus-within`). Only the travelling
 light's `rotate` animates, on its own compositor layer, and only while a run is live; the glow is blurred once and only
 fades. There is no idle pulse: a pulse would repaint forever, which the performance rules forbid. Reduced motion keeps
 the intensities and drops the travel.
