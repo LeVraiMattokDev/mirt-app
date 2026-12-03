@@ -11,7 +11,7 @@ describe("promptLinkSearchFromParams", () => {
   it("round-trips decoded route params into the shared parser", () => {
     const search = promptLinkSearchFromParams({
       prompt: "Fix the bug & add tests = done?",
-      repo: ["LeVraiMattokDev/mirt-app", "ignored/second"],
+      repo: ["pingdotgg/t3code", "ignored/second"],
       provider: "codex",
       screen: "NewTask",
     });

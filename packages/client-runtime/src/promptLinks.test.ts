@@ -29,11 +29,11 @@ describe("findPromptLinkProjects", () => {
     const projects = [
       {
         id: "fork",
-        repositoryIdentity: identity("github.com/LeVraiMattokDev/mirt-app", "github.com/me/t3code"),
+        repositoryIdentity: identity("github.com/pingdotgg/t3code", "github.com/me/t3code"),
       },
       { id: "none", repositoryIdentity: null },
       { id: "recent", repositoryIdentity: identity("github.com/PingDotGG/T3Code") },
-      { id: "older", repositoryIdentity: identity("github.com/LeVraiMattokDev/mirt-app") },
+      { id: "older", repositoryIdentity: identity("github.com/pingdotgg/t3code") },
     ];
     const ids = (owner: string, name: string) =>
       findPromptLinkProjects(projects, { owner, name }).map((project) => project.id);
@@ -44,9 +44,9 @@ describe("findPromptLinkProjects", () => {
 
   it("matches a checkout of the repository's GitCafe mirror", () => {
     const projects = [
-      { id: "gitcafe", repositoryIdentity: identity("git.cafe/LeVraiMattokDev/mirt-app") },
-      { id: "staging", repositoryIdentity: identity("staging.git.cafe/LeVraiMattokDev/mirt-app") },
-      { id: "gitlab", repositoryIdentity: identity("gitlab.com/LeVraiMattokDev/mirt-app") },
+      { id: "gitcafe", repositoryIdentity: identity("git.cafe/pingdotgg/t3code") },
+      { id: "staging", repositoryIdentity: identity("staging.git.cafe/pingdotgg/t3code") },
+      { id: "gitlab", repositoryIdentity: identity("gitlab.com/pingdotgg/t3code") },
     ];
     expect(
       findPromptLinkProjects(projects, { owner: "pingdotgg", name: "t3code" }).map(

@@ -122,11 +122,11 @@ describe("home project scopes", () => {
     const localEnvironmentId = EnvironmentId.make("environment-local");
     const remoteEnvironmentId = EnvironmentId.make("environment-remote");
     const repositoryIdentity = {
-      canonicalKey: "github.com/LeVraiMattokDev/mirt-app",
+      canonicalKey: "github.com/pingdotgg/t3code",
       locator: {
         source: "git-remote" as const,
         remoteName: "origin",
-        remoteUrl: "git@github.com:LeVraiMattokDev/mirt-app.git",
+        remoteUrl: "git@github.com:pingdotgg/t3code.git",
       },
     };
     const projects = [

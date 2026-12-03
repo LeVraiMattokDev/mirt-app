@@ -41,14 +41,14 @@ describe("sanitizeLinkedPrompt", () => {
 describe("parseNewThreadLink", () => {
   it("reads a shared prompt with its optional repository and model", () => {
     const result = parseNewThreadLink(
-      "?prompt=Rate+me&repo=https://github.com/LeVraiMattokDev/mirt-app.git&provider=Codex&model=gpt-5",
+      "?prompt=Rate+me&repo=https://github.com/pingdotgg/t3code.git&provider=Codex&model=gpt-5",
     );
     expect(result).toEqual({
       ok: true,
       value: {
         kind: "new",
         prompt: { text: "Rate me", hiddenCharacters: 0 },
-        repository: { owner: "LeVraiMattokDev", name: "mirt-app" },
+        repository: { owner: "pingdotgg", name: "t3code" },
         provider: "codex",
         model: "gpt-5",
       },
@@ -68,15 +68,15 @@ describe("parseNewThreadLink", () => {
 
   it("reads a pull request link, whose prompt is optional", () => {
     for (const pr of [
-      "LeVraiMattokDev/mirt-app/42",
-      "LeVraiMattokDev/mirt-app%2342",
-      "https://github.com/LeVraiMattokDev/mirt-app/pull/42/files",
+      "pingdotgg/t3code/42",
+      "pingdotgg/t3code%2342",
+      "https://github.com/pingdotgg/t3code/pull/42/files",
     ]) {
       expect(parseNewThreadLink(`?pr=${pr}`)).toEqual({
         ok: true,
         value: {
           kind: "pull-request",
-          pullRequest: { owner: "LeVraiMattokDev", name: "mirt-app", number: 42 },
+          pullRequest: { owner: "pingdotgg", name: "t3code", number: 42 },
           prompt: null,
         },
       });
@@ -111,7 +111,7 @@ describe("link round trips", () => {
   it("builds a link that parses back to the same prompt", () => {
     const link = buildNewThreadLink({
       prompt: "Swear count & rating?",
-      repository: { owner: "LeVraiMattokDev", name: "mirt-app" },
+      repository: { owner: "pingdotgg", name: "t3code" },
       provider: "claudeAgent",
       model: "opus",
     });

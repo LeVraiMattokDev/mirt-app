@@ -83,7 +83,7 @@ const encodeEffectRequest = Schema.encodeSync(Schema.fromJsonString(Orchestratio
 
 const pullRequest = (number: number) => ({
   host: "github.com",
-  repository: "LeVraiMattokDev/mirt-app",
+  repository: "pingdotgg/t3code",
   number,
 });
 
@@ -116,7 +116,7 @@ const watch = (threadId: ThreadId, number: number) =>
       threadId,
       ...pullRequest(number),
       watching: true,
-      link: { url: `https://github.com/LeVraiMattokDev/mirt-app/pull/${number}`, source: "agent" },
+      link: { url: `https://github.com/pingdotgg/t3code/pull/${number}`, source: "agent" },
     });
   });
 

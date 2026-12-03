@@ -81,7 +81,7 @@ describe("thread links", () => {
   });
 
   it("rejects other links and an empty id", () => {
-    expect(parseThreadLinkHref("https://github.com/LeVraiMattokDev/mirt-app")).toBeNull();
+    expect(parseThreadLinkHref("https://github.com/pingdotgg/t3code")).toBeNull();
     expect(parseThreadLinkHref("mirt-thread://v1/")).toBeNull();
     expect(parseThreadLinkHref("mirt-thread://v1/ ")).toBeNull();
     expect(parseThreadLinkHref("mirt-thread://v2/env-1")).toBeNull();

@@ -38,6 +38,8 @@ const REPOSITORY_RAW_URL = "https://raw.githubusercontent.com/LeVraiMattokDev/mi
 const KEEP_UPSTREAM_REFERENCES =
   /^(evals\/|packaging\/|patches\/|apps\/(mobile|web)\/deps\/|apps\/server\/src\/provider\/ModelManifest\.ts$|scripts\/lib\/linux-arm64-sea\.ts$)/;
 
+const KEEP_UPSTREAM_REFERENCES_AND_TESTS = new RegExp(`${KEEP_UPSTREAM_REFERENCES.source}|${TEST_FILES.source}`);
+
 const INSTALL_IDENTITY_PATHS =
   /^(apps\/desktop\/(scripts\/electron-launcher\.mjs|src\/(electron\/ElectronProtocol|app\/DesktopUserData|compileCache|snapShot\/(GnomeCaptureSetup|HyprlandSnapShot|KdeSnapShot))\.ts)|apps\/server\/src\/(cliCompileCache|serviceLauncher|cloud\/bootService)\.ts|packages\/shared\/src\/(codexAuthHandoff|promptLinks|managedPolicyFile)\.ts|apps\/mobile\/src\/features\/agent-awareness\/androidNotifications\.ts|scripts\/build-desktop-artifact\.ts)$/;
 
@@ -81,7 +83,7 @@ const RULES: ReadonlyArray<Rule> = [
   { pattern: /https:\/\/t3\.codes\/install\.(sh|ps1)/g, replacement: `${REPOSITORY_RAW_URL}/scripts/install.$1` },
   { pattern: /https:\/\/t3\.codes\/(?:download|mobile)\b/g, replacement: `${REPOSITORY_URL}/releases` },
   { pattern: /https:\/\/t3\.codes(?=[\s"'`)<\]]|$)/g, replacement: REPOSITORY_URL },
-  { pattern: /\bpingdotgg\/t3code\b/g, replacement: "LeVraiMattokDev/mirt-app", except: KEEP_UPSTREAM_REFERENCES },
+  { pattern: /\bpingdotgg\/t3code\b/g, replacement: "LeVraiMattokDev/mirt-app", except: KEEP_UPSTREAM_REFERENCES_AND_TESTS },
   // Test fixtures name upstream repositories on purpose; the few tests that mirror a real constant are updated by hand.
   { pattern: /\bsnap-shot@t3\.codes\b/g, replacement: "snap-shot@mirt.invalid" },
   { pattern: /\b([A-Za-z0-9._-]+)@t3\.codes\b/g, replacement: "$1@mirt.invalid", except: /^(SECURITY\.md|TRADEMARK\.md)$/ },
