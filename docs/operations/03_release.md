@@ -1,5 +1,10 @@
 # Release Runbook
 
+> **Fork note.** This is the upstream project's runbook, kept for reference. Mirt has no release pipeline yet: the
+> workflows it names (`release.yml`, `deploy-relay.yml`, the mobile and preview workflows) are not in this
+> repository, and the scripts only they ran were removed (see "Removed upstream tooling" in
+> [FORK.md](../FORK.md)). Building a desktop artifact locally still works with `vp run dist:desktop:*`.
+
 Unified release workflow: `.github/workflows/release.yml`. Beta is a product label, not a release channel—channels remain `stable` and `nightly` (plus `preview` for maintainer test builds).
 
 ## Channels and triggers

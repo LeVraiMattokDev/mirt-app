@@ -115,6 +115,30 @@ describe("Store", () => {
     expect(e3.data).toEqual({ result: "r" });
   });
 
+  it("returns an appended event exactly as a later read returns it", () => {
+    const { store, project, session } = seed();
+    const task = store.createTask({ sessionId: session.id, prompt: "a", agentId: "mock" });
+    const data = { text: "x", model: undefined, usage: { tokens: 3 } };
+    const appended = store.appendEvent({
+      projectId: project.id,
+      sessionId: session.id,
+      taskId: task.id,
+      type: "agent.message",
+      data,
+    });
+    data.usage.tokens = 99;
+    expect(appended).toStrictEqual(store.listEvents({ taskId: task.id })[0]);
+    expect(appended.data).toStrictEqual({ text: "x", usage: { tokens: 3 } });
+  });
+
+  it("commits to a database file without an fsync per event", () => {
+    const store = new Store(join(tmpDir(), "mirt.db"));
+    expect(store.db.prepare("PRAGMA journal_mode").get()).toEqual({ journal_mode: "wal" });
+    // 1 is NORMAL: fsync at WAL checkpoints, not on every commit.
+    expect(store.db.prepare("PRAGMA synchronous").get()).toEqual({ synchronous: 1 });
+    store.close();
+  });
+
   it("stores project memory, pinned first then newest, with search and updates", () => {
     const { store, project, session } = seed();
     const a = store.addMemory({ projectId: project.id, kind: "fact", content: "Uses pnpm 100%" });

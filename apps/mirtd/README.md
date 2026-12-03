@@ -112,4 +112,4 @@ test/         vitest suites + fixtures (fake claude CLI, stream-json samples)
 - [ ] Per-project agent/model defaults, event retention and compaction
 - [ ] Auth beyond the local token, remote access, multi-user
 - [ ] Integration items for the frontend (a T3 Code fork using a `provider-mirt` driver; see [the integration doc](docs/frontend-integration-t3-fork.md#d-backend-changes-that-would-ease-the-integration)): streaming message deltas, item-shaped projection, approval/permission requests, per-task permission mode, idempotent task creation, reasoning events, cursor pagination for list endpoints
-- [ ] The UI: a rebranded fork of T3 Code, in its own repository
+- [x] The UI: the Mirt app in this repository (a rebranded fork of T3 Code), connected through `packages/provider-mirt`

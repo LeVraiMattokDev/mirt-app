@@ -46,6 +46,12 @@ Where conflicts show up:
 - Translation catalogs (`apps/*/src/i18n/translations/*.json`): take upstream's, then run the rebrand script.
 - `.github/workflows/`: removed from this fork, see TODOs. Do not re-add upstream's workflows blindly: they publish to
   T3's infrastructure.
+- Files this fork deleted (see "Removed upstream tooling" below): when upstream changes one, the merge stops with
+  `CONFLICT (modify/delete)`. Keep them deleted, unless you now want that tool:
+
+  ```bash
+  git status --porcelain | awk '$1 == "DU" { print $2 }' | xargs -r git rm
+  ```
 
 ## What was rebranded
 
@@ -81,6 +87,53 @@ Where conflicts show up:
   - legal and privacy links (`apps/web/src/legalLinks.ts`, FAQ, telemetry doc) no longer claim T3's policies.
 - **Repository metadata.** `.github` issue templates, security policy and triage playbook point to this repository.
   Upstream GitHub Actions workflows were removed from the import.
+
+## Removed upstream tooling
+
+Upstream's GitHub Actions workflows are not in this repository, so the files only they ran were dead code (three of
+their tests read workflow files that no longer exist and failed). They were deleted rather than left to rot. Restore
+any of them with `git checkout upstream/main -- <path>`.
+
+- `.github/actions/` (composite actions for upstream's CI, EAS builds and build tags).
+- `.github/scripts/`: the nightly release check, the Google Play APK mirror, mobile preview records and comments,
+  the release and mobile version setters, the preview bundle stager, the test-delta comment, and the tests of the
+  release, web-preview and credential workflows. `ci-changes.cjs` (used by `vp run check:changed`),
+  `thread-transfer-report.cjs` and `pr-limits.cjs` stay.
+- `scripts/`: `release-smoke.ts` (and the `release:smoke` script), `resolve-nightly-release.ts`,
+  `resolve-previous-release-tag.ts`, `generate-release-notes.ts`, `notify-discord-release.ts`,
+  `merge-update-manifests.ts`, `merge-release-update-manifests.ts`, `lib/update-manifest.ts` and
+  `smoke-cli-archive.ts`.
+- `apps/web/scripts/verify-built-boot.ts` (a CI-only boot check of the built web client).
+- `.task-cache.json`, which pointed Vite+'s remote task cache at a T3-operated endpoint. Without it the remote cache
+  is off (`infra/task-cache/src/remoteCache.ts` returns nothing) and tasks use the local cache only.
+
+Desktop packaging (`scripts/build-desktop-artifact.ts` and what it imports), the CLI archive and npm launcher
+builders, and `scripts/smoke-desktop-app.ts` were kept: they are what a Mirt release would start from.
+
+## Lighter checkouts and installs
+
+Both are optional and change nothing in the repository, so they cost nothing at merge time. The numbers were measured
+on Linux x64 on 2026-12-03.
+
+- **Skip the vendored reference repositories.** `.repos/` holds about 24,500 of the roughly 33,900 tracked files. They are read-only
+  references for agents working on Effect or the relay. A sparse checkout leaves them out: a new worktree went from
+  33,878 files, 502 MB and 3.3 s to 9,392 files, 246 MB and 1.7 s. Read a skipped file with
+  `git show origin/main:.repos/<path>`.
+
+  ```bash
+  git sparse-checkout set --no-cone '/*' '!/.repos/'    # undo: git sparse-checkout disable
+  ```
+
+- **Install without the cloud and mobile toolchains.** For work on the server, web, desktop, `mirtd` and the packages,
+  leave out the relay and task-cache infrastructure (Cloudflare and Alchemy tooling), the mobile app and the marketing
+  stub: `node_modules` went from 3,582 MB and 1,790 packages to 1,850 MB and 1,334. Run it directly in a checkout that
+  has no `node_modules` yet (a `pnpm run` script would install everything first); `vp i` brings the rest back.
+
+  ```bash
+  pnpm install --frozen-lockfile --filter '!./infra/*' --filter '!@t3tools/mobile' --filter '!@t3tools/marketing'
+  ```
+
+  Tasks of the skipped workspaces (and repo-wide `vp run typecheck` or `vp run test`) need the full install.
 
 ## What was intentionally left
 
