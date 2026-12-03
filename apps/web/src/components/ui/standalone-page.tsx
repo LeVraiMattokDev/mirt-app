@@ -24,7 +24,7 @@ export function StandalonePageHeader({
     <>
       <div className="flex items-baseline justify-between gap-3 text-muted-foreground">
         <span className="flex items-baseline gap-1.5" role="img" aria-label="Mirt">
-          <MirtWordmark className="h-5 w-auto shrink-0 text-foreground" aria-hidden />
+          <MirtWordmark className="text-lg text-foreground" />
         </span>
         {context ? <span className="text-sm">{context}</span> : null}
       </div>

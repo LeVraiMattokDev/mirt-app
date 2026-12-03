@@ -4,7 +4,7 @@
 export const MIRT_COLORS = {
   cream: "#F2EEE6",
   ink: "#171813",
-  vermilion: "#DA4622",
+  vermilion: "#D2401C",
 } as const;
 
 const MARK_BOUNDS = { x: 205, y: 255, width: 614, height: 513 } as const;

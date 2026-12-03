@@ -107,7 +107,16 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
    * Compact UI geometry. Keep these values semantic so sidebar, palette,
    * tooltip, and toolbar controls cannot quietly drift apart.
    */
-  --control-radius: 0.5rem;
+  --control-radius: 0.3125rem;
+  /* Motion tokens. Durations stay short so nobody waits on an animation;
+     --motion-ease settles fast and has no overshoot. Animate transform and
+     opacity only (AGENTS.md: no repainting blur or large shadows). */
+  --motion-instant: 80ms;
+  --motion-quick: 140ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --sidebar-content-inset: 0.5rem;
   --sidebar-control-gap: 0.5rem;
   --sidebar-icon-color: color-mix(
@@ -179,9 +188,10 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
    default stacks are mirrored in `appearanceFonts.ts`. */
 @theme {
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif;
+    "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-mono:
-    ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    ui-monospace, "SF Mono", "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, "Liberation Mono",
+    monospace;
 }
 
 @theme inline {
@@ -190,6 +200,13 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
      3xs is 10px. Provider icon overlays use 4xs (8px) and 5xs (7px) to fit
      their smaller badges. Registered with tailwind-merge in
      lib/utils.ts so cn() treats them as font sizes, not colours. */
+  /* Display: the one large type moment (the new-thread headline). Inter's
+     opsz axis renders it as Inter Display; tight tracking keeps it compact. */
+  --text-display: 2rem;
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.032em;
+  --text-display--font-weight: 600;
+  --tracking-display: -0.032em;
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: calc(1 / 0.6875);
   --text-3xs: 0.625rem;
@@ -199,13 +216,13 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --text-5xs: 0.4375rem;
   --text-5xs--line-height: 1;
   /* Motion. drawer is the decelerating curve for surfaces that slide or pop in
-     (composer context, pills). */
+     (composer context, pills). The --motion-* tokens in :root cover the rest. */
   --inset-shadow-control-highlight: 0 1px rgb(255 255 255 / 16%);
   --inset-shadow-control-pressed: 0 1px rgb(0 0 0 / 8%);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   /* The composer's elevation: a soft drop pulled in under the surface, shared
      by the composer, its context strip and attached banners. */
-  --shadow-composer: 0 1px 2px rgb(0 0 0 / 5%);
+  --shadow-composer: 0 1px 0 rgb(23 24 19 / 4%), 0 8px 24px -16px rgb(23 24 19 / 22%);
   --shadow-composer-dark: 0 14px 32px -18px rgb(0 0 0 / 75%);
   /* Overlap the lower toolbar backdrop by one pixel to cover the composer seam. */
   --spacing-composer-seam: calc(var(--spacing) * 4 - 1px);
@@ -279,6 +296,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --color-secondary-foreground: var(--contrast-secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-control-checked: var(--control-checked);
+  --color-control-checked-foreground: var(--control-checked-foreground);
   --color-primary: var(--primary);
   --color-popover-foreground: var(--contrast-popover-foreground);
   --color-popover: var(--popover);
@@ -712,37 +731,37 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     background-color: color-mix(in oklab, var(--primary) 45%, transparent);
   }
   :root {
-    /* Keep the original Mirt artwork palettes as the defaults. Built-in
-       themes override them with their own pigments in the components layer. */
-    --stage-art-top: oklch(0.782169 0.123386 240.226);
-    --stage-art-mid: oklch(0.616111 0.195824 259.735);
-    --stage-art-bottom: oklch(0.441553 0.232394 265.474);
-    --stage-art-highlight: oklch(0.951597 0.037289 215.482);
-    --stage-art-secondary: oklch(0.794668 0.12136 235.46);
-    --stage-art-tertiary: oklch(0.678991 0.170261 275.365);
-    --stage-art-line: oklch(0.959666 0.029238 218.179);
-    --stage-art-celeste-highlight: oklch(0.968763 0.045822 196.42);
-    --stage-art-celeste-secondary: oklch(0.827395 0.126071 211.26);
-    --stage-art-violet-highlight: oklch(0.895381 0.053248 286.447);
-    --stage-art-grid-line: oklch(0.966822 0.01757 239.99);
-    --stage-night-base-top: oklch(0.283792 0.117327 297.201);
-    --stage-night-base-mid: oklch(0.227147 0.086086 277.99);
-    --stage-night-base-bottom: oklch(0.200528 0.055699 261.216);
+    /* Stage artwork (dev and nightly builds) is drawn in the Signal and
+       Carbon pigments. Built-in themes override these in the components layer. */
+    --stage-art-top: oklch(0.7 0.15 40);
+    --stage-art-mid: oklch(0.585 0.19 35);
+    --stage-art-bottom: oklch(0.38 0.12 32);
+    --stage-art-highlight: oklch(0.965 0.025 75);
+    --stage-art-secondary: oklch(0.78 0.12 55);
+    --stage-art-tertiary: oklch(0.62 0.17 28);
+    --stage-art-line: oklch(0.97 0.02 75);
+    --stage-art-celeste-highlight: oklch(0.96 0.03 80);
+    --stage-art-celeste-secondary: oklch(0.8 0.11 70);
+    --stage-art-violet-highlight: oklch(0.92 0.04 50);
+    --stage-art-grid-line: oklch(0.96 0.02 70);
+    --stage-night-base-top: oklch(0.3 0.04 45);
+    --stage-night-base-mid: oklch(0.23 0.025 50);
+    --stage-night-base-bottom: oklch(0.18 0.012 70);
     --stage-night-top: var(--stage-night-base-top);
     --stage-night-mid: var(--stage-night-base-mid);
     --stage-night-bottom: var(--stage-night-base-bottom);
-    --stage-night-highlight: oklch(0.707246 0.157418 252.091);
-    --stage-night-secondary: oklch(0.600473 0.182225 277.296);
-    --stage-night-tertiary: oklch(0.62583 0.210886 305.994);
-    --stage-night-line: oklch(0.938794 0.029114 273.103);
-    --stage-night-glow-highlight: oklch(0.553749 0.176543 271.958);
-    --stage-night-glow-secondary: oklch(0.345571 0.117466 273.568);
-    --stage-night-sparkle: oklch(0.880867 0.057747 269.011);
+    --stage-night-highlight: oklch(0.72 0.16 40);
+    --stage-night-secondary: oklch(0.6 0.15 35);
+    --stage-night-tertiary: oklch(0.68 0.12 70);
+    --stage-night-line: oklch(0.93 0.03 70);
+    --stage-night-glow-highlight: oklch(0.56 0.17 35);
+    --stage-night-glow-secondary: oklch(0.33 0.07 40);
+    --stage-night-sparkle: oklch(0.9 0.05 70);
 
     @variant dark {
-      --stage-art-top: oklch(0.581473 0.149124 256.9);
-      --stage-art-mid: oklch(0.456509 0.159377 261.945);
-      --stage-art-bottom: oklch(0.291327 0.136578 267.649);
+      --stage-art-top: oklch(0.56 0.15 38);
+      --stage-art-mid: oklch(0.43 0.13 34);
+      --stage-art-bottom: oklch(0.24 0.05 30);
     }
   }
 
@@ -769,6 +788,29 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   }
   body {
     @apply text-foreground relative;
+    /* Inter with a tailed l and a serifed I, so Il1 never collide in paths,
+       ids and model names. The opsz axis turns large sizes into Inter Display. */
+    font-feature-settings: "cv05", "cv08";
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background-color: color-mix(in srgb, var(--primary) 22%, transparent);
+  }
+  :where(h1, h2, h3) {
+    letter-spacing: -0.015em;
+  }
+}
+
+/* With reduced motion, state transitions snap. 1ms rather than 0 keeps
+   transitionend firing for code that waits on it. Keyframe animations opt out
+   individually (motion-safe), so spinners keep turning. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -1151,10 +1193,41 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   animation-duration: 0s !important;
 }
 
+/* Mirt palette: Paper (light) and Carbon (dark), one Signal accent taken from
+   the logo's square. Primitives are named by material; the semantic roles
+   below map onto them. docs/DESIGN.md has the table and contrast ratios. */
+:root {
+  --mirt-paper: #f2eee6;
+  --mirt-paper-sunk: #e9e4d8;
+  --mirt-paper-raised: #fbf9f4;
+  --mirt-paper-press: #e4ded1;
+  --mirt-ink: #171813;
+  --mirt-ink-2: #3f3d36;
+  --mirt-ink-3: #66625a;
+  --mirt-rule: #dbd5c7;
+  --mirt-rule-strong: #c6bfaf;
+  --mirt-carbon: #151513;
+  --mirt-carbon-sunk: #0f0f0d;
+  --mirt-carbon-raised: #1c1c19;
+  --mirt-carbon-press: #262622;
+  --mirt-chalk: #ece9e1;
+  --mirt-chalk-3: #a19d92;
+  --mirt-carbon-rule: #2a2925;
+  --mirt-carbon-rule-strong: #3b3a34;
+  --mirt-signal: #d2401c;
+  --mirt-signal-hover: #bb3814;
+  --mirt-signal-ink: #b3330f;
+  --mirt-signal-bright: #f0714b;
+  --mirt-moss: #3d6838;
+  --mirt-ochre: #855408;
+  --mirt-carmine: #b42335;
+  --mirt-steel: #2f5c85;
+}
+
 :root {
   color-scheme: light;
-  --radius: 0.5rem;
-  --background: var(--color-zinc-25);
+  --radius: 0.375rem;
+  --background: var(--mirt-paper);
   --app-chrome-background: var(--background);
   --toolbar-background: var(--app-chrome-background);
   --toolbar-foreground: var(--foreground);
@@ -1162,159 +1235,167 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --toolbar-control: var(--popover);
   --toolbar-control-foreground: var(--foreground);
   --toolbar-control-hover: var(--accent);
-  --surface-raised: color-mix(in srgb, var(--card) 20%, transparent);
-  --foreground: var(--color-zinc-900);
-  --card: var(--color-white);
-  --card-foreground: var(--color-zinc-900);
-  --popover: var(--color-white);
-  --popover-foreground: var(--color-zinc-900);
-  --primary: oklch(0.488 0.217 264);
-  --primary-foreground: var(--color-white);
-  --secondary: var(--color-zinc-50);
-  --secondary-foreground: var(--color-zinc-800);
-  --muted: var(--color-zinc-50);
-  --muted-foreground: var(--color-zinc-500);
+  --surface-raised: color-mix(in srgb, var(--card) 40%, transparent);
+  --foreground: var(--mirt-ink);
+  --card: var(--mirt-paper-raised);
+  --card-foreground: var(--mirt-ink);
+  --popover: var(--mirt-paper-raised);
+  --popover-foreground: var(--mirt-ink);
+  --primary: var(--mirt-signal);
+  --primary-foreground: #fff;
+  /* On/off controls (switch, checkbox, radio) are set in ink, so the signal
+     stays reserved for sending, live state and focus. */
+  --control-checked: var(--mirt-ink);
+  --control-checked-foreground: var(--mirt-paper);
+  --secondary: var(--mirt-paper-sunk);
+  --secondary-foreground: var(--mirt-ink-2);
+  --muted: var(--mirt-paper-sunk);
+  --muted-foreground: var(--mirt-ink-3);
   --placeholder: var(--muted-foreground);
   --secondary-label: var(--muted-foreground);
   --icon-muted: var(--muted-foreground);
-  /* One step past the accent, so a user turn stands off the near-white canvas. */
-  --message-surface: color-mix(in srgb, var(--color-zinc-200) 55%, var(--color-zinc-100));
+  /* A user turn is set on pressed paper, one step below the canvas. */
+  --message-surface: var(--mirt-paper-press);
   --message-foreground: var(--foreground);
   --message-action: var(--primary);
   --message-action-foreground: var(--primary-foreground);
-  --message-action-hover: color-mix(in srgb, var(--primary) 90%, var(--background));
-  --accent: var(--color-zinc-100);
-  --accent-foreground: var(--color-zinc-900);
-  --error: var(--color-red-500);
-  --error-foreground: var(--color-red-700);
+  --message-action-hover: var(--mirt-signal-hover);
+  --accent: color-mix(in srgb, var(--mirt-ink) 6%, transparent);
+  --accent-foreground: var(--mirt-ink);
+  /* Carmine, not the signal: an error must never read as the brand accent. */
+  --error: var(--mirt-carmine);
+  --error-foreground: var(--mirt-carmine);
   --tool-error-icon: var(--error);
   --error-surface: color-mix(in srgb, var(--error) 8%, transparent);
   --destructive: var(--error);
-  --border: var(--color-zinc-200);
-  --input: var(--color-zinc-300);
-  --ring: var(--primary);
+  --border: var(--mirt-rule);
+  --input: var(--mirt-rule-strong);
+  --ring: var(--mirt-signal);
   --destructive-foreground: var(--error-foreground);
-  --info: var(--color-blue-500);
-  --info-foreground: var(--color-blue-700);
+  --info: var(--mirt-steel);
+  --info-foreground: var(--mirt-steel);
   /* Messages from a guest link, and the sidebar Request status. */
-  --guest: var(--color-fuchsia-500);
-  --guest-foreground: var(--color-fuchsia-600);
-  --guest-surface: color-mix(in srgb, var(--guest) 14%, var(--message-surface));
-  --success: var(--color-emerald-500);
-  --success-foreground: var(--color-emerald-700);
-  --warning: var(--color-amber-500);
-  --warning-foreground: var(--color-amber-700);
-  --warning-surface: color-mix(in srgb, var(--warning) 8%, transparent);
-  --update: var(--primary);
-  --update-foreground: var(--primary);
-  /* Keep every sidebar primitive on the same light surface hierarchy, including
-     portaled mobile sheets and settings navigation outside the app sidebar. */
-  --sidebar: var(--color-zinc-50);
+  --guest: #8a3f8f;
+  --guest-foreground: #7a3380;
+  --guest-surface: color-mix(in srgb, var(--guest) 12%, var(--message-surface));
+  --success: #4f8a48;
+  --success-foreground: var(--mirt-moss);
+  --warning: #c08422;
+  --warning-foreground: var(--mirt-ochre);
+  --warning-surface: color-mix(in srgb, var(--warning) 10%, transparent);
+  --update: var(--mirt-signal);
+  --update-foreground: var(--mirt-signal-ink);
+  --sidebar: var(--mirt-paper-sunk);
   --sidebar-foreground: var(--foreground);
   --sidebar-muted-foreground: var(--muted-foreground);
-  --sidebar-control-surface: var(--color-zinc-100);
-  --sidebar-row-hover: var(--color-zinc-25);
-  --sidebar-row-active: var(--color-white);
-  --sidebar-row-selected: var(--color-white);
+  --sidebar-control-surface: var(--mirt-paper-press);
+  --sidebar-row-hover: color-mix(in srgb, var(--mirt-ink) 4%, transparent);
+  --sidebar-row-active: var(--mirt-paper-raised);
+  --sidebar-row-selected: var(--mirt-paper-raised);
   --sidebar-border: var(--border);
   --sidebar-stage-fade: var(--sidebar);
-  --code-background: color-mix(in srgb, var(--card) 90%, var(--background));
+  --code-background: var(--mirt-paper-raised);
   --code-foreground: var(--foreground);
   --terminal-background: var(--background);
   --terminal-foreground: var(--foreground);
-  --terminal-cursor: rgb(38 56 78);
-  --terminal-selection-background: rgb(37 63 99 / 20%);
+  --terminal-cursor: var(--mirt-signal);
+  --terminal-selection-background: rgb(210 64 28 / 18%);
 
   @variant dark {
     color-scheme: dark;
-    /* The canvas is true black, matching the sidebar. Raised surfaces keep the tone they had
-       over neutral-950, so cards, popovers, and the composer still lift. Borders and hover
-       states provide separation without milky gray fills. */
-    --background: #000;
-    --surface-raised: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
-    --foreground: var(--color-neutral-100);
-    --card: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
-    --card-foreground: var(--color-neutral-100);
-    --popover: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
-    --popover-foreground: var(--color-neutral-100);
-    --primary: oklch(0.571 0.21 264);
-    --secondary: --alpha(var(--color-white) / 3%);
-    --secondary-foreground: var(--color-neutral-100);
-    --muted: --alpha(var(--color-white) / 3%);
-    --muted-foreground: var(--color-neutral-400);
-    --accent: --alpha(var(--color-white) / 4%);
-    --accent-foreground: var(--color-neutral-100);
-    /* A user turn sits above the composer tone, level with the selected sidebar row. */
-    --message-surface: color-mix(in srgb, var(--color-neutral-950) 92%, var(--color-white));
-    --error: color-mix(in srgb, var(--color-red-500) 90%, var(--color-white));
-    --error-foreground: var(--color-red-400);
-    --tool-error-icon: #fca5a5;
-    --error-surface: color-mix(in srgb, var(--error) 16%, transparent);
-    --border: --alpha(var(--color-white) / 8%);
-    --input: --alpha(var(--color-white) / 11%);
-    --info-foreground: var(--color-blue-400);
-    --guest-foreground: var(--color-fuchsia-300);
-    --success-foreground: var(--color-emerald-400);
-    --warning-foreground: var(--color-amber-400);
-    --warning-surface: color-mix(in srgb, var(--warning) 16%, transparent);
-    --update-foreground: var(--color-blue-400);
-    --sidebar: var(--card);
+    /* Carbon, not black: a warm near-black canvas, a sunk sidebar, and raised
+       surfaces one step up. Hairlines carry the structure. */
+    --background: var(--mirt-carbon);
+    --surface-raised: var(--mirt-carbon-raised);
+    --foreground: var(--mirt-chalk);
+    --card: var(--mirt-carbon-raised);
+    --card-foreground: var(--mirt-chalk);
+    --popover: var(--mirt-carbon-raised);
+    --popover-foreground: var(--mirt-chalk);
+    --primary: var(--mirt-signal);
+    --control-checked: var(--mirt-chalk);
+    --control-checked-foreground: var(--mirt-carbon);
+    --secondary: color-mix(in srgb, var(--mirt-chalk) 4%, transparent);
+    --secondary-foreground: var(--mirt-chalk);
+    --muted: color-mix(in srgb, var(--mirt-chalk) 4%, transparent);
+    --muted-foreground: var(--mirt-chalk-3);
+    --accent: color-mix(in srgb, var(--mirt-chalk) 6%, transparent);
+    --accent-foreground: var(--mirt-chalk);
+    --message-surface: var(--mirt-carbon-press);
+    --message-action-hover: var(--mirt-signal-hover);
+    /* Fills (destructive buttons) carry white text; error text uses the lighter foreground. */
+    --error: #c43242;
+    --error-foreground: #ee7b82;
+    --tool-error-icon: #ee7b82;
+    --error-surface: color-mix(in srgb, var(--error) 14%, transparent);
+    --border: var(--mirt-carbon-rule);
+    --input: var(--mirt-carbon-rule-strong);
+    --info: #6f9cc8;
+    --info-foreground: #8fb4d9;
+    --guest: #c07ac4;
+    --guest-foreground: #d79bdb;
+    --success: #6fa868;
+    --success-foreground: #8cc285;
+    --warning: #d9a441;
+    --warning-foreground: #e2b45c;
+    --warning-surface: color-mix(in srgb, var(--warning) 14%, transparent);
+    --update-foreground: var(--mirt-signal-bright);
+    --sidebar: var(--mirt-carbon-sunk);
     --sidebar-control-surface: var(--muted);
     --sidebar-row-hover: var(--accent);
-    --sidebar-row-active: var(--accent);
-    --sidebar-row-selected: var(--muted);
-    --sidebar-stage-fade: var(--card);
-    --terminal-cursor: rgb(180 203 255);
-    --terminal-selection-background: rgb(180 203 255 / 25%);
+    --sidebar-row-active: var(--mirt-carbon-raised);
+    --sidebar-row-selected: var(--mirt-carbon-raised);
+    --sidebar-stage-fade: var(--sidebar);
+    --code-background: var(--mirt-carbon-sunk);
+    --terminal-cursor: var(--mirt-signal-bright);
+    --terminal-selection-background: rgb(240 113 75 / 24%);
   }
 }
 
-/* Keep both sidebar implementations (default and legacy) on the same quiet
-   zinc hierarchy: zinc-50 navigation, zinc-25 hover, and white selected/raised
-   surfaces. */
+/* Both sidebar implementations (default and legacy) read the same palette, so
+   portaled sheets and settings navigation match the app sidebar. */
 [data-app-sidebar] {
-  --background: var(--color-zinc-25);
-  --foreground: var(--color-zinc-900);
-  --card: var(--color-white);
-  --card-foreground: var(--color-zinc-900);
-  --accent: var(--color-zinc-100);
-  --accent-foreground: var(--color-zinc-900);
-  --muted: var(--color-zinc-50);
-  --muted-foreground: var(--color-zinc-500);
-  --border: var(--color-zinc-200);
-  --input: var(--color-zinc-300);
-  --sidebar: var(--color-zinc-50);
-  --sidebar-foreground: var(--color-zinc-900);
-  --sidebar-muted-foreground: var(--color-zinc-500);
-  --sidebar-control-surface: var(--color-zinc-100);
-  --sidebar-row-hover: var(--color-zinc-25);
-  --sidebar-row-active: var(--color-white);
-  --sidebar-row-selected: var(--color-white);
-  --sidebar-border: var(--color-zinc-200);
+  --background: var(--mirt-paper);
+  --foreground: var(--mirt-ink);
+  --card: var(--mirt-paper-raised);
+  --card-foreground: var(--mirt-ink);
+  --accent: color-mix(in srgb, var(--mirt-ink) 6%, transparent);
+  --accent-foreground: var(--mirt-ink);
+  --muted: var(--mirt-paper-sunk);
+  --muted-foreground: var(--mirt-ink-3);
+  --border: var(--mirt-rule);
+  --input: var(--mirt-rule-strong);
+  --sidebar: var(--mirt-paper-sunk);
+  --sidebar-foreground: var(--mirt-ink);
+  --sidebar-muted-foreground: var(--mirt-ink-3);
+  --sidebar-control-surface: var(--mirt-paper-press);
+  --sidebar-row-hover: color-mix(in srgb, var(--mirt-ink) 4%, transparent);
+  --sidebar-row-active: var(--mirt-paper-raised);
+  --sidebar-row-selected: var(--mirt-paper-raised);
+  --sidebar-border: var(--mirt-rule);
   --sidebar-stage-fade: var(--sidebar);
 
   @variant dark {
-    --background: #000;
-    --foreground: #f1f3f7;
-    --card: #000;
+    --background: var(--mirt-carbon);
+    --foreground: var(--mirt-chalk);
+    --card: var(--mirt-carbon-sunk);
     --card-foreground: var(--foreground);
-    --accent: #191a1d;
-    --accent-foreground: #f7f9ff;
-    --muted: #0a0a0a;
-    --muted-foreground: #a3a3a3;
-    --border: rgb(255 255 255 / 8%);
-    --input: rgb(255 255 255 / 18%);
-    --sidebar: var(--card);
+    --accent: color-mix(in srgb, var(--mirt-chalk) 6%, transparent);
+    --accent-foreground: var(--mirt-chalk);
+    --muted: color-mix(in srgb, var(--mirt-chalk) 4%, transparent);
+    --muted-foreground: var(--mirt-chalk-3);
+    --border: var(--mirt-carbon-rule);
+    --input: var(--mirt-carbon-rule-strong);
+    --sidebar: var(--mirt-carbon-sunk);
     --sidebar-foreground: var(--foreground);
     --sidebar-muted-foreground: var(--muted-foreground);
     --sidebar-control-surface: var(--muted);
-    --sidebar-row-hover: color-mix(in srgb, var(--contrast-foreground) 8%, transparent);
-    --sidebar-row-active: color-mix(in srgb, var(--contrast-foreground) 11%, transparent);
-    --sidebar-row-selected: color-mix(in srgb, var(--contrast-foreground) 7%, transparent);
-    --sidebar-border: var(--border);
-    --sidebar-stage-fade: var(--card);
-    /* Row metadata sits a step below read titles (75% white). */
-    --secondary-label: #8f8f8f;
+    --sidebar-row-hover: color-mix(in srgb, var(--contrast-foreground) 5%, transparent);
+    --sidebar-row-active: var(--mirt-carbon-raised);
+    --sidebar-row-selected: var(--mirt-carbon-raised);
+    --sidebar-border: var(--mirt-carbon-rule);
+    --sidebar-stage-fade: var(--sidebar);
+    --secondary-label: #8f8b81;
   }
 }
 
@@ -1384,6 +1465,8 @@ html[data-theme-id]:not([data-theme-id=""]) {
      a distinct action color make these identical. */
   --primary: var(--app-theme-message-action);
   --primary-foreground: var(--app-theme-message-action-foreground);
+  --control-checked: var(--primary);
+  --control-checked-foreground: var(--primary-foreground);
   --secondary: var(--app-theme-secondary);
   --secondary-foreground: var(--app-theme-secondary-foreground);
   --muted: var(--app-theme-muted);
