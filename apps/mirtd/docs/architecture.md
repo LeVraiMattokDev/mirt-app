@@ -21,8 +21,9 @@ frontend will plug into the local API described in [`api.md`](./api.md).
   `better-sqlite3` later only touches one file.
 - **HTTP: plain `node:http`** with a ~60-line router. **Live streaming: SSE.**
   Neither needs a dependency, and SSE resumes naturally through `Last-Event-ID`.
-- **Validation: `zod`.** **Tests: `vitest`.** **Dev runner: `tsx`.**
-  That is the whole dependency list.
+- **Validation: `zod`**, the only runtime dependency. Tests run on the
+  repository's vite-plus test runner, and development runs the TypeScript
+  sources directly on Node's type stripping; `tsc` builds `dist/`.
 
 ## Components
 

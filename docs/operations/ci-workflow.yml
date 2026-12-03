@@ -1,0 +1,48 @@
+# Ready-to-copy CI for the monorepo. Copy it to .github/workflows/ci.yml with a token that has the
+# `workflow` scope (the token that imported this fork has none). It replaces the CI the standalone
+# mirt backend repository ran (typecheck, build and tests of what is now apps/mirtd).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mirtd:
+    name: mirtd (typecheck, build, test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter mirtd run typecheck
+      - run: pnpm --filter mirtd run build
+      - run: pnpm --filter mirtd run test
+
+  app:
+    name: app (format, lint, typecheck, test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run fmt:check
+      - run: pnpm run lint
+      - run: pnpm run typecheck
+      - run: pnpm run test

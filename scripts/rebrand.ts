@@ -233,6 +233,8 @@ export const EXCLUDED = [
   /^apps\/web\/src\/markdown-clipboard(\.browser)?\.test\.ts$/,
   // Fixtures that search, spell or match the old names on purpose.
   /^packages\/shared\/src\/(paletteSearch|speech|t3McpToolPresentation)\.test\.ts$/,
+  // Mirt's own backend: it names T3 Code only when it means the upstream project.
+  /^apps\/mirtd\//,
   /^scripts\/rebrand\.ts$/,
   /^patches\//,
   /^third-party-licenses\//,

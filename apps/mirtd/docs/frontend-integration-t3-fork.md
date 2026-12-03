@@ -1,9 +1,11 @@
 # Frontend integration: a T3 Code fork on top of Mirt
 
-The Mirt frontend will be a fork of [T3 Code](https://github.com/pingdotgg/t3code). The Mirt
-backend stays a separate repository and process. This note covers four things: how such a fork
-can consume Mirt, how the two models map onto each other, what is missing, and which backend
-changes would make the integration easier. **No T3 Code source is copied into this repository.**
+The Mirt frontend is a fork of [T3 Code](https://github.com/pingdotgg/t3code). The backend has
+since moved into that fork's repository as `apps/mirtd` and the integration below shipped as
+`packages/provider-mirt`; mirtd is still a separate process, and the app's server is its only
+client. This note covers four things: how the fork consumes Mirt, how the two models map onto
+each other, what is missing, and which backend changes would make the integration easier. It was
+written before the merge; nothing in `apps/mirtd` imports T3 Code source.
 
 All facts about T3 Code come from its public repository at commit `951f1f8` (2026-12-02): the
 `docs/internals/*` pages, `packages/contracts`, and

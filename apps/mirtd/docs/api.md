@@ -6,7 +6,7 @@ schemas in `src/api/schemas.ts`.
 
 A machine-readable **OpenAPI 3.1** description, with JSON Schemas for every
 resource and event, is served at `GET /v1/openapi.json` and committed as
-[`openapi.json`](./openapi.json). Regenerate the file with `npm run schema`; a
+[`openapi.json`](./openapi.json). Regenerate the file with `vp run --filter mirtd schema`; a
 test fails if it is stale. It is generated from the same zod schemas that
 validate requests (`src/api/schemas.ts`) and describe responses
 (`src/api/resources.ts`).

@@ -111,6 +111,11 @@
       // reports an entire component module when nothing imports it.
       "ignoreIssues": { "src/components/ui/*.tsx": ["exports", "nsExports", "duplicates"] },
     },
+    "apps/mirtd": {
+      // The library builds from index.ts; fake-claude.mjs is spawned by path in tests.
+      "entry": ["src/index.ts!", "scripts/*.ts", "test/fixtures/*.mjs"],
+      "project": ["src/**/*.ts", "scripts/**/*.ts", "test/**/*.{ts,mjs}"],
+    },
     "apps/marketing": {
       // `astro check` runs from the typecheck task in vite.config.ts, which knip does not read.
       "ignoreDependencies": ["@astrojs/check"],

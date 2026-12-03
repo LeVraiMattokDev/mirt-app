@@ -12,8 +12,9 @@ stopped.
 
 ## Status
 
-Early backend core. There is no UI yet; any future frontend talks to the local
-API.
+Early backend core. It lives in the Mirt app's repository as `apps/mirtd`; the
+app reaches it through [`packages/provider-mirt`](../../packages/provider-mirt)
+over the local API, and so can any other client.
 
 What works today:
 
@@ -36,22 +37,24 @@ What works today:
 
 ## Quickstart
 
-Requires Node ≥ 22.13 (developed on Node 24 LTS).
+Run these from the repository root after `vp i` (see the root
+[README](../../README.md)). The built daemon needs Node ≥ 22.13; running the
+TypeScript sources directly needs Node's type stripping (Node ≥ 22.18), which
+the repository's pinned Node has.
 
 ```sh
-npm ci
-npm run dev            # or: npm run build && npm start
+vp run dev:mirtd       # auto-reload; or: vp run build:mirtd && vp run start:mirtd
 # [mirtd] API listening on http://127.0.0.1:4317
 # [mirtd] token: ~/.mirt/token
 
-npx tsx src/cli.ts token    # print the API token
-npx tsx src/cli.ts agents   # which agents are installed / implemented
+node apps/mirtd/src/cli.ts token    # print the API token
+node apps/mirtd/src/cli.ts agents   # which agents are installed / implemented
 ```
 
-The backend's command is `mirtd` (the Mirt daemon): once built and installed
-(`npm link` or a global install) it runs as `mirtd serve`, `mirtd token` and
-`mirtd agents`. The `mirt` command belongs to the Mirt desktop/web app, which
-talks to `mirtd` on loopback.
+The backend's command is `mirtd` (the Mirt daemon): the package's `bin` is
+`dist/cli.js`, so a built, globally installed copy runs as `mirtd serve`,
+`mirtd token` and `mirtd agents`. The `mirt` command belongs to the Mirt
+desktop/web app (`apps/server`), which talks to `mirtd` on loopback.
 
 Then follow the curl walkthrough in [docs/api.md](docs/api.md#example). The
 built-in `mock` agent lets you exercise everything without any real agent
@@ -65,19 +68,22 @@ Configuration is read from environment variables, listed in
 
 ## Scripts
 
-| command                       | what                                                                                         |
-| ----------------------------- | -------------------------------------------------------------------------------------------- |
-| `npm run dev`                 | start the API with auto-reload (tsx)                                                         |
-| `npm run build` / `npm start` | compile to `dist/` / run the compiled server                                                 |
-| `npm run typecheck`           | strict type-check of sources and tests                                                       |
-| `npm test`                    | vitest: unit and integration tests (no network, no API keys; a fake `claude` binary is used) |
-| `npm run schema`              | regenerate `docs/openapi.json` from the zod schemas                                          |
+From the repository root (inside `apps/mirtd`, drop `--filter mirtd` or the
+`:mirtd` suffix, for example `vp run dev`):
+
+| command                                     | what                                                                                 |
+| ------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `vp run dev:mirtd`                          | start the API with auto-reload (Node `--watch`)                                      |
+| `vp run build:mirtd` / `vp run start:mirtd` | compile to `dist/` / run the compiled server                                         |
+| `vp run --filter mirtd typecheck`           | strict type-check of sources and tests                                               |
+| `vp run --filter mirtd test`                | unit and integration tests (no network, no API keys; a fake `claude` binary is used) |
+| `vp run --filter mirtd schema`              | regenerate `docs/openapi.json` from the zod schemas                                  |
 
 ## Docs
 
 - [Architecture](docs/architecture.md): components, data model, context handoff, adapter contract, security, non-goals
 - [API](docs/api.md): endpoints, payloads, event schema, SSE; machine-readable [OpenAPI 3.1](docs/openapi.json) (also at `GET /v1/openapi.json`)
-- [Frontend integration (T3 Code fork)](docs/frontend-integration-t3-fork.md): how the planned frontend, a fork of T3 Code, should plug into Mirt, with concept and event mappings and the gaps
+- [Frontend integration (T3 Code fork)](docs/frontend-integration-t3-fork.md): the design the app's `provider-mirt` driver follows, with concept and event mappings and the gaps
 
 ## Layout
 
