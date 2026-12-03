@@ -130,40 +130,94 @@ Not covered yet: the mobile app and the server's HTML render still use the upstr
 
 The model and agent picker is the surface people use most after the composer. It borrows from launchers: Raycast
 and Spotlight (type to search, one strong highlight, Esc steps back), the Linear command menu (matches marked in place,
-dense rows), Arc and Vercel's command menus (a quiet footer that teaches the keys), and Cursor's model menu (a model is
-described by what it is good for, not only by its name).
+grouped results, dense rows), Arc and Vercel's command menus (a slim footer that teaches the keys), and Cursor's model
+menu (a model is described by what it is good for, not only by its name).
 
 Principles:
 
-- **Keyboard first, pointer equal.** Every action has a key, and the footer shows the keys when nothing is highlighted.
-- **Say why a row matched.** Matched characters are underlined in the signal, so a fuzzy hit is never a mystery.
-- **Describe, don't benchmark.** Hints are indicative (speed, relative cost, context, what a model suits), never
-  numbers that look authoritative.
-- **Never wait on hints.** They come from a static table, so an unknown model still renders at once, just without hints.
-- **Stay fast.** The list stays virtualized. Moving the highlight re-renders only the detail strip, not the list.
+- **Keyboard first, pointer equal.** Every action has a key, and the footer shows the keys that work right now.
+- **Say why a row matched.** Matches are underlined in the signal, in the name, or else in the backend or slug, and a
+  provider header marks a provider match.
+- **Describe, don't benchmark.** Hints are indicative (speed, relative cost, what a model suits). A context size
+  appears only when a whole family shares it: Claude families span 200K and 1M, so they show none, and the effort
+  column shows the selected model's real window.
+- **Never wait on hints.** They come from a static table, so an unknown model (a Replay scenario, a custom model) still
+  renders at once. Its inspector shows provider, name and slug and says that no hints exist yet.
+- **Stay fast.** The list stays virtualized. The highlighted model lives in a small external store, so arrowing
+  re-renders the inspector and not the list. Motion is the highlight edge (opacity and scale, `--motion-quick`) and
+  color changes (`--motion-instant`).
 
-Anatomy, left to right and top to bottom: the provider rail (Favorites first), the search field, the rows (provider
-logo, name with matches marked, badges, context size, favorite star, jump shortcut), the detail strip, and, when
-docked in the composer, the effort column.
+Anatomy:
 
-| Key                                | Action                                                           |
-| ---------------------------------- | ---------------------------------------------------------------- |
-| Type                               | Search every provider                                            |
-| ↑ / ↓                              | Move the highlight                                               |
-| Enter                              | Choose the highlighted model (Shift+Enter adds it, multi-select) |
-| → (end of search text)             | Move to the effort column                                        |
-| ← (empty search), Shift+Tab        | Move to the provider rail                                        |
-| Jump shortcuts (shown in each row) | Choose that row                                                  |
-| Previous / next provider shortcuts | Switch provider tabs                                             |
-| Esc                                | Clear the search; with no search, close                          |
+- **Rail:** Favorites first, then one tab per provider. Hidden while searching, since search covers every provider.
+- **Search:** live result count (`3 / 24`, announced politely to screen readers) and a clear button.
+- **List:** rows with the provider logo, the name with matches marked, badges, aligned context and speed columns, the
+  favorite star and the jump shortcut. The highlighted row gets the signal edge, like the sidebar's active row. Search
+  results and Favorites are grouped under a hairline header per provider, with its logo and count; the best match's
+  provider comes first. Favorites starts with **Recent**: up to five recently picked models that are not favorites,
+  kept per environment in this browser's localStorage (presentation state only; it never reaches the server).
+- **Inspector** (docked in the composer, wider screens): a preview of the highlighted model, or of the one in use when
+  nothing is highlighted, with a textured band, the provider tile, name, slug, speed, cost and context pills, and what
+  it suits. Below it, the effort column still names the model its options apply to, so previewing one model while
+  another is in use is never ambiguous; Enter switches.
+- **Footer:** the keys. Move, Choose, Add (multi-select) and Effort (docked) hide when the list is empty; Esc reads
+  Clear while searching and Close otherwise.
+
+| Key                                | Action                                                            |
+| ---------------------------------- | ----------------------------------------------------------------- |
+| Type                               | Search every provider                                             |
+| ↑ / ↓                              | Move the highlight                                                |
+| Enter                              | Choose the highlighted model (Shift+Enter adds it, multi-select)  |
+| → (end of search text)             | Move to the effort column                                         |
+| ← (empty search), Shift+Tab        | Move to the provider rail                                         |
+| Jump shortcuts (shown in each row) | Choose that row                                                   |
+| Previous / next provider shortcuts | Switch provider tabs                                              |
+| Esc                                | Clear the search; with no search, close (a held Esc never closes) |
 
 Empty states say what to do next: an empty Favorites tab explains the star, and a search with no results suggests a
-provider or a version and says that Esc clears it.
+provider or part of a model name and says that Esc clears it.
 
 To add hints, edit [`modelPickerHints.ts`](../apps/web/src/components/chat/modelPickerHints.ts): put an exact slug in
 `MODEL_HINTS_BY_SLUG`, or a family pattern in `MODEL_HINT_FAMILIES` so later versions inherit it. Keys drop path and
-vendor prefixes and turn dots into dashes (`openai/gpt-5.5` becomes `gpt-5-5`). Add a case to
-`modelPickerHints.test.ts`. A new strength needs a label in `ModelPickerDetail.tsx` and translations.
+vendor prefixes and turn dots into dashes (`openai/gpt-5.5` becomes `gpt-5-5`); match size words as whole parts,
+`(?:$|-)`, so dated and effort suffixes still match. Omit `contextTokens` unless every model in the family shares it.
+Add a case to `modelPickerHints.test.ts`. A new strength needs a label in `ModelPickerDetail.tsx` and translations.
+
+## Texture
+
+A quiet print texture: grain like uncoated paper, halftone dots that ramp out from a corner, and a soft glow in the
+accent. The look follows grainy-gradient and halftone work (morrre_dsgn; the Pixelbuddha halftone and grain packs,
+Grainient and Pixel Surplus served as references only).
+
+**Licensing:** everything is procedural CSS and inline SVG. No texture image was downloaded or shipped, so there is
+nothing to license beyond this repository's MIT code.
+
+| Token                                     | Role                                                               |
+| ----------------------------------------- | ------------------------------------------------------------------ |
+| `--surface-grain`, `--surface-grain-size` | Grain tile baked into chrome surfaces (sidebar, main canvas, body) |
+| `--texture-grain-field`                   | Stronger grain, only inside decorative fields                      |
+| `--texture-halftone-color`                | Dot color, mixed from `--foreground`                               |
+| `--texture-halftone-step`, `-dot`         | Dot grid pitch and radius                                          |
+| `--texture-glow-color`                    | Glow, mixed from `--primary`, so themes recolor it                 |
+| `--texture-field-opacity`                 | 0 turns every field off                                            |
+
+`.texture-field` is a decorative layer: an absolutely placed element inside a `relative isolate` parent, with
+`data-origin` (`top-left`, `bottom-right`, `center`; top-right by default) moving the ramp. It is static and
+`contain: strict`; nothing animates and nothing uses `backdrop-filter`. Grain stays baked into each surface's own
+background rather than a full-screen overlay, which would make the compositor re-blend every animated frame.
+
+Where it appears: the boot screen (dots and glow around the mark), the new-thread empty state (top-right quarter of
+the canvas), the picker (grain on the list, a textured band on the inspector, a dotted disc behind the empty-state
+icons), and grain on the sidebar and main canvas.
+
+Rules: text never sits on a field (the hero field stays in the corner, the inspector band holds only solid pills, the
+empty-state disc holds only the icon tile). Surface grain does sit under text, so a light speck peaks at 2.5% ink
+(3% in Rich): muted text stays at least 4.5:1 even on a speck on the sidebar. In dark mode a chalk speck peaks at 7%
+(12% in Rich), leaving muted text at least 5.0:1 on carbon.
+
+**Switching it:** Settings → Appearance → **Texture** (Off, Subtle by default, Rich), stored with the other client
+appearance settings and applied as `html[data-texture]`; the boot screen reads the same value. Reduced transparency,
+more contrast and forced colors turn every texture off. Built-in and custom themes keep their own grain.
 
 ## Seeing each surface
 
@@ -184,7 +238,7 @@ identification → None**. Switch light and dark with **Settings → Appearance 
 | Sidebar and thread list          | Any page. Threads appear once you have at least one (see below).                                                                                                                                                                                                                           |
 | Thread view (messages, tools)    | Start a free replay thread: `node apps/server/src/bin.ts thread start --base-dir .t3 --provider devReplay --model showcase . "Move the rate limiter to Redis" --wait`, then click it in the sidebar. Other scenarios: `command-output`, `todo-list`, `multi-turn`, `approval`, `question`. |
 | New thread, empty state, hero    | The new-thread button next to Search, or `Ctrl+Shift+N` (`Cmd+Shift+N` on macOS).                                                                                                                                                                                                          |
-| Composer, agent and model picker | Any thread; click the model name at the right of the composer. Empty Favorites: click the star at the top of the rail. No results: type `zzqx`.                                                                                                                                            |
+| Composer, agent and model picker | Any thread; click the model name at the right of the composer. Empty Favorites: click the star at the top of the rail (before you have picked a model there, or after clearing `mirt:model-picker-recents:v1` in localStorage). No results: type `zzqx`.                                   |
 | Settings                         | The gear at the bottom left of the sidebar, or `/settings`. Appearance is `/settings/appearance`.                                                                                                                                                                                          |
 | Command palette                  | `Ctrl+K` (`Cmd+K` on macOS).                                                                                                                                                                                                                                                               |
 | Diff panel                       | In a thread, click **Changes** in the details card at the top right.                                                                                                                                                                                                                       |
