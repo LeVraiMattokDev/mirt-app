@@ -186,14 +186,7 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
 }
 
 function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
-  return (
-    <span className="inline-flex min-w-0 items-baseline text-sm font-medium tracking-tight">
-      <MirtWordmark
-        aria-label="Mirt"
-        className={cn("h-[1cap] w-auto shrink-0", onBackdrop && "text-white/85")}
-      />
-    </span>
-  );
+  return <MirtWordmark className={cn("text-base", onBackdrop && "text-white/90")} />;
 }
 
 function SidebarUtilityItem({

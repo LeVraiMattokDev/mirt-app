@@ -1043,7 +1043,7 @@ function ThreadStatusLabel({
         label={label}
       >
         <span
-          className={`size-[9px] rounded-full ${status.dotClass} ${
+          className={`size-2 rounded-xs ${status.dotClass} ${
             status.pulse ? "motion-safe:animate-status-pulse" : ""
           }`}
         />
@@ -1063,7 +1063,7 @@ function ThreadStatusLabel({
       label={label}
     >
       <span
-        className={`h-1.5 w-1.5 rounded-full ${status.dotClass} ${
+        className={`size-1.5 rounded-xs ${status.dotClass} ${
           status.pulse ? "motion-safe:animate-status-pulse" : ""
         }`}
       />
